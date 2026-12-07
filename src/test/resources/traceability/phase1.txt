@@ -1,0 +1,52 @@
+# Phase 1: container, memory writer and bit writers (docs/ENCODER_MAP.md §0, §1, §2.6, §4.5).
+# Format: <libwebp file> [<function or type>]
+
+src/webp/format_constants.h
+src/webp/encode.h WebPEncodingError
+src/webp/encode.h WebPMemoryWriter
+
+src/enc/picture_enc.c WebPMemoryWriterInit
+src/enc/picture_enc.c WebPMemoryWrite
+
+src/utils/utils.h PutLE16
+src/utils/utils.h PutLE24
+src/utils/utils.h PutLE32
+
+src/utils/bit_writer_utils.h VP8BitWriter
+src/utils/bit_writer_utils.c VP8BitWriterInit
+src/utils/bit_writer_utils.c BitWriterResize
+src/utils/bit_writer_utils.c Flush
+src/utils/bit_writer_utils.c VP8PutBit
+src/utils/bit_writer_utils.c VP8PutBitUniform
+src/utils/bit_writer_utils.c VP8PutBits
+src/utils/bit_writer_utils.c VP8PutSignedBits
+src/utils/bit_writer_utils.c VP8BitWriterFinish
+src/utils/bit_writer_utils.c VP8BitWriterAppend
+src/utils/bit_writer_utils.c VP8BitWriterWipeOut
+src/utils/bit_writer_utils.h VP8BitWriterPos
+src/utils/bit_writer_utils.h VP8BitWriterBuf
+src/utils/bit_writer_utils.h VP8BitWriterSize
+
+src/utils/bit_writer_utils.h VP8LBitWriter
+src/utils/bit_writer_utils.c VP8LBitWriterInit
+src/utils/bit_writer_utils.c VP8LBitWriterResize
+src/utils/bit_writer_utils.c VP8LBitWriterClone
+src/utils/bit_writer_utils.c VP8LBitWriterWipeOut
+src/utils/bit_writer_utils.c VP8LBitWriterReset
+src/utils/bit_writer_utils.c VP8LBitWriterSwap
+src/utils/bit_writer_utils.c VP8LPutBitsFlushBits
+src/utils/bit_writer_utils.h VP8LPutBits
+src/utils/bit_writer_utils.c VP8LBitWriterFinish
+src/utils/bit_writer_utils.h VP8LBitWriterNumBytes
+
+src/enc/syntax_enc.c IsVP8XNeeded
+src/enc/syntax_enc.c PutPaddingByte
+src/enc/syntax_enc.c PutRIFFHeader
+src/enc/syntax_enc.c PutVP8XHeader
+src/enc/syntax_enc.c PutAlphaChunk
+src/enc/syntax_enc.c PutVP8Header
+src/enc/syntax_enc.c PutVP8FrameHeader
+src/enc/syntax_enc.c PutWebPHeaders
+
+src/enc/vp8l_enc.c WriteRiffHeader
+src/enc/vp8l_enc.c WriteImage

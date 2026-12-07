@@ -1,0 +1,10 @@
+# Phase 3: the ImageIO plugin around the lossless encoder (docs/DESIGN.md §5 and §6).
+# Format: <libwebp file> [<function or type>]
+#
+# The plugin is our own code except for two pieces of cwebp, which turns image files into the 8-bit RGBA that libwebp
+# takes. Premultiplied input is un-premultiplied like cwebp's TIFF reader does for associated alpha:
+imageio/tiffdec.c MultARGBRow
+imageio/tiffdec.c Unmult
+imageio/tiffdec.c GetScale
+# A target size or PSNR without -pass uses 6 passes, a few lines of cwebp's main (docs/DESIGN.md §5.2):
+examples/cwebp.c main

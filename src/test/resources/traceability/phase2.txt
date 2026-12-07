@@ -1,0 +1,337 @@
+# Phase 2: lossless (VP8L) encoder, the encode entry for lossless, WebPConfig and the ARGB picture helpers
+# (docs/ENCODER_MAP.md §2).
+# Format: <libwebp file> [<function or type>]
+#
+# Families dispatched through one Java switch are listed by their table: VP8LPredictors (VP8LPredictor0_C to
+# VP8LPredictor13_C), VP8LPredictorsSub (PredictorSub0_C to PredictorSub13_C, GENERATE_PREDICTOR_SUB).
+# Not ported on purpose: the SIMD variants, threading (the thread_level > 0 split of VP8LEncodeStream, WebPWorker),
+# the 16-bit VP8L writer variant, the refs block free list and cursor (replaced by BackwardRefs, DESIGN.md §3.3),
+# VP8LNearLosslessStub (only built without WEBP_NEAR_LOSSLESS).
+
+src/dsp/alpha_processing.c AlphaReplace_C
+src/dsp/alpha_processing.c HasAlpha32b_C
+
+src/dsp/lossless.c AddSubtractComponentFull
+src/dsp/lossless.c AddSubtractComponentHalf
+src/dsp/lossless.c Average2
+src/dsp/lossless.c Average3
+src/dsp/lossless.c Average4
+src/dsp/lossless.c ClampedAddSubtractFull
+src/dsp/lossless.c ClampedAddSubtractHalf
+src/dsp/lossless.c Clip255
+src/dsp/lossless.c Select
+src/dsp/lossless.c Sub3
+src/dsp/lossless.c VP8LPredictors
+
+src/dsp/lossless.h VP8LBitEntropy
+src/dsp/lossless.h VP8LMultipliers
+src/dsp/lossless.h VP8LStreaks
+
+src/dsp/lossless_common.h DivRound
+src/dsp/lossless_common.h RightShiftRound
+src/dsp/lossless_common.h VP8LAddPixels
+src/dsp/lossless_common.h VP8LFastLog2
+src/dsp/lossless_common.h VP8LFastSLog2
+src/dsp/lossless_common.h VP8LNearLosslessBits
+src/dsp/lossless_common.h VP8LPrefixEncode
+src/dsp/lossless_common.h VP8LPrefixEncodeBits
+src/dsp/lossless_common.h VP8LSubPixels
+src/dsp/lossless_common.h VP8LSubSampleSize
+
+src/dsp/lossless_enc.c AddVectorEq_C
+src/dsp/lossless_enc.c AddVector_C
+src/dsp/lossless_enc.c ColorTransformDelta
+src/dsp/lossless_enc.c CombinedShannonEntropy_C
+src/dsp/lossless_enc.c ExtraCost_C
+src/dsp/lossless_enc.c FastLog2Slow_C
+src/dsp/lossless_enc.c FastSLog2Slow_C
+src/dsp/lossless_enc.c GetCombinedEntropyUnrefined_C
+src/dsp/lossless_enc.c GetEntropyUnrefinedHelper
+src/dsp/lossless_enc.c GetEntropyUnrefined_C
+src/dsp/lossless_enc.c ShannonEntropy_C
+src/dsp/lossless_enc.c TransformColorBlue
+src/dsp/lossless_enc.c TransformColorRed
+src/dsp/lossless_enc.c U32ToS8
+src/dsp/lossless_enc.c VP8LBitEntropyInit
+src/dsp/lossless_enc.c VP8LBitsEntropyUnrefined
+src/dsp/lossless_enc.c VP8LBundleColorMap_C
+src/dsp/lossless_enc.c VP8LCollectColorBlueTransforms_C
+src/dsp/lossless_enc.c VP8LCollectColorRedTransforms_C
+src/dsp/lossless_enc.c VP8LPredictorsSub
+src/dsp/lossless_enc.c VP8LSubtractGreenFromBlueAndRed_C
+src/dsp/lossless_enc.c VP8LTransformColor_C
+src/dsp/lossless_enc.c VectorMismatch_C
+
+src/enc/backward_references_cost_enc.c AddSingleLiteralWithCostModel
+src/enc/backward_references_cost_enc.c BackwardReferencesHashChainDistanceOnly
+src/enc/backward_references_cost_enc.c BackwardReferencesHashChainFollowChosenPath
+src/enc/backward_references_cost_enc.c ConnectIntervals
+src/enc/backward_references_cost_enc.c ConvertPopulationCountTableToBitEstimates
+src/enc/backward_references_cost_enc.c CostInterval
+src/enc/backward_references_cost_enc.c CostManager
+src/enc/backward_references_cost_enc.c CostManagerInit
+src/enc/backward_references_cost_enc.c CostModel
+src/enc/backward_references_cost_enc.c CostModelBuild
+src/enc/backward_references_cost_enc.c GetCacheCost
+src/enc/backward_references_cost_enc.c GetDistanceCost
+src/enc/backward_references_cost_enc.c GetLengthCost
+src/enc/backward_references_cost_enc.c GetLiteralCost
+src/enc/backward_references_cost_enc.c InsertInterval
+src/enc/backward_references_cost_enc.c PopInterval
+src/enc/backward_references_cost_enc.c PositionOrphanInterval
+src/enc/backward_references_cost_enc.c PushInterval
+src/enc/backward_references_cost_enc.c TraceBackwards
+src/enc/backward_references_cost_enc.c UpdateCost
+src/enc/backward_references_cost_enc.c UpdateCostAtIndex
+src/enc/backward_references_cost_enc.c UpdateCostPerInterval
+src/enc/backward_references_cost_enc.c VP8LBackwardReferencesTraceBackwards
+
+src/enc/backward_references_enc.c AddSingleLiteral
+src/enc/backward_references_enc.c BackwardReferences2DLocality
+src/enc/backward_references_enc.c BackwardReferencesLz77
+src/enc/backward_references_enc.c BackwardReferencesLz77Box
+src/enc/backward_references_enc.c BackwardReferencesRle
+src/enc/backward_references_enc.c BackwardRefsClone
+src/enc/backward_references_enc.c BackwardRefsSwap
+src/enc/backward_references_enc.c BackwardRefsWithLocalCache
+src/enc/backward_references_enc.c CalculateBestCacheSize
+src/enc/backward_references_enc.c FindMatchLength
+src/enc/backward_references_enc.c GetBackwardReferences
+src/enc/backward_references_enc.c GetBackwardReferencesLowEffort
+src/enc/backward_references_enc.c GetMaxItersForQuality
+src/enc/backward_references_enc.c GetPixPairHash64
+src/enc/backward_references_enc.c GetWindowSizeForHashChain
+src/enc/backward_references_enc.c MaxFindCopyLength
+src/enc/backward_references_enc.c VP8LBackwardRefsCursorAdd
+src/enc/backward_references_enc.c VP8LBackwardRefsInit
+src/enc/backward_references_enc.c VP8LClearBackwardRefs
+src/enc/backward_references_enc.c VP8LDistanceToPlaneCode
+src/enc/backward_references_enc.c VP8LGetBackwardReferences
+src/enc/backward_references_enc.c VP8LHashChainFill
+src/enc/backward_references_enc.c VP8LHashChainInit
+
+src/enc/backward_references_enc.h PixOrCopy
+src/enc/backward_references_enc.h PixOrCopyCacheIdx
+src/enc/backward_references_enc.h PixOrCopyCreateCacheIdx
+src/enc/backward_references_enc.h PixOrCopyCreateCopy
+src/enc/backward_references_enc.h PixOrCopyCreateLiteral
+src/enc/backward_references_enc.h PixOrCopyDistance
+src/enc/backward_references_enc.h PixOrCopyIsCacheIdx
+src/enc/backward_references_enc.h PixOrCopyIsCopy
+src/enc/backward_references_enc.h PixOrCopyIsLiteral
+src/enc/backward_references_enc.h PixOrCopyLength
+src/enc/backward_references_enc.h PixOrCopyLiteral
+src/enc/backward_references_enc.h VP8LBackwardRefs
+src/enc/backward_references_enc.h VP8LHashChain
+src/enc/backward_references_enc.h VP8LHashChainFindLength
+src/enc/backward_references_enc.h VP8LHashChainFindOffset
+
+src/enc/config_enc.c WebPConfigInitInternal
+src/enc/config_enc.c WebPConfigLosslessPreset
+src/enc/config_enc.c WebPValidateConfig
+
+src/enc/histogram_enc.c BitsEntropyRefine
+src/enc/histogram_enc.c ComputeHistogramCost
+src/enc/histogram_enc.c DominantCostRange
+src/enc/histogram_enc.c DominantCostRangeInit
+src/enc/histogram_enc.c FinalHuffmanCost
+src/enc/histogram_enc.c GetBinIdForEntropy
+src/enc/histogram_enc.c GetCombineCostFactor
+src/enc/histogram_enc.c GetCombinedEntropy
+src/enc/histogram_enc.c GetCombinedHistogramEntropy
+src/enc/histogram_enc.c GetHistoBinIndex
+src/enc/histogram_enc.c GetPopulationInfo
+src/enc/histogram_enc.c HistoQueue
+src/enc/histogram_enc.c HistoQueueFixPair
+src/enc/histogram_enc.c HistoQueueInit
+src/enc/histogram_enc.c HistoQueuePopPair
+src/enc/histogram_enc.c HistoQueuePush
+src/enc/histogram_enc.c HistoQueueUpdateHead
+src/enc/histogram_enc.c HistoQueueUpdatePair
+src/enc/histogram_enc.c HistogramAdd
+src/enc/histogram_enc.c HistogramAddEval
+src/enc/histogram_enc.c HistogramAddSinglePixOrCopy
+src/enc/histogram_enc.c HistogramAddThresh
+src/enc/histogram_enc.c HistogramAnalyzeEntropyBin
+src/enc/histogram_enc.c HistogramBuild
+src/enc/histogram_enc.c HistogramClear
+src/enc/histogram_enc.c HistogramCombineEntropyBin
+src/enc/histogram_enc.c HistogramCombineGreedy
+src/enc/histogram_enc.c HistogramCombineStochastic
+src/enc/histogram_enc.c HistogramCopy
+src/enc/histogram_enc.c HistogramCopyAndAnalyze
+src/enc/histogram_enc.c HistogramPair
+src/enc/histogram_enc.c HistogramRemap
+src/enc/histogram_enc.c HistogramSetRemoveHistogram
+src/enc/histogram_enc.c HistogramStatsClear
+src/enc/histogram_enc.c InitialHuffmanCost
+src/enc/histogram_enc.c MyRand
+src/enc/histogram_enc.c PopulationCost
+src/enc/histogram_enc.c SaturateAdd
+src/enc/histogram_enc.c UpdateDominantCostRange
+src/enc/histogram_enc.c UpdateHistogramCost
+src/enc/histogram_enc.c VP8LAllocateHistogram
+src/enc/histogram_enc.c VP8LAllocateHistogramSet
+src/enc/histogram_enc.c VP8LBitsEntropy
+src/enc/histogram_enc.c VP8LGetHistoImageSymbols
+src/enc/histogram_enc.c VP8LHistogramCreate
+src/enc/histogram_enc.c VP8LHistogramEstimateBits
+src/enc/histogram_enc.c VP8LHistogramInit
+src/enc/histogram_enc.c VP8LHistogramSetClear
+src/enc/histogram_enc.c VP8LHistogramStoreRefs
+
+src/enc/histogram_enc.h VP8LHistogram
+src/enc/histogram_enc.h VP8LHistogramNumCodes
+src/enc/histogram_enc.h VP8LHistogramSet
+
+src/enc/near_lossless_enc.c ClosestDiscretizedArgb
+src/enc/near_lossless_enc.c FindClosestDiscretized
+src/enc/near_lossless_enc.c IsNear
+src/enc/near_lossless_enc.c IsSmooth
+src/enc/near_lossless_enc.c NearLossless
+src/enc/near_lossless_enc.c VP8ApplyNearLossless
+
+src/enc/picture_csp_enc.c CheckNonOpaque
+src/enc/picture_csp_enc.c WebPPictureHasTransparency
+
+src/enc/picture_enc.c WebPValidatePicture
+
+src/enc/picture_tools_enc.c WebPReplaceTransparentPixels
+
+src/enc/predictor_enc.c AddGreenToBlueAndRed
+src/enc/predictor_enc.c ColorCodeToMultipliers
+src/enc/predictor_enc.c ComputeResidualsForTile
+src/enc/predictor_enc.c CopyImageWithPrediction
+src/enc/predictor_enc.c CopyTileWithColorTransform
+src/enc/predictor_enc.c GetAccumulatedHisto
+src/enc/predictor_enc.c GetBestColorTransformForTile
+src/enc/predictor_enc.c GetBestGreenRedToBlue
+src/enc/predictor_enc.c GetBestGreenToRed
+src/enc/predictor_enc.c GetBestPredictorForTile
+src/enc/predictor_enc.c GetBestPredictorsAndSubSampling
+src/enc/predictor_enc.c GetHistoArgb
+src/enc/predictor_enc.c GetPlaneDiffMask
+src/enc/predictor_enc.c GetPredictionCostCrossColorBlue
+src/enc/predictor_enc.c GetPredictionCostCrossColorRed
+src/enc/predictor_enc.c GetResidual
+src/enc/predictor_enc.c MaxDiffAroundPixel
+src/enc/predictor_enc.c MaxDiffBetweenPixels
+src/enc/predictor_enc.c MaxDiffsForRow
+src/enc/predictor_enc.c MultipliersClear
+src/enc/predictor_enc.c MultipliersToColorCode
+src/enc/predictor_enc.c NearLossless
+src/enc/predictor_enc.c NearLosslessComponent
+src/enc/predictor_enc.c NearLosslessDiff
+src/enc/predictor_enc.c PredictBatch
+src/enc/predictor_enc.c PredictionCostBias
+src/enc/predictor_enc.c PredictionCostCrossColor
+src/enc/predictor_enc.c PredictionCostSpatialHistogram
+src/enc/predictor_enc.c UpdateHisto
+src/enc/predictor_enc.c VP8LColorSpaceTransform
+src/enc/predictor_enc.c VP8LOptimizeSampling
+src/enc/predictor_enc.c VP8LResidualImage
+
+src/enc/vp8l_enc.c APPLY_PALETTE_FOR
+src/enc/vp8l_enc.c AddPaletteSortingConfigs
+src/enc/vp8l_enc.c AddSingle
+src/enc/vp8l_enc.c AddSingleSubGreen
+src/enc/vp8l_enc.c AllocateTransformBuffer
+src/enc/vp8l_enc.c AnalyzeEntropy
+src/enc/vp8l_enc.c ApplyCrossColorFilter
+src/enc/vp8l_enc.c ApplyPalette
+src/enc/vp8l_enc.c ApplyPaletteHash0
+src/enc/vp8l_enc.c ApplyPaletteHash1
+src/enc/vp8l_enc.c ApplyPaletteHash2
+src/enc/vp8l_enc.c ApplyPredictFilter
+src/enc/vp8l_enc.c ApplySubtractGreen
+src/enc/vp8l_enc.c ClampBits
+src/enc/vp8l_enc.c ClearHuffmanTreeIfOnlyOneSymbol
+src/enc/vp8l_enc.c ClearTransformBuffer
+src/enc/vp8l_enc.c CrunchConfig
+src/enc/vp8l_enc.c CrunchSubConfig
+src/enc/vp8l_enc.c EncodeImageInternal
+src/enc/vp8l_enc.c EncodeImageNoHuffman
+src/enc/vp8l_enc.c EncodePalette
+src/enc/vp8l_enc.c EncodeStreamHook
+src/enc/vp8l_enc.c EncoderAnalyze
+src/enc/vp8l_enc.c EncoderInit
+src/enc/vp8l_enc.c GetHistoBits
+src/enc/vp8l_enc.c GetHuffBitLengthsAndCodes
+src/enc/vp8l_enc.c GetTransformBits
+src/enc/vp8l_enc.c HashPix
+src/enc/vp8l_enc.c MakeInputImageCopy
+src/enc/vp8l_enc.c MapImageFromPalette
+src/enc/vp8l_enc.c SearchColorGreedy
+src/enc/vp8l_enc.c StoreFullHuffmanCode
+src/enc/vp8l_enc.c StoreHuffmanCode
+src/enc/vp8l_enc.c StoreHuffmanTreeOfHuffmanTreeToBitMask
+src/enc/vp8l_enc.c StoreHuffmanTreeToBitMask
+src/enc/vp8l_enc.c StoreImageToBitMask
+src/enc/vp8l_enc.c VP8LEncodeImage
+src/enc/vp8l_enc.c VP8LEncodeStream
+src/enc/vp8l_enc.c VP8LEncoderNew
+src/enc/vp8l_enc.c WriteHuffmanCode
+src/enc/vp8l_enc.c WriteHuffmanCodeWithExtraBits
+src/enc/vp8l_enc.c WriteImageSize
+src/enc/vp8l_enc.c WriteRealAlphaAndVersion
+
+src/enc/vp8li_enc.h VP8LEncoder
+
+src/enc/webp_enc.c WebPEncode
+src/enc/webp_enc.c WebPReportProgress
+
+src/utils/color_cache_utils.c VP8LColorCacheCopy
+src/utils/color_cache_utils.c VP8LColorCacheInit
+
+src/utils/color_cache_utils.h VP8LColorCache
+src/utils/color_cache_utils.h VP8LColorCacheContains
+src/utils/color_cache_utils.h VP8LColorCacheGetIndex
+src/utils/color_cache_utils.h VP8LColorCacheInsert
+src/utils/color_cache_utils.h VP8LColorCacheLookup
+src/utils/color_cache_utils.h VP8LColorCacheSet
+src/utils/color_cache_utils.h VP8LHashPix
+
+src/utils/huffman_encode_utils.c CodeRepeatedValues
+src/utils/huffman_encode_utils.c CodeRepeatedZeros
+src/utils/huffman_encode_utils.c CompareHuffmanTrees
+src/utils/huffman_encode_utils.c ConvertBitDepthsToSymbols
+src/utils/huffman_encode_utils.c GenerateOptimalTree
+src/utils/huffman_encode_utils.c OptimizeHuffmanForRle
+src/utils/huffman_encode_utils.c ReverseBits
+src/utils/huffman_encode_utils.c SetBitDepths
+src/utils/huffman_encode_utils.c VP8LCreateCompressedHuffmanTree
+src/utils/huffman_encode_utils.c VP8LCreateHuffmanTree
+src/utils/huffman_encode_utils.c ValuesShouldBeCollapsedToStrideAverage
+
+src/utils/huffman_encode_utils.h HuffmanTree
+src/utils/huffman_encode_utils.h HuffmanTreeCode
+src/utils/huffman_encode_utils.h HuffmanTreeToken
+
+src/utils/palette.c ActualColorIdx
+src/utils/palette.c CoOccurrenceBuild
+src/utils/palette.c CoOccurrenceFindMax
+src/utils/palette.c GetColorPalette
+src/utils/palette.c MinLABestSlot
+src/utils/palette.c MinLACutProfile
+src/utils/palette.c PaletteColorDistance
+src/utils/palette.c PaletteCompareColorsForQsort
+src/utils/palette.c PaletteComponentDistance
+src/utils/palette.c PaletteHasNonMonotonousDeltas
+src/utils/palette.c PaletteMinLARefine
+src/utils/palette.c PaletteMinLARefineColors
+src/utils/palette.c PaletteSort
+src/utils/palette.c PaletteSortMinimizeDeltas
+src/utils/palette.c PaletteSortModifiedZeng
+src/utils/palette.c PrepareMapToPalette
+src/utils/palette.c SearchColorNoIdx
+src/utils/palette.c SwapColor
+
+src/utils/utils.h BitsLog2Floor
+
+src/webp/encode.h WebPAuxStats
+src/webp/encode.h WebPConfig
+src/webp/encode.h WebPConfigInit
+src/webp/encode.h WebPImageHint
+src/webp/encode.h WebPPicture
+src/webp/encode.h WebPPreset
+src/webp/encode.h WebPProgressHook

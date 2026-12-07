@@ -1,0 +1,17 @@
+*.class
+
+.classpath
+.project
+.launch
+.settings/
+target/
+tools/
+CLAUDE.md
+.externalToolBuilders/
+.idea
+*.iml
+
+# Package Files #
+*.jar
+*.war
+*.ear
