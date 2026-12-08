@@ -36,6 +36,7 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import com.soberlemur.webp.testing.CwebpArgs;
 import com.soberlemur.webp.testing.Pam;
+import com.soberlemur.webp.testing.ReferenceEncodes;
 
 /**
  * Encodes the images of a local corpus directory ({@code -Dwebp.corpus.dir}, PNG or JPEG decoded by ImageIO) with the
@@ -70,13 +71,13 @@ class LosslessCorpusTest {
     @MethodSource("cases")
     void matchesLibwebp(String name, Path image, String options, @TempDir Path tmp) throws Exception {
         var pam = toPam(image);
-        var references = LosslessReferenceTest.references(pam, options, tmp);
+        var references = ReferenceEncodes.references(pam, options, tmp);
         var start = System.nanoTime();
-        var actual = LosslessReferenceTest.encode(pam, CwebpArgs.parse(List.of(options.split(" "))));
+        var actual = ReferenceEncodes.encode(pam, CwebpArgs.parse(List.of(options.split(" "))));
         var millis = (System.nanoTime() - start) / 1_000_000;
         System.out.printf("CORPUS %s %dx%d [%s] %d bytes, java %d ms, %s%n", name, pam.width(), pam.height(), options, actual.length, millis,
                 Arrays.equals(actual, references.fdlibm()) ? (references.libmDifference() ? "libm difference" : "identical") : "DIFFERENT");
-        LosslessReferenceTest.assertMatches(actual, references, name + " [" + options + "]");
+        ReferenceEncodes.assertMatches(actual, references, name + " [" + options + "]");
     }
 
     private static Pam toPam(Path image) throws IOException {

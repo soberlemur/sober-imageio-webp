@@ -1,0 +1,19 @@
+# Phase 5: ICC, EXIF and XMP metadata (docs/DESIGN.md §5.3 and docs/ENCODER_MAP.md §1).
+# Format: <libwebp file> [<function or type>]
+#
+# cwebp adds the metadata chunks after encoding: the library never writes them.
+examples/cwebp.c WriteLE
+examples/cwebp.c WriteLE24
+examples/cwebp.c WriteLE32
+examples/cwebp.c WriteMetadataChunk
+examples/cwebp.c UpdateFlagsAndSize
+examples/cwebp.c WriteWebPWithMetadata
+imageio/metadata.h Metadata
+imageio/metadata.c MetadataCopy
+# The payloads cwebp's readers take from JPEG, PNG and TIFF files, applied to the metadata of the JDK's readers:
+imageio/jpegdec.c ExtractMetadataFromJPEG
+imageio/jpegdec.c StoreICCP
+imageio/pngdec.c ExtractMetadataFromPNG
+imageio/pngdec.c ProcessRawProfile
+imageio/pngdec.c HexStringToBytes
+imageio/tiffdec.c ExtractMetadataFromTIFF

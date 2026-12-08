@@ -1,0 +1,90 @@
+# Phase 4: lossy (VP8) DSP kernels (docs/ENCODER_MAP.md §2.2, §2.3 and §2.5), package com.soberlemur.webp.internal.lossy.dsp.
+# Format: <libwebp file> [<function or type>]
+#
+# Only the plain-C kernels the DSP pointers point to after VP8EncDspInit, VP8DspInit and VP8SSIMDspInit are ported.
+# VP8EncQuantizeBlockWHT points to QuantizeBlock_C. The dec_clip_tables.c tables are the pointers into the middle of the
+# static tables. Not ported on purpose: the macroblock-edge filters (VFilter16_C, HFilter16_C, VFilter8_C, HFilter8_C,
+# FilterLoop26_C, DoFilter6_C) and AccumulateSSE_C, which the encoder doesn't use.
+
+src/dsp/dsp.h VP8DistoStats
+src/dsp/dsp.h VP8Histogram
+src/dsp/dsp.h WEBP_TRANSFORM_AC3_MUL1
+src/dsp/dsp.h WEBP_TRANSFORM_AC3_MUL2
+
+src/enc/vp8i_enc.h QUANTDIV
+
+src/dsp/enc.c clip_8b
+src/dsp/enc.c clip_max
+src/dsp/enc.c InitTables
+src/dsp/enc.c VP8DspScan
+src/dsp/enc.c VP8SetHistogramData
+src/dsp/enc.c CollectHistogram_C
+src/dsp/enc.c ITransformOne
+src/dsp/enc.c ITransform_C
+src/dsp/enc.c FTransform_C
+src/dsp/enc.c FTransform2_C
+src/dsp/enc.c FTransformWHT_C
+src/dsp/enc.c Fill
+src/dsp/enc.c VerticalPred
+src/dsp/enc.c HorizontalPred
+src/dsp/enc.c TrueMotion
+src/dsp/enc.c DCMode
+src/dsp/enc.c IntraChromaPreds_C
+src/dsp/enc.c Intra16Preds_C
+src/dsp/enc.c VE4
+src/dsp/enc.c HE4
+src/dsp/enc.c DC4
+src/dsp/enc.c RD4
+src/dsp/enc.c LD4
+src/dsp/enc.c VR4
+src/dsp/enc.c VL4
+src/dsp/enc.c HU4
+src/dsp/enc.c HD4
+src/dsp/enc.c TM4
+src/dsp/enc.c Intra4Preds_C
+src/dsp/enc.c GetSSE
+src/dsp/enc.c SSE16x16_C
+src/dsp/enc.c SSE16x8_C
+src/dsp/enc.c SSE8x8_C
+src/dsp/enc.c SSE4x4_C
+src/dsp/enc.c Mean16x4_C
+src/dsp/enc.c TTransform
+src/dsp/enc.c Disto4x4_C
+src/dsp/enc.c Disto16x16_C
+src/dsp/enc.c kZigzag
+src/dsp/enc.c QuantizeBlock_C
+src/dsp/enc.c Quantize2Blocks_C
+src/dsp/enc.c Copy
+src/dsp/enc.c Copy4x4_C
+src/dsp/enc.c Copy16x8_C
+
+src/dsp/quant.h IsFlat
+src/dsp/quant.h IsFlatSource16
+
+src/dsp/dec.c TransformWHT_C
+src/dsp/dec.c DoFilter2_C
+src/dsp/dec.c DoFilter4_C
+src/dsp/dec.c Hev
+src/dsp/dec.c NeedsFilter_C
+src/dsp/dec.c NeedsFilter2_C
+src/dsp/dec.c SimpleVFilter16_C
+src/dsp/dec.c SimpleHFilter16_C
+src/dsp/dec.c SimpleVFilter16i_C
+src/dsp/dec.c SimpleHFilter16i_C
+src/dsp/dec.c FilterLoop24_C
+src/dsp/dec.c VFilter16i_C
+src/dsp/dec.c HFilter16i_C
+src/dsp/dec.c VFilter8i_C
+src/dsp/dec.c HFilter8i_C
+
+src/dsp/dec_clip_tables.c VP8ksclip1
+src/dsp/dec_clip_tables.c VP8ksclip2
+src/dsp/dec_clip_tables.c VP8kclip1
+src/dsp/dec_clip_tables.c VP8kabs0
+
+src/dsp/ssim.c kWeight
+src/dsp/ssim.c SSIMCalculation
+src/dsp/ssim.c VP8SSIMFromStats
+src/dsp/ssim.c VP8SSIMFromStatsClipped
+src/dsp/ssim.c SSIMGetClipped_C
+src/dsp/ssim.c SSIMGet_C

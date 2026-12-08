@@ -18,12 +18,8 @@
  */
 package com.soberlemur.webp.internal.lossless;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Tag;
@@ -31,17 +27,14 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import com.soberlemur.webp.internal.bits.MemoryWriter;
-import com.soberlemur.webp.internal.encode.WebPEncoder;
-import com.soberlemur.webp.internal.picture.ArgbPicture;
 import com.soberlemur.webp.testing.CwebpArgs;
-import com.soberlemur.webp.testing.Harness;
-import com.soberlemur.webp.testing.Pam;
-import com.soberlemur.webp.testing.SplitMix64;
 import com.soberlemur.webp.testing.TestImages;
 import com.soberlemur.webp.testing.TestImages.Kind;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static com.soberlemur.webp.testing.ReferenceEncodes.assertMatches;
+import static com.soberlemur.webp.testing.ReferenceEncodes.encode;
+import static com.soberlemur.webp.testing.ReferenceEncodes.randomCases;
+import static com.soberlemur.webp.testing.ReferenceEncodes.references;
 
 /**
  * Live comparison with the libwebp harness on synthetic images of random sizes ({@code -Dwebp.live.seed} picks them,
@@ -57,28 +50,8 @@ class LosslessReferenceTest {
             "-lossless -q 95 -m 5", "-lossless -q 100 -m 6", "-lossless -q 50 -m 4 -exact", "-near_lossless 20 -q 60 -m 5",
             "-near_lossless 80 -q 90 -m 6", "-lossless -z 8", "-lossless -q 75 -m 4 -hint graph", "-lossless -q 75 -m 4 -noalpha");
 
-    /**
-     * The outputs of the two references for one encode.
-     */
-    record References(byte[] fdlibm, byte[] glibc) {
-
-        boolean libmDifference() {
-            return !Arrays.equals(fdlibm, glibc);
-        }
-    }
-
     static Stream<Arguments> cases() {
-        var random = new SplitMix64(Long.getLong("webp.live.seed", 2026));
-        var count = Integer.getInteger("webp.live.count", 6);
-        var cases = new ArrayList<Arguments>();
-        for (Kind kind : Kind.values()) {
-            for (int i = 0; i < count; i++) {
-                int width = 1 + random.nextInt(i % 3 == 0 ? 8 : 300);
-                int height = 1 + random.nextInt(i % 3 == 1 ? 8 : 200);
-                cases.add(Arguments.of(kind, width, height, random.nextLong(), OPTIONS.get(random.nextInt(OPTIONS.size()))));
-            }
-        }
-        return cases.stream();
+        return randomCases(OPTIONS);
     }
 
     @ParameterizedTest(name = "{0} {1}x{2} seed {3}: {4}")
@@ -87,43 +60,5 @@ class LosslessReferenceTest {
         var pam = TestImages.create(kind, width, height, seed);
         var actual = encode(pam, CwebpArgs.parse(List.of(options.split(" "))));
         assertMatches(actual, references(pam, options, tmp), "%s %dx%d seed %d [%s]".formatted(kind, width, height, seed, options));
-    }
-
-    /**
-     * Encodes {@code pam} with the harness in both log modes.
-     */
-    static References references(Pam pam, String options, Path tmp) throws Exception {
-        var in = tmp.resolve("in.pam");
-        pam.write(in);
-        return new References(harnessEncode(Harness.FDLIBM_LOG, in, tmp.resolve("fdlibm.webp"), options),
-                harnessEncode(Map.of(), in, tmp.resolve("glibc.webp"), options));
-    }
-
-    private static byte[] harnessEncode(Map<String, String> environment, Path in, Path out, String options) throws Exception {
-        var args = new ArrayList<>(List.of("encode", in.toString(), out.toString()));
-        args.addAll(List.of(options.split(" ")));
-        Harness.require().run(environment, "webp_harness", args.toArray(String[]::new));
-        var bytes = Files.readAllBytes(out);
-        assertThat(bytes).hasSizeGreaterThan(20);
-        return bytes;
-    }
-
-    /**
-     * Requires {@code actual} to equal the fdlibm reference, and the glibc reference unless the two references differ.
-     */
-    static void assertMatches(byte[] actual, References references, String description) {
-        assertThat(Arrays.mismatch(actual, references.fdlibm())).as("%s: first byte differing from the fdlibm reference (sizes %d vs %d)",
-                description, actual.length, references.fdlibm().length).isEqualTo(-1);
-        if (references.libmDifference()) {
-            System.out.printf("LIBM DIFFERENCE %s: glibc reference %d bytes, fdlibm reference and Java %d bytes%n", description,
-                    references.glibc().length, actual.length);
-        }
-    }
-
-    static byte[] encode(Pam pam, CwebpArgs args) throws Exception {
-        var picture = new ArgbPicture(pam.width(), pam.height(), pam.argb(args.keepAlpha()), pam.width());
-        var writer = new MemoryWriter();
-        WebPEncoder.encode(args.config(), picture, writer, null, null);
-        return Arrays.copyOf(writer.mem(), writer.size());
     }
 }

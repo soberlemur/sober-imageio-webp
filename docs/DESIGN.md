@@ -260,16 +260,16 @@ protects the internals.
 | Package | Main classes (libwebp source) |
 |---|---|
 | `com.soberlemur.webp` (exported) | `WebPConfig` record + `Builder` (encode.h, config_enc.c); `WebPPreset`, `WebPImageHint`, `FilterType`, `AlphaFiltering`; `WebPEncodingException extends IOException`, `WebPEncodingError` |
-| `com.soberlemur.webp.imageio` (exported) | `WebPImageWriterSpi`, `WebPImageWriter`, `WebPWriteParam` (the `-size`/`-psnr` pass rule of examples/cwebp.c). Package-private: `ImageSource` (raster and format, read row by row), `SourceRegion` (region and subsampling), `PixelFormat` with `Indexed`, `PackedArgb` and `Components` (§6), `PremultipliedAlpha` (imageio/tiffdec.c) |
+| `com.soberlemur.webp.imageio` (exported) | `WebPImageWriterSpi`, `WebPImageWriter`, `WebPWriteParam` (the `-size`/`-psnr` pass rule of examples/cwebp.c), `WebPMetadata` and `WebPMetadataFormat` (the native image metadata format, §5.3). Package-private: `ImageSource` (raster and format, read row by row), `SourceRegion` (region and subsampling), `PixelFormat` with `Indexed`, `PackedArgb` and `Components` (§6), `PremultipliedAlpha` (imageio/tiffdec.c), `ForeignMetadata` (imageio/metadata.c `MetadataCopy`), `JpegMetadataExtractor`, `PngMetadataExtractor`, `TiffMetadataExtractor` (the metadata rules of imageio/jpegdec.c, pngdec.c, tiffdec.c), `LibpngChunks` (libpng 1.6.43's checks of `iCCP` and `eXIf` chunks, §5.3) |
 | `…internal.encode` | `WebPEncoder` (webp_enc.c `WebPEncode`), `Progress`/`ProgressHook` (`WebPReportProgress` + `percent_store`), `EncodeStats` (`WebPAuxStats` subset) |
-| `…internal.picture` | `ArgbPicture`, `YuvaPicture` (`WebPPicture`; two types in place of the `use_argb` flag, since our input is always ARGB); `YuvaConverter` (picture_csp_enc.c); `Yuv` (dsp/yuv.c, yuv.h); `Vp8Random` (random_utils); `TransparentArea` (picture_tools_enc.c); `AlphaProcessing` (dsp/alpha_processing.c) |
-| `…internal.sharpyuv` | `SharpYuv`, `SharpYuvDsp`, `SharpYuvGamma`, `SharpYuvMatrix` (sharpyuv/*.c, sRGB and WebP-matrix paths only) |
+| `…internal.picture` | `ArgbPicture`, `YuvPicture` (`WebPPicture`; two types in place of the `use_argb` flag, since our input is always ARGB; `YuvPicture.cleanupTransparentArea` is picture_tools_enc.c); `YuvConversion`, `RgbAccumulation` (picture_csp_enc.c); `YuvDsp`, `YuvGamma` (dsp/yuv.c, yuv.h); `Vp8Random` (random_utils); `AlphaProcessing` (dsp/alpha_processing.c) |
+| `…internal.sharpyuv` | `SharpYuv`, `SharpYuvDsp`, `SharpYuvGamma`, `SharpYuvConversionMatrix`, `ArgbBytes` (sharpyuv/*.c, BT.709 transfer function and WebP-matrix paths only) |
 | `…internal.bits` | `Vp8lBitWriter`, `Vp8BitWriter` (bit_writer_utils), `MemoryWriter` (`WebPMemoryWriter`) |
-| `…internal.riff` | `RiffWriter` (syntax_enc.c container functions; vp8l_enc.c `WriteRiffHeader`/`WriteImage`), `FormatConstants` |
+| `…internal.riff` | `RiffWriter` (syntax_enc.c container functions; vp8l_enc.c `WriteRiffHeader`/`WriteImage`), `MetadataWriter` (examples/cwebp.c `WriteWebPWithMetadata`), `Metadata` (imageio/metadata.h), `FormatConstants` |
 | `…internal.lossless` | `LosslessEncoder`, `CrunchLoop`, `Vp8lEncoder`, `EncoderAnalysis`, `CrunchConfig`, `ImageEncoder`, `HuffmanCodeWriter`, `TransformWriter`, `PaletteEncoder` (vp8l_enc.c); `Palette`, `PaletteSorter` (palette.c); `HuffmanEncoder` (huffman_encode_utils.c); `ColorCache`; `HashChain`, `BackwardRefs`, `PixOrCopy`, `Lz77`, `BackwardReferences` (backward_references_enc.c); `CostModel`, `CostManager`, `TraceBackwards` (backward_references_cost_enc.c); `Histogram`, `HistogramSet`, `HistogramCost`, `HistogramClustering`, `HistoQueue` (histogram_enc.c); `PredictorTransform`, `NearLosslessResidual`, `CrossColorTransform` (predictor_enc.c); `NearLossless` (near_lossless_enc.c) |
 | `…internal.lossless.dsp` | `Predictors`, `FastLog`, `Entropy`, `ColorTransformDsp`, `PrefixCodes`, `VectorOps` (dsp/lossless.c, dsp/lossless_enc.c, lossless_common.h) |
-| `…internal.lossy` | `Vp8Encoder`, `LossyEncoder`, `Analysis`, `MacroblockIterator`, `SegmentParams`, `ModeDecision`, `Trellis`, `Residual`, `LevelCosts`, `Probas`, `IntraModeCoder`, `TokenBuffer`, `FrameEncoder`, `StatLoop`, `ResidualCoder`, `ProbaFinalizer`, `FilterStrength`, `PartitionWriter` (src/enc lossy files) |
-| `…internal.lossy.dsp` | `Transforms`, `IntraPredictions`, `Distortion`, `QuantizeDsp`, `LoopFilters` (dsp/dec.c + dec_clip_tables.c), `Ssim`, `CostDsp` (dsp/enc.c, dsp/cost.c, dsp/ssim.c, quant.h) |
+| `…internal.lossy` | `LossyEncoder` (the lossy branch of `WebPEncode`); `Vp8Encoder` (vp8i_enc.h `VP8Encoder`, webp_enc.c, the alpha glue of alpha_enc.c), `Vp8EncIterator` (iterator_enc.c), `Vp8SegmentInfo`, `Vp8Matrix`, `Vp8ModeScore`, `Vp8Constants`; `Analysis` (analysis_enc.c); `SegmentParams`, `Reconstruction`, `Trellis`, `ModeDecision` (quant_enc.c); `Costs`, `ModeCosts`, `Vp8Residual`, `Vp8EncProba` (cost_enc.c, dsp/cost.c); `TokenBuffer` (token_enc.c); `Tree` (tree_enc.c); `CoeffCoding`, `FrameProbas`, `FrameLoop` (frame_enc.c); `FilterStrength` (filter_enc.c); `Syntax` (syntax_enc.c) |
+| `…internal.lossy.dsp` | `Transforms`, `IntraPredictions`, `Intra4Predictions`, `Distortion`, `BlockCopy`, `QuantizeDsp`, `Histograms`, `EncClipTables` (dsp/enc.c, quant.h), `LoopFilters`, `DecClipTables` (dsp/dec.c + dec_clip_tables.c), `Ssim` (dsp/ssim.c), `DspConstants`, `DistoStats`, `Vp8Histogram` (dsp.h) |
 | `…internal.alpha` | `AlphaEncoder` (alpha_enc.c), `AlphaFilters` (dsp/filters.c, filters_utils.c), `QuantLevels` (quant_levels_utils.c) |
 
 (`…internal` = `com.soberlemur.webp.internal`.) The class list is indicative. The rule is to split a C file along its own
@@ -347,7 +347,33 @@ Left out, with reasons:
 - **`canWriteRasters()` returns true.** Source region and subsampling are honoured inside the converter.
   `sourceBands` is honoured only for `Raster` input. Destination offset and type are ignored, and the Javadoc says so.
   No tiling, no progressive mode.
-- **Metadata:** until phase 5, `getDefault*Metadata`/`convert*Metadata` return `null`, which the spec allows.
+- **Metadata (phase 5):**
+  - `WebPMetadata` holds the three payloads cwebp copies: ICC profile, EXIF, XMP. Its native format,
+    `com_soberlemur_webp_image_1.0`, has a root with optional `ICCP`, `EXIF` and `XMP` children, each with a `byte[]` user
+    object (`WebPMetadataFormat`, `CHILD_POLICY_SOME`). The standard format is not supported: it has no place for
+    these payloads.
+  - `write` takes the `IIOImage` metadata: a `WebPMetadata`, or the native metadata of the JDK's JPEG, PNG and TIFF
+    readers, converted with the rules of cwebp's readers (below). The file is then `WriteWebPWithMetadata`'s output
+    for the encoded image with `-metadata all`: VP8X added or its flags updated, ICCP before the image, EXIF and XMP
+    after it. Other metadata formats, stream metadata and thumbnails are ignored.
+  - **No metadata, no chunk (decided 2026-12-08).** Without metadata, as with `ImageIO.write`, nothing is added, as
+    with cwebp's default `-metadata none`, even for an image whose colour space has an ICC profile.
+    `getDefaultImageMetadata(type, param)` carries the profile of an RGB `ICC_ColorSpace` other than sRGB (gray
+    profiles don't apply to the RGB samples WebP stores), so passing it is the equivalent of `-metadata icc`.
+  - `convertImageMetadata` ports what cwebp's readers take: JPEG APP1 `Exif\0\0` and XMP markers (first of each
+    wins) and the APP2 ICC segments reassembled by `StoreICCP` with its checks (the JDK reassembles them itself into
+    `app2ICC` when the file has a JFIF marker); PNG `eXIf` (an unknown chunk for the JDK), the raw profile and
+    `XML:com.adobe.xmp` texts with `ProcessRawProfile`'s strtol-based parsing, and the inflated `iCCP`; TIFF tags
+    34675 and 700 of the first IFD (the JDK keeps 700 only when reading unknown tags), no EXIF, as in cwebp.
+    Texts end at their first NUL, as libpng stores them. `iCCP` and `eXIf` chunks go through libpng 1.6.43's checks
+    (`LibpngChunks`, adapted from png.c and pngrutil.c, decided 2026-12-08): libpng drops a profile that doesn't fit
+    the image or is malformed, and decompresses it in three steps, so a profile is as long as its header says and
+    what follows it in the stream is never checked. Differences from libpng: the chunks before and after the image
+    data are one list, texts are grouped by chunk type instead of file order, and the order of the colour chunks is
+    lost, so the cases where libpng skips an `iCCP` after a bad or duplicate gAMA, cHRM or sRGB chunk aren't
+    reproduced (the JDK tree imposes all three); see PROGRESS.md, phase 5. An empty payload, a malformed raw profile or corrupt ICC
+    segments fail the conversion as they fail cwebp's read: `IllegalArgumentException` from `convertImageMetadata`,
+    `IIOException` from `write`, before anything is encoded or written.
 - **Output:** the encoder writes into a `MemoryWriter`, then the writer makes **one**
   `output.write(buf, 0, size)` at the stream's current position. libwebp computes every RIFF and chunk size before
   emitting anything, so no seek or fix-up is ever needed. A stream that doesn't start at 0 is handled for free, and an
@@ -383,7 +409,7 @@ and for 16-bit images. Rows are read with `Raster.getDataElements`/`getPixels`/`
 | Gray colour space (BYTE_GRAY, USHORT_GRAY, gray+alpha customs) | **Raw sample replicated R=G=B**, which is what every cwebp reader does (PNG `png_set_gray_to_rgb`, PNM, JPEG gray→RGB, TIFF RGBA). Never `getRGB`, which treats CS_GRAY as linear and turns 128 into about 186 |
 | sRGB `DirectColorModel` (INT_ARGB/RGB/BGR/ARGB_PRE, USHORT_565/555, custom masks) | INT_ARGB, INT_ARGB_PRE and INT_RGB (8-bit masks in ARGB order, int data) are read whole with `getDataElements`; INT_RGB gets `\| 0xff000000`. Other masks go through `getPixels`, which extracts each band, then are rescaled |
 | sRGB `ComponentColorModel` (3BYTE_BGR, 4BYTE_ABGR(_PRE), 8/16-bit RGB(A)) | `getPixels` returns samples in ColorModel band order, so BGR and ABGR need no special case |
-| Any other RGB colour space (ICC RGB such as Adobe RGB or Display P3, CS_LINEAR_RGB), or a gray one | **Samples passed through unchanged**, with no colour conversion; gray is replicated as above. This is what libwebp and every cwebp reader do: no colour management, and the ICC profile goes into an ICCP chunk only as metadata (phase 5; cwebp's default `-metadata none` drops it) |
+| Any other RGB colour space (ICC RGB such as Adobe RGB or Display P3, CS_LINEAR_RGB), or a gray one | **Samples passed through unchanged**, with no colour conversion; gray is replicated as above. This is what libwebp and every cwebp reader do: no colour management, and the ICC profile goes into an ICCP chunk only when passed as metadata (§5.3), as cwebp's default `-metadata none` drops it |
 | Colour spaces that aren't RGB or gray (CMYK, YCbCr, Lab, XYZ, HSV, …) and float/double samples | **Rejected**: `canEncodeImage` returns false, and `write` throws `IIOException`. libwebp can't take these, and cwebp has no single behaviour for them (its JPEG reader fails on CMYK, libtiff converts naively). The caller converts first |
 | `Raster` without a ColorModel | 1 band = gray, 2 = gray+alpha, 3 = RGB, 4 = RGBA (non-premultiplied). Integer samples ≤ 16 bits, otherwise `IIOException` |
 | `RenderedImage` that isn't a `BufferedImage` | `getData()` (one copy of the whole image) plus its ColorModel, then the same dispatch |
@@ -484,6 +510,21 @@ values with the harness's, which catches control-flow divergence early.
 
   `ReferenceBuildSanityTest` (live) checks pristine harness = patched harness = `-O0` harness = cwebp, on 21
   image/option combinations.
+- **Added in phase 4:**
+  - `enc-dsp <in.wdmp> <out.wdmp>`: the lossy DSP kernels through their pointers after `VP8EncDspInit`,
+    `VP8DspInit` and `VP8SSIMDspInit` (`harness_enc_dsp.c`);
+  - `yuv <in.pam> <out.wdmp> <argb|sharp|import> [--dithering <float>] [--cleanup]`: the YUV(A) conversions and the
+    transparent-area cleanup (`harness_yuv.c`);
+  - `encode --stats <file>`: every `WebPAuxStats` field, floats as bit patterns;
+  - `encode -partitions <0..3>`: sets `config.partitions`, which cwebp has no flag for (the only non-cwebp option;
+    `CwebpArgs` accepts it too).
+
+  `stage` and `--dump` are still not built: the lossy files matched libwebp from the first run, as the lossless ones
+  had, so there was nothing to bisect.
+- **Phase 5 needs no harness change.** The reference cwebp has no PNG, JPEG or TIFF library, but it reads the ICCP,
+  EXIF and XMP chunks of a WebP input. The metadata tests give it a carrier, the lossless `-exact` WebP file of the
+  pixels with every payload, under options that make cwebp decode the carrier to ARGB (lossless, `-sharp_yuv`,
+  `-pre`), so its picture equals the PAM one. Its output is then compared with ours (`MetadataReferences`).
 
 ### 8.3 Dump format (WDMP)
 
@@ -505,6 +546,7 @@ src/test/resources/golden/
   lossless/cases.tsv            phase 2: id, generator spec (kind, w, h, seed), input CRC32, cwebp-style args
   lossless/<id>.webp
   lossy/cases.tsv, <id>.webp, known-differences.tsv (id, documented cause)
+  metadata/cases.tsv, <id>.webp phase 5: cwebp -metadata output for the carrier, payloads generated from the seed
   stages/<stage>/<id>.wdmp.gz   stage inputs and expected outputs
 ```
 
@@ -646,7 +688,7 @@ libwebp byte for byte and what doesn't.
 - *Exit:* for every BufferedImage type, `ImageIO.write` (lossless) is byte-identical to `cwebp -lossless` on the
   equivalent PAM, and the decode-back and parameter tests pass.
 
-**Phase 4: lossy (VP8) and alpha**
+**Phase 4: lossy (VP8) and alpha.** Done on 2026-12-07; results in docs/PROGRESS.md.
 
 1. YUV conversion: gamma tables, `ImportYUVAFromRGBA`, dithering, sharp YUV, transparent-area cleanup on YUVA.
 2. DSP kernels: seeded tests, exhaustive where the domain is small.
@@ -662,8 +704,58 @@ libwebp byte for byte and what doesn't.
 
 *Exit:* every lossy golden byte-identical, or listed with a documented cause and inside the §8.6 limits.
 
-**Phase 5 (if time permits):** ICC/EXIF/XMP metadata through `IIOMetadata`. Chunk order and VP8X flags are ported
-from `examples/cwebp.c` `WriteWebPWithMetadata`.
+**Phase 5: ICC/EXIF/XMP metadata.** Done on 2026-12-08; results in docs/PROGRESS.md.
+
+1. `WriteWebPWithMetadata` and its helpers from `examples/cwebp.c`: chunk order, VP8X flags, padding, RIFF size.
+2. `WebPMetadata`, its native format and the writer's metadata methods (§5.3).
+3. The metadata rules of cwebp's JPEG, PNG and TIFF readers, applied to the JDK readers' metadata.
+
+*Exit:* every metadata golden and live case byte-identical to cwebp with `-metadata`.
+
+**Phase 6: close the gaps found in phase 4.** The limitations listed in docs/PROGRESS.md for phase 4:
+
+1. Partition #0 overflow: find the smallest input whose partition #0 passes the limit of `StatLoop` and
+   `VP8EncTokenLoop` (about 510 KB), so that `max_i4_header_bits` is halved and the pass retried, and one where it still
+   overflows (`PARTITION0_OVERFLOW`). Check them live against the harness. If the files are too large to commit, add
+   golden cases that store only the output's size and CRC32.
+2. Out-of-memory paths: give `Vp8BitWriter` and `Vp8lBitWriter` a size limit the tests can set (the package-private
+   constructor of `Vp8BitWriter` already takes one), and check that a writer failing in each partition, in partition
+   #0 and in the alpha payload ends in `WebPEncodingException(OUT_OF_MEMORY)` with nothing written.
+3. Statistics and progress in the default build: store the harness `--stats` and `--progress` output for a subset of
+   the lossy and lossless goldens, and compare every field and the whole sequence, so they no longer depend on the live
+   tests.
+4. Fix `Wdmp.putInts`/`putLongs` (the buffer position is left at the end) and remove the round-trip workaround from
+   `LossyDspReferenceTest`.
+5. Go through every branch of the lossy core that the default build doesn't cover (89.5% after phase 4): add a golden
+   case where it can be reached, and document it in the code where it can't (for example `i4x4_lf_delta`, which
+   libwebp always leaves at 0).
+6. Share the unsigned-to-double helper that `Ssim` and `HistogramClustering` each have.
+
+*Exit:* each item done or documented as not reachable, both overflow paths verified against libwebp, all tests green.
+
+**Phase 7: speed.** After phase 4, Java takes about 1.5 times the C reference's time on large lossy photos, and 1.2
+times on lossless ones (docs/PROGRESS.md).
+
+1. A repeatable benchmark: JMH in a `benchmark` profile that isn't part of the default build. It runs the corpus photos
+   and options of the PROGRESS speed tables, lossy and lossless, and also measures allocation and peak heap on the
+   9600×6000 photos.
+2. Profile with JFR and async-profiler, and list the hot spots with their share of the time before changing anything.
+   Known candidates:
+   - the 16-int scratch arrays allocated on every call of the transforms and `TTransform`;
+   - per-macroblock objects (`Vp8Residual`, `Vp8ModeScore`);
+   - `& 0xff` conversions and bounds checks in the inner loops.
+3. Optimise one hot spot at a time, and measure each change against the benchmark. Keep a change only if it is faster,
+   and keep the structure of one Java method per C function, so traceability is unchanged.
+4. Threading stays a non-goal (§2, §11). If the gap can't be closed otherwise, measure what libwebp's `thread_level`
+   split would gain (the analysis in two jobs, the alpha plane on its own thread, the same output) and report it, so
+   the decision can be revisited. It would also need a new `WebPConfig` option.
+
+Constraints: output stays byte-identical, so every golden and live test passes unchanged. No new mutable statics
+(`StaticStateTest`). No incubator modules: the Vector API would need `--add-modules` from every user of an ImageIO
+plugin.
+
+*Exit:* the PROGRESS speed tables re-measured before and after, every change justified by a measurement, all tests green
+and the output unchanged.
 
 ## 11. Decisions and rejected alternatives
 
@@ -713,3 +805,12 @@ After phase 1 (2026-11-25):
 
 - **libm `log` plan (§3.6):** `StrictMath.log` (option 2), with its implications measured against an fdlibm build of
   the reference. An Arm port remains possible later.
+
+Before phase 5 (2026-12-08):
+
+- **Implicit ICC profile:** no. Without metadata the writer adds no chunk, like cwebp's default `-metadata none`, even
+  when the image has a non-sRGB colour space; `getDefaultImageMetadata` carries that profile for callers who pass it
+  (§5.3).
+- **libpng's chunk checks:** adapted from libpng 1.6.43, the version the system cwebp uses, so that a PNG's `iCCP` and
+  `eXIf` chunks reach the WebP exactly when cwebp would write them. The libpng code comes with its license notice
+  (LICENSING.md §3.8).

@@ -18,6 +18,8 @@
  */
 package com.soberlemur.webp.imageio;
 
+import java.awt.color.ColorSpace;
+import java.awt.color.ICC_ColorSpace;
 import java.io.IOException;
 
 import javax.imageio.IIOException;
@@ -35,6 +37,7 @@ import com.soberlemur.webp.WebPEncodingException;
 import com.soberlemur.webp.internal.bits.MemoryWriter;
 import com.soberlemur.webp.internal.encode.WebPEncoder;
 import com.soberlemur.webp.internal.picture.ArgbPicture;
+import com.soberlemur.webp.internal.riff.MetadataWriter;
 
 import static com.soberlemur.webp.internal.encode.WebPEncoder.WEBP_MAX_DIMENSION;
 
@@ -46,11 +49,14 @@ import static com.soberlemur.webp.internal.encode.WebPEncoder.WEBP_MAX_DIMENSION
  * to 16 bits, indexed or not, with or without (premultiplied) alpha. Samples are not colour managed.</li>
  * <li>The source region and subsampling are applied. Source bands are applied to {@code Raster} input only. The
  * destination offset and type are ignored.</li>
- * <li>Metadata is ignored, and the metadata methods return {@code null}.</li>
+ * <li>Image metadata: the ICC profile, EXIF and XMP payloads of a {@link WebPMetadata}, or of the metadata of the JDK's
+ * JPEG, PNG and TIFF readers (see {@link #convertImageMetadata}), are written as cwebp writes them with
+ * {@code -metadata all}. Without metadata, no metadata chunk is written, as with cwebp's default
+ * {@code -metadata none}; {@link #getDefaultImageMetadata} carries the ICC profile of an image type with a non-sRGB
+ * RGB colour space. Other metadata formats, stream metadata and thumbnails are ignored.</li>
  * <li>The file is encoded in memory, then written with one call at the current stream position. The stream is neither
  * flushed nor closed, and nothing is written when the encoding fails or is aborted.</li>
  * <li>Width and height must be at most 16383 pixels.</li>
- * <li>Lossy encoding is not available yet and throws {@link UnsupportedOperationException}.</li>
  * </ul>
  */
 public final class WebPImageWriter extends ImageWriter {
@@ -69,9 +75,18 @@ public final class WebPImageWriter extends ImageWriter {
         return null;
     }
 
+    /**
+     * @return metadata holding the ICC profile of {@code imageType}'s colour space when it is an RGB {@link ICC_ColorSpace}
+     *         other than sRGB, empty metadata otherwise
+     */
     @Override
-    public IIOMetadata getDefaultImageMetadata(ImageTypeSpecifier imageType, ImageWriteParam param) {
-        return null;
+    public WebPMetadata getDefaultImageMetadata(ImageTypeSpecifier imageType, ImageWriteParam param) {
+        var metadata = new WebPMetadata();
+        if (imageType != null && imageType.getColorModel().getColorSpace() instanceof ICC_ColorSpace colorSpace
+                && colorSpace.getType() == ColorSpace.TYPE_RGB && !colorSpace.isCS_sRGB()) {
+            metadata.icc(colorSpace.getProfile().getData());
+        }
+        return metadata;
     }
 
     @Override
@@ -79,9 +94,24 @@ public final class WebPImageWriter extends ImageWriter {
         return null;
     }
 
+    /**
+     * Converts {@link WebPMetadata} and the metadata of the JDK's JPEG, PNG and TIFF readers, taking the payloads that
+     * cwebp takes from the same files (libwebp imageio/jpegdec.c, pngdec.c and tiffdec.c): the EXIF, XMP and ICC APP
+     * markers of a JPEG file, the {@code eXIf}, raw profile, XMP text and {@code iCCP} chunks of a PNG file, the ICC and
+     * XMP tags of a TIFF file. The XMP tag of a TIFF file is in the metadata only if the reader was asked to read unknown
+     * tags.
+     *
+     * @return the converted metadata, or null if no format of {@code inData} is supported
+     * @throws IllegalArgumentException if an argument is null, or where cwebp fails to read the metadata of the file:
+     *                                  for example a corrupt segmented ICC profile, a malformed raw profile or an empty
+     *                                  payload
+     */
     @Override
-    public IIOMetadata convertImageMetadata(IIOMetadata inData, ImageTypeSpecifier imageType, ImageWriteParam param) {
-        return null;
+    public WebPMetadata convertImageMetadata(IIOMetadata inData, ImageTypeSpecifier imageType, ImageWriteParam param) {
+        if (inData == null || imageType == null) {
+            throw new IllegalArgumentException("inData and imageType are required");
+        }
+        return ForeignMetadata.convert(inData);
     }
 
     @Override
@@ -97,6 +127,7 @@ public final class WebPImageWriter extends ImageWriter {
         }
         var webpParam = webpParam(param);
         var config = webpParam.effectiveConfig();
+        var metadata = imageMetadata(image.getMetadata());
         var source = image.hasRaster() ? ImageSource.of(image.getRaster(), webpParam.getSourceBands()) : ImageSource.of(image.getRenderedImage());
         var region = SourceRegion.of(source.bounds(), webpParam);
         requireEncodableSize(region);
@@ -106,7 +137,8 @@ public final class WebPImageWriter extends ImageWriter {
         // a listener may abort from imageStarted, before any pixel is converted
         var completed = !abortRequested() && encode(config, source.read(region), writer);
         if (completed) {
-            stream.write(writer.mem(), 0, writer.size());
+            var file = metadata == null ? writer : withMetadata(writer, region, metadata);
+            stream.write(file.mem(), 0, file.size());
             processImageComplete();
         } else {
             processWriteAborted();
@@ -125,6 +157,30 @@ public final class WebPImageWriter extends ImageWriter {
             throw new IIOException("WebP images are always compressed, MODE_DISABLED is not supported");
         }
         return param == null ? getDefaultWriteParam() : WebPWriteParam.from(param);
+    }
+
+    /**
+     * @return the WebP metadata of {@code metadata}, or null if there is none or its format is not supported
+     */
+    private static WebPMetadata imageMetadata(IIOMetadata metadata) throws IIOException {
+        try {
+            return metadata == null ? null : ForeignMetadata.convert(metadata);
+        } catch (IllegalArgumentException e) {
+            throw new IIOException("Invalid image metadata: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * @return the file in {@code webp} with the metadata chunks, as cwebp writes it
+     */
+    private static MemoryWriter withMetadata(MemoryWriter webp, SourceRegion region, WebPMetadata metadata) throws IIOException {
+        var file = new MemoryWriter();
+        try {
+            new MetadataWriter(file).writeWebPWithMetadata(region.width(), region.height(), webp, metadata.payloads(), MetadataWriter.METADATA_ALL);
+        } catch (WebPEncodingException e) {
+            throw new IIOException(e.getMessage(), e);
+        }
+        return file;
     }
 
     /**

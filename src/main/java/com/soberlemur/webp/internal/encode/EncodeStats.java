@@ -17,8 +17,7 @@ package com.soberlemur.webp.internal.encode;
 import java.util.Arrays;
 
 /**
- * Encoding statistics, the subset of {@code WebPAuxStats} filled so far: the coded size, the PSNR placeholders and the
- * lossless statistics.
+ * Encoding statistics. The two-dimensional {@code residual_bytes[3][4]} is flattened as {@code [s * 4 + i]}.
  *
  * @libwebp src/webp/encode.h WebPAuxStats
  */
@@ -26,6 +25,15 @@ public final class EncodeStats {
 
     private int codedSize;  // final size
     private final float[] psnr = new float[5];  // peak-signal-to-noise ratio for Y/U/V/All/Alpha
+    private final int[] blockCount = new int[3];  // number of intra4/intra16/skipped macroblocks
+    private final int[] headerBytes = new int[2];  // approximate number of bytes spent for header and mode-partition #0
+    private final int[] residualBytes = new int[3 * 4];  // approximate number of bytes spent for DC/AC/uv coefficients
+                                                         // for each (0..3) segments.
+    private final int[] segmentSize = new int[4];  // number of macroblocks in each segments
+    private final int[] segmentQuant = new int[4];  // quantizer values for each segments
+    private final int[] segmentLevel = new int[4];  // filtering strength for each segments [0..63]
+
+    private int alphaDataSize;  // size of the transparency data
 
     // lossless encoder statistics
     private int losslessFeatures;  // bit0:predictor bit1:cross-color transform bit2:subtract-green bit3:color indexing
@@ -44,6 +52,13 @@ public final class EncodeStats {
     public void clear() {
         codedSize = 0;
         Arrays.fill(psnr, 0f);
+        Arrays.fill(blockCount, 0);
+        Arrays.fill(headerBytes, 0);
+        Arrays.fill(residualBytes, 0);
+        Arrays.fill(segmentSize, 0);
+        Arrays.fill(segmentQuant, 0);
+        Arrays.fill(segmentLevel, 0);
+        alphaDataSize = 0;
         losslessFeatures = 0;
         histogramBits = 0;
         transformBits = 0;
@@ -61,6 +76,13 @@ public final class EncodeStats {
     public void copyFrom(EncodeStats other) {
         codedSize = other.codedSize;
         System.arraycopy(other.psnr, 0, psnr, 0, psnr.length);
+        System.arraycopy(other.blockCount, 0, blockCount, 0, blockCount.length);
+        System.arraycopy(other.headerBytes, 0, headerBytes, 0, headerBytes.length);
+        System.arraycopy(other.residualBytes, 0, residualBytes, 0, residualBytes.length);
+        System.arraycopy(other.segmentSize, 0, segmentSize, 0, segmentSize.length);
+        System.arraycopy(other.segmentQuant, 0, segmentQuant, 0, segmentQuant.length);
+        System.arraycopy(other.segmentLevel, 0, segmentLevel, 0, segmentLevel.length);
+        alphaDataSize = other.alphaDataSize;
         losslessFeatures = other.losslessFeatures;
         histogramBits = other.histogramBits;
         transformBits = other.transformBits;
@@ -85,6 +107,56 @@ public final class EncodeStats {
      */
     public float[] psnr() {
         return psnr;
+    }
+
+    /**
+     * @return the intra4/intra16/skipped macroblock counts, written through
+     */
+    public int[] blockCount() {
+        return blockCount;
+    }
+
+    /**
+     * @return the bytes of the header and of the modes in partition #0, written through
+     */
+    public int[] headerBytes() {
+        return headerBytes;
+    }
+
+    /**
+     * @return the DC/AC/uv coefficient bytes of each segment at {@code [s * 4 + segment]}, written through
+     */
+    public int[] residualBytes() {
+        return residualBytes;
+    }
+
+    /**
+     * @return the number of macroblocks of each segment, written through
+     */
+    public int[] segmentSize() {
+        return segmentSize;
+    }
+
+    /**
+     * @return the quantizer of each segment, written through
+     */
+    public int[] segmentQuant() {
+        return segmentQuant;
+    }
+
+    /**
+     * @return the filtering strength of each segment, written through
+     */
+    public int[] segmentLevel() {
+        return segmentLevel;
+    }
+
+    public int alphaDataSize() {
+        return alphaDataSize;
+    }
+
+    public void alphaDataSize(int alphaDataSize) {
+        this.alphaDataSize = alphaDataSize;
     }
 
     public int losslessFeatures() {

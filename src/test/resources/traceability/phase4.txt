@@ -1,0 +1,224 @@
+# Phase 4: lossy (VP8) encoder core, the alpha glue and the YUV picture (docs/ENCODER_MAP.md §2 and §3).
+# Format: <libwebp file> [<function or type>]
+# The DSP kernels, the YUV conversion and the alpha encoder are listed in phase4-dsp.txt, phase4-yuv.txt and
+# phase4-alpha.txt.
+#
+# Not ported on purpose:
+# - single thread: the analysis and alpha worker threads (MergeJobs, the WebPWorker plumbing) and the threaded half of
+#   SegmentJob; VP8EncDeleteAlpha, DeleteVP8Encoder and VP8EncFreeBitWriters only free memory.
+# - no output to WebPPicture: VP8IteratorExport and ExportBlock (the reconstructed samples are never written back), the
+#   extra_info map of StoreSideInfo with SetBlock and the SEGMENT_VISU debug code.
+# - pointer plumbing: SwapPtr and SwapModeScore swap pointers to the two VP8ModeScore candidates, the Java code copies
+#   or swaps references; PrintBlockInfo is debug output; WebPEncodingSetError is replaced by WebPEncodingException;
+#   WebPGetEncoderVersion is not part of the Java API.
+# - the SIMD and MIPS initializers of src/dsp/cost.c (VP8EncDspCostInit*).
+# Private tables carry no tag of their own: they are constants of the function that uses them (kDcTable, kAcTable,
+# kAcTable2, kBiasMatrices, kFreqSharpening, kBModesProba, kWeightY, kWeightTrellis, kLevelsFromDelta,
+# kAverageBytesPerMB, VP8TopLeftI4).
+
+src/dsp/alpha_processing.c HasAlpha8b_C
+
+src/dsp/cost.c GetResidualCost_C
+src/dsp/cost.c SetResidualCoeffs_C
+src/dsp/cost.c VP8EncBands
+src/dsp/cost.c VP8EntropyCost
+src/dsp/cost.c VP8LevelFixedCosts
+
+src/enc/alpha_enc.c VP8EncFinishAlpha
+src/enc/alpha_enc.c VP8EncInitAlpha
+src/enc/alpha_enc.c VP8EncStartAlpha
+
+src/enc/analysis_enc.c AssignSegments
+src/enc/analysis_enc.c DefaultMBInfo
+src/enc/analysis_enc.c DoSegmentsJob
+src/enc/analysis_enc.c FastMBAnalyze
+src/enc/analysis_enc.c FinalAlphaValue
+src/enc/analysis_enc.c GetAlpha
+src/enc/analysis_enc.c InitHistogram
+src/enc/analysis_enc.c InitSegmentJob
+src/enc/analysis_enc.c MBAnalyze
+src/enc/analysis_enc.c MBAnalyzeBestIntra16Mode
+src/enc/analysis_enc.c MBAnalyzeBestUVMode
+src/enc/analysis_enc.c ResetAllMBInfo
+src/enc/analysis_enc.c SegmentJob
+src/enc/analysis_enc.c SetSegmentAlphas
+src/enc/analysis_enc.c SmoothSegmentMap
+src/enc/analysis_enc.c VP8EncAnalyze
+src/enc/analysis_enc.c clip
+
+src/enc/cost_enc.c VP8CalculateLevelCosts
+src/enc/cost_enc.c VP8FixedCostsI16
+src/enc/cost_enc.c VP8FixedCostsI4
+src/enc/cost_enc.c VP8FixedCostsUV
+src/enc/cost_enc.c VP8GetCostLuma16
+src/enc/cost_enc.c VP8GetCostLuma4
+src/enc/cost_enc.c VP8GetCostUV
+src/enc/cost_enc.c VP8InitResidual
+src/enc/cost_enc.c VP8LevelCodes
+src/enc/cost_enc.c VP8RecordCoeffs
+src/enc/cost_enc.c VariableLevelCost
+
+src/enc/cost_enc.h VP8BitCost
+src/enc/cost_enc.h VP8LevelCost
+src/enc/cost_enc.h VP8RecordStats
+src/enc/cost_enc.h VP8Residual
+
+src/enc/filter_enc.c DoFilter
+src/enc/filter_enc.c GetILevel
+src/enc/filter_enc.c GetMBSSIM
+src/enc/filter_enc.c VP8AdjustFilterStrength
+src/enc/filter_enc.c VP8FilterStrengthFromDelta
+src/enc/filter_enc.c VP8InitFilter
+src/enc/filter_enc.c VP8StoreFilterStats
+
+src/enc/frame_enc.c BranchCost
+src/enc/frame_enc.c CalcSkipProba
+src/enc/frame_enc.c CalcTokenProba
+src/enc/frame_enc.c Clamp
+src/enc/frame_enc.c CodeResiduals
+src/enc/frame_enc.c ComputeNextQ
+src/enc/frame_enc.c FinalizeSkipProba
+src/enc/frame_enc.c FinalizeTokenProbas
+src/enc/frame_enc.c GetPSNR
+src/enc/frame_enc.c GetProba
+src/enc/frame_enc.c InitBitWriters
+src/enc/frame_enc.c InitPassStats
+src/enc/frame_enc.c OneStatPass
+src/enc/frame_enc.c PassStats
+src/enc/frame_enc.c PostLoopFinalize
+src/enc/frame_enc.c PutCoeffs
+src/enc/frame_enc.c RecordResiduals
+src/enc/frame_enc.c RecordTokens
+src/enc/frame_enc.c ResetAfterSkip
+src/enc/frame_enc.c ResetSSE
+src/enc/frame_enc.c ResetSegments
+src/enc/frame_enc.c ResetSideInfo
+src/enc/frame_enc.c ResetStats
+src/enc/frame_enc.c ResetTokenStats
+src/enc/frame_enc.c SetLoopParams
+src/enc/frame_enc.c SetSegmentProbas
+src/enc/frame_enc.c StatLoop
+src/enc/frame_enc.c StoreSSE
+src/enc/frame_enc.c StoreSideInfo
+src/enc/frame_enc.c VP8Cat3
+src/enc/frame_enc.c VP8Cat4
+src/enc/frame_enc.c VP8Cat5
+src/enc/frame_enc.c VP8Cat6
+src/enc/frame_enc.c VP8EncLoop
+src/enc/frame_enc.c VP8EncTokenLoop
+
+src/enc/iterator_enc.c BIT
+src/enc/iterator_enc.c ImportBlock
+src/enc/iterator_enc.c ImportLine
+src/enc/iterator_enc.c InitLeft
+src/enc/iterator_enc.c InitTop
+src/enc/iterator_enc.c MinSize
+src/enc/iterator_enc.c VP8IteratorBytesToNz
+src/enc/iterator_enc.c VP8IteratorImport
+src/enc/iterator_enc.c VP8IteratorInit
+src/enc/iterator_enc.c VP8IteratorIsDone
+src/enc/iterator_enc.c VP8IteratorNext
+src/enc/iterator_enc.c VP8IteratorNzToBytes
+src/enc/iterator_enc.c VP8IteratorProgress
+src/enc/iterator_enc.c VP8IteratorReset
+src/enc/iterator_enc.c VP8IteratorRotateI4
+src/enc/iterator_enc.c VP8IteratorSaveBoundary
+src/enc/iterator_enc.c VP8IteratorSetCountDown
+src/enc/iterator_enc.c VP8IteratorSetRow
+src/enc/iterator_enc.c VP8IteratorStartI4
+src/enc/iterator_enc.c VP8SetIntra16Mode
+src/enc/iterator_enc.c VP8SetIntra4Mode
+src/enc/iterator_enc.c VP8SetIntraUVMode
+src/enc/iterator_enc.c VP8SetSegment
+src/enc/iterator_enc.c VP8SetSkip
+
+src/enc/picture_enc.c WebPPictureAllocYUVA
+
+src/enc/quant_enc.c AddScore
+src/enc/quant_enc.c CheckLambdaValue
+src/enc/quant_enc.c CopyScore
+src/enc/quant_enc.c CorrectDCValues
+src/enc/quant_enc.c ExpandMatrix
+src/enc/quant_enc.c GetCostModeI4
+src/enc/quant_enc.c InitScore
+src/enc/quant_enc.c MULT_8B
+src/enc/quant_enc.c MakeIntra4Preds
+src/enc/quant_enc.c NODE
+src/enc/quant_enc.c PickBestIntra16
+src/enc/quant_enc.c PickBestIntra4
+src/enc/quant_enc.c PickBestUV
+src/enc/quant_enc.c QualityToCompression
+src/enc/quant_enc.c QualityToJPEGCompression
+src/enc/quant_enc.c QuantizeSingle
+src/enc/quant_enc.c RDScoreTrellis
+src/enc/quant_enc.c ReconstructIntra16
+src/enc/quant_enc.c ReconstructIntra4
+src/enc/quant_enc.c ReconstructUV
+src/enc/quant_enc.c RefineUsingDistortion
+src/enc/quant_enc.c SegmentsAreEquivalent
+src/enc/quant_enc.c SetRDScore
+src/enc/quant_enc.c SetupFilterStrength
+src/enc/quant_enc.c SetupMatrices
+src/enc/quant_enc.c SimpleQuantize
+src/enc/quant_enc.c SimplifySegments
+src/enc/quant_enc.c StoreDiffusionErrors
+src/enc/quant_enc.c StoreMaxDelta
+src/enc/quant_enc.c SwapOut
+src/enc/quant_enc.c TrellisQuantizeBlock
+src/enc/quant_enc.c VP8Decimate
+src/enc/quant_enc.c VP8I16ModeOffsets
+src/enc/quant_enc.c VP8I4ModeOffsets
+src/enc/quant_enc.c VP8MakeChroma8Preds
+src/enc/quant_enc.c VP8MakeLuma16Preds
+src/enc/quant_enc.c VP8Scan
+src/enc/quant_enc.c VP8ScanUV
+src/enc/quant_enc.c VP8SetSegmentParams
+src/enc/quant_enc.c VP8UVModeOffsets
+src/enc/quant_enc.c clip
+src/enc/quant_enc.c kZigzag
+
+src/enc/syntax_enc.c EmitPartitionsSize
+src/enc/syntax_enc.c GeneratePartition0
+src/enc/syntax_enc.c PutFilterHeader
+src/enc/syntax_enc.c PutQuant
+src/enc/syntax_enc.c PutSegmentHeader
+src/enc/syntax_enc.c VP8EncWrite
+
+src/enc/token_enc.c AddConstantToken
+src/enc/token_enc.c AddToken
+src/enc/token_enc.c TBufferNewPage
+src/enc/token_enc.c TOKEN_ID
+src/enc/token_enc.c VP8EmitTokens
+src/enc/token_enc.c VP8EstimateTokenSize
+src/enc/token_enc.c VP8RecordCoeffTokens
+src/enc/token_enc.c VP8TBufferClear
+src/enc/token_enc.c VP8TBufferInit
+
+src/enc/tree_enc.c PutI16Mode
+src/enc/tree_enc.c PutI4Mode
+src/enc/tree_enc.c PutSegment
+src/enc/tree_enc.c PutUVMode
+src/enc/tree_enc.c VP8CodeIntraModes
+src/enc/tree_enc.c VP8CoeffsProba0
+src/enc/tree_enc.c VP8CoeffsUpdateProba
+src/enc/tree_enc.c VP8DefaultProbas
+src/enc/tree_enc.c VP8WriteProbas
+
+src/enc/vp8i_enc.h BIAS
+src/enc/vp8i_enc.h QUANTDIV
+src/enc/vp8i_enc.h VP8EncIterator
+src/enc/vp8i_enc.h VP8EncProba
+src/enc/vp8i_enc.h VP8Encoder
+src/enc/vp8i_enc.h VP8Matrix
+src/enc/vp8i_enc.h VP8ModeScore
+src/enc/vp8i_enc.h VP8SegmentInfo
+src/enc/vp8i_enc.h VP8TBuffer
+
+src/enc/webp_enc.c FinalizePSNR
+src/enc/webp_enc.c GetPSNR
+src/enc/webp_enc.c InitVP8Encoder
+src/enc/webp_enc.c MapConfigToTools
+src/enc/webp_enc.c ResetBoundaryPredictions
+src/enc/webp_enc.c ResetFilterHeader
+src/enc/webp_enc.c ResetSegmentHeader
+src/enc/webp_enc.c StoreStats

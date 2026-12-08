@@ -1,0 +1,40 @@
+# Phase 4: the alpha plane encoder, the payload of the ALPH chunk (docs/ENCODER_MAP.md §3).
+# Format: <libwebp file> [<function or type>]
+#
+# The encoder glue of alpha_enc.c (VP8EncInitAlpha, VP8EncStartAlpha, VP8EncFinishAlpha, VP8EncDeleteAlpha) is listed
+# in phase4.txt. WebPFilters is dispatched through one Java switch over HorizontalFilter_C, VerticalFilter_C and
+# GradientFilter_C. GradientPredictor_C and GradientPredictor are the same function, ported once.
+# Not ported on purpose: the unfilters (WebPUnfilters, *Unfilter_C) are decoder-only; VP8FiltersInit and
+# WebPInitAlphaProcessing only set function pointers; the alpha worker thread (thread_level > 0).
+
+src/dsp/alpha_processing.c DispatchAlphaToGreen_C
+
+src/dsp/dsp.h WEBP_FILTER_TYPE
+
+src/dsp/filters.c DoGradientFilter_C
+src/dsp/filters.c DoHorizontalFilter_C
+src/dsp/filters.c DoVerticalFilter_C
+src/dsp/filters.c GradientFilter_C
+src/dsp/filters.c GradientPredictor_C
+src/dsp/filters.c HorizontalFilter_C
+src/dsp/filters.c PredictLine_C
+src/dsp/filters.c VerticalFilter_C
+src/dsp/filters.c WebPFilters
+
+src/enc/alpha_enc.c ApplyFiltersAndEncode
+src/enc/alpha_enc.c CompressAlphaJob
+src/enc/alpha_enc.c EncodeAlpha
+src/enc/alpha_enc.c EncodeAlphaInternal
+src/enc/alpha_enc.c EncodeLossless
+src/enc/alpha_enc.c FilterTrial
+src/enc/alpha_enc.c GetFilterMap
+src/enc/alpha_enc.c GetNumColors
+src/enc/alpha_enc.c InitFilterTrial
+
+src/utils/filters_utils.c GradientPredictor
+src/utils/filters_utils.c SDIFF
+src/utils/filters_utils.c WebPEstimateBestFilter
+
+src/utils/quant_levels_utils.c QuantizeLevels
+
+src/utils/utils.c WebPCopyPlane

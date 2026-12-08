@@ -4,6 +4,176 @@ Reference: libwebp `940c869211dd8d93ab593df546db75f47dfb86b3`, built by `tools/r
 `-DWEBP_ENABLE_SIMD=OFF -O2 -ffp-contract=off` (gcc 13.3, glibc 2.39, cmake 3.31.6), run with glibc's portable libm
 variant (`GLIBC_TUNABLES=glibc.cpu.hwcaps=-AVX2,-FMA`).
 
+## Phase 5: ICC, EXIF and XMP metadata (2026-12-08)
+
+### Done
+
+- Ported:
+  - `com.soberlemur.webp.internal.riff.MetadataWriter`: cwebp's `WriteWebPWithMetadata`, with `UpdateFlagsAndSize`,
+    `WriteMetadataChunk` and the `WriteLE*` helpers (examples/cwebp.c), and `Metadata` (imageio/metadata.h);
+  - `com.soberlemur.webp.imageio`: `JpegMetadataExtractor`, `PngMetadataExtractor`, `TiffMetadataExtractor` and
+    `ForeignMetadata`, the metadata rules of cwebp's readers (`ExtractMetadataFromJPEG`, `StoreICCP`,
+    `ExtractMetadataFromPNG`, `ProcessRawProfile`, `HexStringToBytes`, `ExtractMetadataFromTIFF`, `MetadataCopy`),
+    applied to the metadata trees of the JDK's readers.
+- Adapted from libpng 1.6.43 (cloned read-only to `/home/torakiki/repos/libpng`): `LibpngChunks`, the checks that
+  decide which `iCCP` and `eXIf` chunks libpng hands to cwebp (`png_icc_check_length`, `png_icc_check_header`,
+  `png_icc_check_tag_table`, and the relevant parts of `png_handle_iCCP`, `png_inflate_read`, `png_handle_eXIf`). The
+  profile is decompressed in libpng's three steps, so it is as long as its header says and the rest of the stream,
+  checksum included, is never checked. libpng's licence ships in `licenses/libpng/` and the jar (LICENSING.md §3.8).
+- Public API: `WebPMetadata` (ICC, EXIF and XMP payloads; native format `com_soberlemur_webp_image_1.0`) and
+  `WebPMetadataFormat`. `WebPImageWriter` writes the metadata of the `IIOImage` as cwebp writes it with
+  `-metadata all`; `convertImageMetadata` converts `WebPMetadata` and the JDK's JPEG, PNG and TIFF metadata;
+  `getDefaultImageMetadata` carries the ICC profile of a non-sRGB RGB colour space. Without metadata nothing is added
+  (decided on 2026-12-08), so the output of `ImageIO.write` is unchanged.
+- No harness change: cwebp reads the metadata of a WebP input, so the tests give it a carrier (DESIGN.md §8.2,
+  `testing.MetadataReferences`). `CwebpArgs` parses `-metadata`.
+- Tests:
+  - goldens, checked by the default build: `golden/metadata/` (64 cases, 268 KB): lossless, near-lossless,
+    `-sharp_yuv` and `-pre 2`, with 6 `-metadata` selections on 2 kinds, and 1×1 and 37×23 images of 2 more kinds;
+  - live: `ImageIoReferenceTest.metadataMatchesCwebpOnTheCarrier`, 26 image kinds × 3 option sets × 4 selections;
+  - unit: `MetadataWriterTest`, `WebPMetadataTest`, `JpegMetadataExtractorTest`, `PngMetadataExtractorTest`,
+    `LibpngChunksTest` (every rejection reason and warning-only case, the zlib edge cases), `TiffMetadataExtractorTest`,
+    and metadata cases in `WebPImageWriterTest` and `WebPImageWriterSpiTest`.
+- Traceability: `phase5.txt` (14 entries).
+- 2,534 tests in the default build. The 852 live tests passed with no libm difference; they last ran before
+  `LibpngChunks`, which they don't use. Coverage of `com.soberlemur.webp.internal`: 98.2% lines, 93.8% branches; of
+  `com.soberlemur.webp.imageio`: 99.1% lines, 92.9% branches.
+
+### Matches libwebp byte for byte
+
+| What | Evidence |
+|---|---|
+| Files with metadata in the four layouts (lossless with and without alpha and lossy without alpha get a new VP8X chunk, lossy with alpha has its VP8X flags updated), every `-metadata` selection, odd and even payload sizes, 1×1 images | 64 committed goldens |
+| Files with metadata written through ImageIO, 26 image kinds × 3 option sets × 4 selections | 312 live cases against cwebp |
+| The payloads taken from PNG files: libpng's `iCCP` checks (every rejection reason), zlib edge cases, 1,800 profiles corrupted at random, `eXIf` byte order marks and precedence, raw profiles (every malformed variant of the unit tests) and XMP texts | 1,947 one-off cases against the pinned cwebp built with libpng 1.6.43; two differences, below |
+| The payloads taken from JPEG files with and without JFIF (ICC in one or two segments) and from TIFF files, with 7 ICC profiles from colord | one-off cases against the system cwebp 1.3.2 (libjpeg-turbo, libtiff), whose JPEG and TIFF metadata code is the pinned commit's |
+
+### Not done, or done differently
+
+- **Container size limit:** cwebp computes it from `~0` as an `int`, so on 64-bit builds the check never fails and
+  the RIFF size is truncated. The port uses the 32-bit limit (`MAX_CHUNK_PAYLOAD`) and throws `FILE_TOO_BIG`. No test
+  reaches it: it needs more than 4 GB of payloads.
+- **The reader rules have no committed test against cwebp.** The reference cwebp has no libjpeg, libpng or libtiff;
+  the checks in the table above are one-off runs. For PNG, the pinned commit's cwebp was built with libpng 1.6.43 in
+  a scratch directory. The JDK readers replace those libraries, with these differences:
+  - PNG: the chunks before and after the image data are one list, texts are grouped by chunk type instead of file
+    order, and the order of the colour chunks is lost, so libpng skipping an `iCCP` that follows a bad or duplicate
+    gAMA, cHRM or sRGB chunk isn't reproduced;
+  - PNG: libpng's limit for a profile is 8,000,000 bytes, which cwebp raises to the file size for larger files; the
+    port keeps 8,000,000;
+  - PNG, the two differences found: a zlib stream whose header declares a smaller window than its data uses (invalid
+    under RFC 1950) fails in libpng and decodes in Java, whose `Inflater` always has a 32 KB window; and the JDK reader
+    itself fails on an `iCCP` chunk with no compressed data, which libpng skips;
+  - JPEG: the JDK reader itself rejects corrupt ICC segments when it reads the pixels, so `StoreICCP`'s checks only
+    see metadata built in other ways. With a JFIF marker the profile comes from the JDK's `ICC_Profile`, which gave
+    back the bytes of the file for every profile tested;
+  - TIFF: the JDK reader keeps the XMP tag only when asked to read unknown tags.
+- **libpng version:** the checks are those of libpng 1.6.43. The ICC profile checks are the same in every 1.6 release
+  up to the latest, 1.6.59, but 1.6.59 no longer skips an `iCCP` after a bad colour chunk, sizes the "too short" check
+  differently, and checks an `eXIf` chunk's whole TIFF header (`II*\0` or `MM\0*`) instead of its byte order mark. A
+  cwebp built with a newer libpng differs from the port in those cases.
+- **Fixed after review:** a PNG `iCCP` compressed with a preset dictionary made the extractor loop forever, and texts
+  kept what follows a NUL (libpng stores them as C strings).
+- **Lossy files on the YUV route** (no `-sharp_yuv` or `-pre`) aren't compared with cwebp: it decodes a WebP carrier
+  straight to YUV with the decoder's conversion. Their layouts are the ones the sharp-YUV and `-pre 2` cases check.
+- Not ported: `PrintMetadataInfo` and `metadata_written`, the "Ignoring additional ..." warnings, the WIC reader
+  (Windows) and the WebP reader's metadata (the JDK has no WebP reader; `WebPMetadata` takes its place).
+
+## Phase 4: lossy (VP8) and alpha (2026-12-07)
+
+### Done
+
+- Ported, single-threaded (`WebPConfig` has no `thread_level`, which doesn't change the output):
+  - `com.soberlemur.webp.internal.lossy`, the encoder core: `LossyEncoder` (the lossy branch of `WebPEncode`),
+    `Vp8Encoder` (webp_enc.c and the alpha glue of alpha_enc.c), `Vp8EncIterator` (iterator_enc.c), `Analysis`
+    (analysis_enc.c), `SegmentParams`, `Reconstruction`, `Trellis`, `ModeDecision` (quant_enc.c), `Costs`,
+    `ModeCosts`, `Vp8Residual`, `Vp8EncProba` (cost_enc.c, dsp/cost.c), `TokenBuffer` (token_enc.c), `Tree`
+    (tree_enc.c), `CoeffCoding`, `FrameProbas`, `FrameLoop` (frame_enc.c), `FilterStrength` (filter_enc.c), `Syntax`
+    (syntax_enc.c) and the vp8i_enc.h structs;
+  - `com.soberlemur.webp.internal.lossy.dsp`: transforms, intra predictions, distortion metrics, quantization, histograms
+    (dsp/enc.c, quant.h), the in-loop filters and clip tables of the decoder dsp (dsp/dec.c, dec_clip_tables.c), SSIM
+    (dsp/ssim.c);
+  - `com.soberlemur.webp.internal.picture` and `com.soberlemur.webp.internal.sharpyuv`: the ARGB to YUV(A) 4:2:0 conversion,
+    plain, dithered (`-pre 2`) and sharp (`-sharp_yuv`, `-pre 4`), and the transparent-area cleanup on YUV(A);
+  - `com.soberlemur.webp.internal.alpha`: the ALPH payload (alpha_enc.c, dsp/filters.c, filters_utils.c,
+    quant_levels_utils.c), with lossless alpha through the phase 2 `VP8LEncodeStream`.
+- `WebPEncoder` encodes lossy configurations, and `EncodeStats` gained the lossy `WebPAuxStats` fields. In lossy mode
+  the `ArgbPicture` is no longer modified: the encoder works on its YUV(A) conversion.
+- ImageIO: lossy works, so `ImageIO.write(image, "webp", file)` now writes like `cwebp -q 75`.
+- Harness: `enc-dsp` and `yuv` commands, `encode --stats` (every `WebPAuxStats` field) and `encode -partitions`
+  (`config.partitions`, which cwebp has no flag for); see DESIGN.md §8.2.
+- Test helpers shared by the lossless and lossy tests: `testing.ReferenceEncodes` (random live cases, harness encodes,
+  the comparison) and `testing.EncodeGoldens` (golden cases, comparison, regeneration).
+- Tests:
+  - goldens, checked by the default build: `golden/lossy/` (223 cases, 1.0 MB), `golden/alpha/` (377 ALPH payloads,
+    283 KB), `golden/stages/lossy-dsp/` (9 kernel groups, 228 KB), `golden/stages/yuv/` (988 cases, 106 KB);
+  - live: `LossyReferenceTest` (random sizes and 29 option sets, plus the full progress sequence and every statistic
+    against the harness), `AlphaReferenceTest`, `LossyDspReferenceTest`, `YuvReferenceTest`, and
+    `ImageIoReferenceTest` now with 8 lossy option sets; `LosslessCorpusTest` takes lossy options too;
+  - unit: `LossyEncoderTest` (abort at every stage, progress, the ARGB input left untouched), `AlphaEncoderTest`,
+    `AlphaFiltersTest` (each filter reversed with an unfilter written from RFC 9649), `QuantLevelsTest`,
+    `EncClipTablesTest`, `YuvPictureTest`, `Vp8RandomTest`, `SharpYuvTest`, `YuvGammaTest`, `YuvDspTest`, and lossy
+    cases in `WebPImageWriterTest`.
+- Traceability: `phase4.txt` (core, 191 entries), `phase4-dsp.txt` (76), `phase4-yuv.txt` (80), `phase4-alpha.txt`
+  (25).
+- 2,366 tests in the default build, 2,896 with the live tests. Coverage of `com.soberlemur.webp.internal`: 98.2% lines,
+  93.7% branches (the lossy core alone: 96.6% lines, 89.5% branches); of `com.soberlemur.webp.imageio`: 99.1% lines, 91.6%
+  branches.
+
+### Matches libwebp byte for byte
+
+The exit gate is met with no exception: every lossy and alpha golden is byte-identical, and both
+`known-differences.tsv` files are empty.
+
+| What | Evidence |
+|---|---|
+| Lossy files: the 7 synthetic kinds, sizes 1×1 to 256×192 and 240×224, methods 0–6 at qualities 0–100, `-low_memory`, `-af` (with the simple filter and sharpness 6 too), `-sharp_yuv`, `-pre 1/2/4`, `-size`, `-psnr`, `-pass`, `-qrange`, `-partition_limit`, `-jpeg_like`, 1 to 8 partitions, `-segments`, `-sns`, `-f`, `-sharpness`, `-nostrong`, presets, `-exact`, `-noalpha`, alpha options | 223 committed goldens |
+| Lossy files, random sizes up to 300×200, 29 option sets | 3,080 live cases (seeds 7 and 11–15) |
+| Lossy files of 12 real photos, 2560×1600 to 9600×6000, with `-q 75 -m 4`, `-q 0 -m 0`, `-q 90 -m 6 -af`, `-q 50 -m 2 -sharp_yuv`, `-size 400000 -m 4 -pass 4` | 60 corpus encodes (Linux Mint wallpapers) |
+| Lossy files written through ImageIO, 26 image kinds × 8 option sets | 208 live cases against cwebp on the equivalent PAM |
+| Progress sequences and every `WebPAuxStats` field (PSNR compared as float bits) | 9 and 10 configurations, live |
+| ALPH payloads: `-alpha_q` 0–100, `-alpha_method` 0/1, `-alpha_filter` none/fast/best, `-m` 0–6, sizes 1×1 to 1023×767 | 377 goldens, about 2,800 live cases |
+| DSP kernels | about 3,000 seeded golden cases in 9 groups, up to 50,000 live cases per group, and exhaustive sweeps: `DoFilter2_C` on all 33.5M inputs, `DoFilter4_C` on all 16.7M, `NeedsFilter_C` on 65,536 pairs × 640 thresholds, the four clip tables. The live run also passed against libwebp built with UBSan |
+| YUV(A) conversion and cleanup: plain, dithered at q 0/50/75/100, sharp; both cwebp import routes | 988 golden cases, 23,000 live cases; the gamma tables of yuv.c and the BT.709 tables of sharpyuv against the C dump |
+
+### libm
+
+No lossy or alpha encode differs between the fdlibm and the glibc reference: the lossy code uses `pow` and `log10`
+only for quality mapping, PSNR and the gamma tables, and none of the cases above changed.
+
+### Speed
+
+Java (JDK 25, best of 3 in one JVM) against the reference C build (SIMD off, `-O2`, the time of the harness process):
+
+| Image | Options | C | Java |
+|---|---|---|---|
+| 2560×1600 photo | `-q 75 -m 4` | 0.50 s | 0.77 s |
+| 2560×1600 photo | `-q 0 -m 0` | 0.09 s | 0.14 s |
+| 2560×1600 photo | `-q 90 -m 6 -af` | 1.4 s | 2.0 s |
+| 9600×5400 photo | `-q 75 -m 4` | 6.2 s | 9.9 s |
+| 9600×5400 photo | `-q 0 -m 0` | 1.0 s | 1.8 s |
+| 9600×5400 photo | `-q 90 -m 6 -af` | 16.2 s | 23.9 s |
+
+### Not done, or done differently
+
+- **Not reached by any test:** the partition #0 overflow retry (`max_i4_header_bits` halved when partition #0 passes
+  about 510 KB) and the out-of-memory paths of the bit writers. They are ported line by line.
+- **Statistics are checked live only.** The ImageIO writer never asks for them; the default build covers them through
+  the code paths shared with the bitstream.
+- **The alpha plane is compressed before the main loop**, where libwebp may run it on a worker thread; the output is
+  the same.
+- Not ported on purpose: `VP8IteratorExport` and the `extra_info` map (nothing is written back to the picture), the
+  `SEGMENT_VISU` and `PrintBlockInfo` debug code, the memory-freeing functions, threading, the SIMD and MIPS variants,
+  the sRGB and other sharp-YUV transfer functions (only BT.709 is reachable).
+- `docs/ENCODER_MAP.md` corrected: sharp YUV uses the BT.709 transfer function (the map said sRGB);
+  `ConvertARGBToY_C`/`WebPConvertARGBToUV_C` are decoder-only; added `TransformWHT_C` (dec.c), `QUANTDIV`, the dsp.h
+  structs, `SharpYuvConvertRowY_C`/`UV_C`.
+- Known issue in shared test code: `Wdmp.putInts`/`putLongs` leave the buffer position at the end, so reading a record
+  back from the same in-memory `Wdmp` fails. The DSP test works around it with a serialize-and-parse round trip.
+- Possible optimisation: the transforms and `TTransform` allocate a 16-int scratch array per call, as C declares it
+  locally.
+- `stage` and `--dump` (DESIGN.md §8.2) are still not built: the lossy files matched from the first run.
+
 ## Phase 3: ImageIO plugin around the lossless encoder (2026-12-07)
 
 ### Done

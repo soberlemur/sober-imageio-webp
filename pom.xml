@@ -189,6 +189,10 @@
 				<directory>${project.basedir}/licenses/libwebp</directory>
 				<targetPath>META-INF/licenses/libwebp</targetPath>
 			</resource>
+			<resource>
+				<directory>${project.basedir}/licenses/libpng</directory>
+				<targetPath>META-INF/licenses/libpng</targetPath>
+			</resource>
 		</resources>
 		<pluginManagement>
 			<plugins>
@@ -211,6 +215,11 @@
 							<name>libwebp</name>
 							<placement>a</placement>
 							<head>Ported from libwebp:</head>
+						</tag>
+						<tag>
+							<name>libpng</name>
+							<placement>a</placement>
+							<head>Adapted from libpng:</head>
 						</tag>
 					</tags>
 				</configuration>

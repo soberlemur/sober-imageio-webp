@@ -53,7 +53,16 @@ public final class RiffWriter {
      * @throws WebPEncodingException with {@link WebPEncodingError#BAD_WRITE} if the writer fails
      */
     public void write(byte[] data, int size) throws WebPEncodingException {
-        if (!writer.write(data, 0, size)) {
+        write(data, 0, size);
+    }
+
+    /**
+     * Writes {@code size} bytes of {@code data} starting at {@code offset}.
+     *
+     * @throws WebPEncodingException with {@link WebPEncodingError#BAD_WRITE} if the writer fails
+     */
+    public void write(byte[] data, int offset, int size) throws WebPEncodingException {
+        if (!writer.write(data, offset, size)) {
             throw new WebPEncodingException(WebPEncodingError.BAD_WRITE);
         }
     }
@@ -61,7 +70,7 @@ public final class RiffWriter {
     /**
      * @libwebp src/enc/syntax_enc.c IsVP8XNeeded
      */
-    static boolean isVp8xNeeded(boolean hasAlpha) {
+    public static boolean isVp8xNeeded(boolean hasAlpha) {
         return hasAlpha;  // Currently the only case when VP8X is needed. This could change in the future.
     }
 

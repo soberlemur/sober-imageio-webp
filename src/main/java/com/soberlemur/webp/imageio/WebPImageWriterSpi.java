@@ -27,7 +27,8 @@ import javax.imageio.stream.ImageOutputStream;
 
 /**
  * Service provider of {@link WebPImageWriter}, registered for the format names {@code webp}, {@code WebP} and
- * {@code WEBP}, the suffix {@code webp} and the MIME type {@code image/webp}.
+ * {@code WEBP}, the suffix {@code webp} and the MIME type {@code image/webp}. The native image metadata format is
+ * {@link WebPMetadata}'s.
  */
 public final class WebPImageWriterSpi extends ImageWriterSpi {
 
@@ -39,7 +40,7 @@ public final class WebPImageWriterSpi extends ImageWriterSpi {
 
     public WebPImageWriterSpi() {
         super(VENDOR, VERSION, NAMES, SUFFIXES, MIME_TYPES, WebPImageWriter.class.getName(), new Class<?>[] { ImageOutputStream.class }, null,
-                false, null, null, null, null, false, null, null, null, null);
+                false, null, null, null, null, false, WebPMetadata.NATIVE_FORMAT_NAME, WebPMetadataFormat.class.getName(), null, null);
     }
 
     /**

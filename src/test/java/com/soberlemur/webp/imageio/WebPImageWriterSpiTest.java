@@ -93,6 +93,14 @@ class WebPImageWriterSpiTest {
                 .satisfies(writer -> assertThat(writer.getOriginatingProvider()).isSameAs(spi));
     }
 
+    @Test
+    void describesTheImageMetadataFormat() {
+        assertThat(spi.getNativeImageMetadataFormatName()).isEqualTo(WebPMetadata.NATIVE_FORMAT_NAME);
+        assertThat(spi.getImageMetadataFormat(WebPMetadata.NATIVE_FORMAT_NAME)).isSameAs(WebPMetadataFormat.getInstance());
+        assertThat(spi.isStandardImageMetadataFormatSupported()).isFalse();
+        assertThat(spi.getNativeStreamMetadataFormatName()).isNull();
+    }
+
     @ParameterizedTest
     @EnumSource(ImageKind.class)
     void canEncodeEveryImageKind(ImageKind kind) {

@@ -1,0 +1,224 @@
+# id	kind	width	height	seed	input crc32	options
+noise_rgb_61x37_q0_m0	NOISE_RGB	61	37	7	bcbb6d4b	-q 0 -m 0
+noise_rgb_61x37_q30_m1	NOISE_RGB	61	37	7	bcbb6d4b	-q 30 -m 1
+noise_rgb_61x37_q50_m2	NOISE_RGB	61	37	7	bcbb6d4b	-q 50 -m 2
+noise_rgb_61x37_q80_m3	NOISE_RGB	61	37	7	bcbb6d4b	-q 80 -m 3
+noise_rgb_61x37_q75_m4	NOISE_RGB	61	37	7	bcbb6d4b	-q 75 -m 4
+noise_rgb_61x37_q90_m5	NOISE_RGB	61	37	7	bcbb6d4b	-q 90 -m 5
+noise_rgb_61x37_q100_m6	NOISE_RGB	61	37	7	bcbb6d4b	-q 100 -m 6
+noise_rgb_61x37_q75_m4_low_memory	NOISE_RGB	61	37	7	bcbb6d4b	-q 75 -m 4 -low_memory
+noise_rgb_61x37_q75_m6_af	NOISE_RGB	61	37	7	bcbb6d4b	-q 75 -m 6 -af
+noise_rgb_61x37_q75_m2_sharp_yuv	NOISE_RGB	61	37	7	bcbb6d4b	-q 75 -m 2 -sharp_yuv
+noise_rgb_61x37_q70_m4_pre2	NOISE_RGB	61	37	7	bcbb6d4b	-q 70 -m 4 -pre 2
+noise_rgb_61x37_q75_m4_exact	NOISE_RGB	61	37	7	bcbb6d4b	-q 75 -m 4 -exact
+noise_rgb_1x1_q0_m0	NOISE_RGB	1	1	11	36bfb520	-q 0 -m 0
+noise_rgb_1x1_q75_m4	NOISE_RGB	1	1	11	36bfb520	-q 75 -m 4
+noise_rgb_1x1_q100_m6	NOISE_RGB	1	1	11	36bfb520	-q 100 -m 6
+noise_rgb_1x17_q0_m0	NOISE_RGB	1	17	11	5746fb73	-q 0 -m 0
+noise_rgb_1x17_q75_m4	NOISE_RGB	1	17	11	5746fb73	-q 75 -m 4
+noise_rgb_1x17_q100_m6	NOISE_RGB	1	17	11	5746fb73	-q 100 -m 6
+noise_rgb_17x1_q0_m0	NOISE_RGB	17	1	11	5746fb73	-q 0 -m 0
+noise_rgb_17x1_q75_m4	NOISE_RGB	17	1	11	5746fb73	-q 75 -m 4
+noise_rgb_17x1_q100_m6	NOISE_RGB	17	1	11	5746fb73	-q 100 -m 6
+noise_rgb_3x5_q0_m0	NOISE_RGB	3	5	11	c2b13ba0	-q 0 -m 0
+noise_rgb_3x5_q75_m4	NOISE_RGB	3	5	11	c2b13ba0	-q 75 -m 4
+noise_rgb_3x5_q100_m6	NOISE_RGB	3	5	11	c2b13ba0	-q 100 -m 6
+noise_rgba_61x37_q0_m0	NOISE_RGBA	61	37	7	30f808e6	-q 0 -m 0
+noise_rgba_61x37_q30_m1	NOISE_RGBA	61	37	7	30f808e6	-q 30 -m 1
+noise_rgba_61x37_q50_m2	NOISE_RGBA	61	37	7	30f808e6	-q 50 -m 2
+noise_rgba_61x37_q80_m3	NOISE_RGBA	61	37	7	30f808e6	-q 80 -m 3
+noise_rgba_61x37_q75_m4	NOISE_RGBA	61	37	7	30f808e6	-q 75 -m 4
+noise_rgba_61x37_q90_m5	NOISE_RGBA	61	37	7	30f808e6	-q 90 -m 5
+noise_rgba_61x37_q100_m6	NOISE_RGBA	61	37	7	30f808e6	-q 100 -m 6
+noise_rgba_61x37_q75_m4_low_memory	NOISE_RGBA	61	37	7	30f808e6	-q 75 -m 4 -low_memory
+noise_rgba_61x37_q75_m6_af	NOISE_RGBA	61	37	7	30f808e6	-q 75 -m 6 -af
+noise_rgba_61x37_q75_m2_sharp_yuv	NOISE_RGBA	61	37	7	30f808e6	-q 75 -m 2 -sharp_yuv
+noise_rgba_61x37_q70_m4_pre2	NOISE_RGBA	61	37	7	30f808e6	-q 70 -m 4 -pre 2
+noise_rgba_61x37_q75_m4_exact	NOISE_RGBA	61	37	7	30f808e6	-q 75 -m 4 -exact
+noise_rgba_1x1_q0_m0	NOISE_RGBA	1	1	11	60895b10	-q 0 -m 0
+noise_rgba_1x1_q75_m4	NOISE_RGBA	1	1	11	60895b10	-q 75 -m 4
+noise_rgba_1x1_q100_m6	NOISE_RGBA	1	1	11	60895b10	-q 100 -m 6
+noise_rgba_1x17_q0_m0	NOISE_RGBA	1	17	11	bc7759f9	-q 0 -m 0
+noise_rgba_1x17_q75_m4	NOISE_RGBA	1	17	11	bc7759f9	-q 75 -m 4
+noise_rgba_1x17_q100_m6	NOISE_RGBA	1	17	11	bc7759f9	-q 100 -m 6
+noise_rgba_17x1_q0_m0	NOISE_RGBA	17	1	11	bc7759f9	-q 0 -m 0
+noise_rgba_17x1_q75_m4	NOISE_RGBA	17	1	11	bc7759f9	-q 75 -m 4
+noise_rgba_17x1_q100_m6	NOISE_RGBA	17	1	11	bc7759f9	-q 100 -m 6
+noise_rgba_3x5_q0_m0	NOISE_RGBA	3	5	11	f590e430	-q 0 -m 0
+noise_rgba_3x5_q75_m4	NOISE_RGBA	3	5	11	f590e430	-q 75 -m 4
+noise_rgba_3x5_q100_m6	NOISE_RGBA	3	5	11	f590e430	-q 100 -m 6
+gradient_rgba_61x37_q0_m0	GRADIENT_RGBA	61	37	7	1814a127	-q 0 -m 0
+gradient_rgba_61x37_q30_m1	GRADIENT_RGBA	61	37	7	1814a127	-q 30 -m 1
+gradient_rgba_61x37_q50_m2	GRADIENT_RGBA	61	37	7	1814a127	-q 50 -m 2
+gradient_rgba_61x37_q80_m3	GRADIENT_RGBA	61	37	7	1814a127	-q 80 -m 3
+gradient_rgba_61x37_q75_m4	GRADIENT_RGBA	61	37	7	1814a127	-q 75 -m 4
+gradient_rgba_61x37_q90_m5	GRADIENT_RGBA	61	37	7	1814a127	-q 90 -m 5
+gradient_rgba_61x37_q100_m6	GRADIENT_RGBA	61	37	7	1814a127	-q 100 -m 6
+gradient_rgba_61x37_q75_m4_low_memory	GRADIENT_RGBA	61	37	7	1814a127	-q 75 -m 4 -low_memory
+gradient_rgba_61x37_q75_m6_af	GRADIENT_RGBA	61	37	7	1814a127	-q 75 -m 6 -af
+gradient_rgba_61x37_q75_m2_sharp_yuv	GRADIENT_RGBA	61	37	7	1814a127	-q 75 -m 2 -sharp_yuv
+gradient_rgba_61x37_q70_m4_pre2	GRADIENT_RGBA	61	37	7	1814a127	-q 70 -m 4 -pre 2
+gradient_rgba_61x37_q75_m4_exact	GRADIENT_RGBA	61	37	7	1814a127	-q 75 -m 4 -exact
+gradient_rgba_1x1_q0_m0	GRADIENT_RGBA	1	1	11	2144df1c	-q 0 -m 0
+gradient_rgba_1x1_q75_m4	GRADIENT_RGBA	1	1	11	2144df1c	-q 75 -m 4
+gradient_rgba_1x1_q100_m6	GRADIENT_RGBA	1	1	11	2144df1c	-q 100 -m 6
+gradient_rgba_1x17_q0_m0	GRADIENT_RGBA	1	17	11	8d9b06f7	-q 0 -m 0
+gradient_rgba_1x17_q75_m4	GRADIENT_RGBA	1	17	11	8d9b06f7	-q 75 -m 4
+gradient_rgba_1x17_q100_m6	GRADIENT_RGBA	1	17	11	8d9b06f7	-q 100 -m 6
+gradient_rgba_17x1_q0_m0	GRADIENT_RGBA	17	1	11	6a68375f	-q 0 -m 0
+gradient_rgba_17x1_q75_m4	GRADIENT_RGBA	17	1	11	6a68375f	-q 75 -m 4
+gradient_rgba_17x1_q100_m6	GRADIENT_RGBA	17	1	11	6a68375f	-q 100 -m 6
+gradient_rgba_3x5_q0_m0	GRADIENT_RGBA	3	5	11	fe9e531a	-q 0 -m 0
+gradient_rgba_3x5_q75_m4	GRADIENT_RGBA	3	5	11	fe9e531a	-q 75 -m 4
+gradient_rgba_3x5_q100_m6	GRADIENT_RGBA	3	5	11	fe9e531a	-q 100 -m 6
+gradient_rgb_61x37_q0_m0	GRADIENT_RGB	61	37	7	dbca408f	-q 0 -m 0
+gradient_rgb_61x37_q30_m1	GRADIENT_RGB	61	37	7	dbca408f	-q 30 -m 1
+gradient_rgb_61x37_q50_m2	GRADIENT_RGB	61	37	7	dbca408f	-q 50 -m 2
+gradient_rgb_61x37_q80_m3	GRADIENT_RGB	61	37	7	dbca408f	-q 80 -m 3
+gradient_rgb_61x37_q75_m4	GRADIENT_RGB	61	37	7	dbca408f	-q 75 -m 4
+gradient_rgb_61x37_q90_m5	GRADIENT_RGB	61	37	7	dbca408f	-q 90 -m 5
+gradient_rgb_61x37_q100_m6	GRADIENT_RGB	61	37	7	dbca408f	-q 100 -m 6
+gradient_rgb_61x37_q75_m4_low_memory	GRADIENT_RGB	61	37	7	dbca408f	-q 75 -m 4 -low_memory
+gradient_rgb_61x37_q75_m6_af	GRADIENT_RGB	61	37	7	dbca408f	-q 75 -m 6 -af
+gradient_rgb_61x37_q75_m2_sharp_yuv	GRADIENT_RGB	61	37	7	dbca408f	-q 75 -m 2 -sharp_yuv
+gradient_rgb_61x37_q70_m4_pre2	GRADIENT_RGB	61	37	7	dbca408f	-q 70 -m 4 -pre 2
+gradient_rgb_61x37_q75_m4_exact	GRADIENT_RGB	61	37	7	dbca408f	-q 75 -m 4 -exact
+gradient_rgb_1x1_q0_m0	GRADIENT_RGB	1	1	11	ff41d912	-q 0 -m 0
+gradient_rgb_1x1_q75_m4	GRADIENT_RGB	1	1	11	ff41d912	-q 75 -m 4
+gradient_rgb_1x1_q100_m6	GRADIENT_RGB	1	1	11	ff41d912	-q 100 -m 6
+gradient_rgb_1x17_q0_m0	GRADIENT_RGB	1	17	11	fb9fc1b5	-q 0 -m 0
+gradient_rgb_1x17_q75_m4	GRADIENT_RGB	1	17	11	fb9fc1b5	-q 75 -m 4
+gradient_rgb_1x17_q100_m6	GRADIENT_RGB	1	17	11	fb9fc1b5	-q 100 -m 6
+gradient_rgb_17x1_q0_m0	GRADIENT_RGB	17	1	11	bcf294aa	-q 0 -m 0
+gradient_rgb_17x1_q75_m4	GRADIENT_RGB	17	1	11	bcf294aa	-q 75 -m 4
+gradient_rgb_17x1_q100_m6	GRADIENT_RGB	17	1	11	bcf294aa	-q 100 -m 6
+gradient_rgb_3x5_q0_m0	GRADIENT_RGB	3	5	11	fb53e87a	-q 0 -m 0
+gradient_rgb_3x5_q75_m4	GRADIENT_RGB	3	5	11	fb53e87a	-q 75 -m 4
+gradient_rgb_3x5_q100_m6	GRADIENT_RGB	3	5	11	fb53e87a	-q 100 -m 6
+palette_small_61x37_q0_m0	PALETTE_SMALL	61	37	7	f0df8691	-q 0 -m 0
+palette_small_61x37_q30_m1	PALETTE_SMALL	61	37	7	f0df8691	-q 30 -m 1
+palette_small_61x37_q50_m2	PALETTE_SMALL	61	37	7	f0df8691	-q 50 -m 2
+palette_small_61x37_q80_m3	PALETTE_SMALL	61	37	7	f0df8691	-q 80 -m 3
+palette_small_61x37_q75_m4	PALETTE_SMALL	61	37	7	f0df8691	-q 75 -m 4
+palette_small_61x37_q90_m5	PALETTE_SMALL	61	37	7	f0df8691	-q 90 -m 5
+palette_small_61x37_q100_m6	PALETTE_SMALL	61	37	7	f0df8691	-q 100 -m 6
+palette_small_61x37_q75_m4_low_memory	PALETTE_SMALL	61	37	7	f0df8691	-q 75 -m 4 -low_memory
+palette_small_61x37_q75_m6_af	PALETTE_SMALL	61	37	7	f0df8691	-q 75 -m 6 -af
+palette_small_61x37_q75_m2_sharp_yuv	PALETTE_SMALL	61	37	7	f0df8691	-q 75 -m 2 -sharp_yuv
+palette_small_61x37_q70_m4_pre2	PALETTE_SMALL	61	37	7	f0df8691	-q 70 -m 4 -pre 2
+palette_small_61x37_q75_m4_exact	PALETTE_SMALL	61	37	7	f0df8691	-q 75 -m 4 -exact
+palette_small_1x1_q0_m0	PALETTE_SMALL	1	1	11	2ed80c3a	-q 0 -m 0
+palette_small_1x1_q75_m4	PALETTE_SMALL	1	1	11	2ed80c3a	-q 75 -m 4
+palette_small_1x1_q100_m6	PALETTE_SMALL	1	1	11	2ed80c3a	-q 100 -m 6
+palette_small_1x17_q0_m0	PALETTE_SMALL	1	17	11	78f9adcc	-q 0 -m 0
+palette_small_1x17_q75_m4	PALETTE_SMALL	1	17	11	78f9adcc	-q 75 -m 4
+palette_small_1x17_q100_m6	PALETTE_SMALL	1	17	11	78f9adcc	-q 100 -m 6
+palette_small_17x1_q0_m0	PALETTE_SMALL	17	1	11	4c4e7298	-q 0 -m 0
+palette_small_17x1_q75_m4	PALETTE_SMALL	17	1	11	4c4e7298	-q 75 -m 4
+palette_small_17x1_q100_m6	PALETTE_SMALL	17	1	11	4c4e7298	-q 100 -m 6
+palette_small_3x5_q0_m0	PALETTE_SMALL	3	5	11	780d1749	-q 0 -m 0
+palette_small_3x5_q75_m4	PALETTE_SMALL	3	5	11	780d1749	-q 75 -m 4
+palette_small_3x5_q100_m6	PALETTE_SMALL	3	5	11	780d1749	-q 100 -m 6
+palette_large_61x37_q0_m0	PALETTE_LARGE	61	37	7	a80623f1	-q 0 -m 0
+palette_large_61x37_q30_m1	PALETTE_LARGE	61	37	7	a80623f1	-q 30 -m 1
+palette_large_61x37_q50_m2	PALETTE_LARGE	61	37	7	a80623f1	-q 50 -m 2
+palette_large_61x37_q80_m3	PALETTE_LARGE	61	37	7	a80623f1	-q 80 -m 3
+palette_large_61x37_q75_m4	PALETTE_LARGE	61	37	7	a80623f1	-q 75 -m 4
+palette_large_61x37_q90_m5	PALETTE_LARGE	61	37	7	a80623f1	-q 90 -m 5
+palette_large_61x37_q100_m6	PALETTE_LARGE	61	37	7	a80623f1	-q 100 -m 6
+palette_large_61x37_q75_m4_low_memory	PALETTE_LARGE	61	37	7	a80623f1	-q 75 -m 4 -low_memory
+palette_large_61x37_q75_m6_af	PALETTE_LARGE	61	37	7	a80623f1	-q 75 -m 6 -af
+palette_large_61x37_q75_m2_sharp_yuv	PALETTE_LARGE	61	37	7	a80623f1	-q 75 -m 2 -sharp_yuv
+palette_large_61x37_q70_m4_pre2	PALETTE_LARGE	61	37	7	a80623f1	-q 70 -m 4 -pre 2
+palette_large_61x37_q75_m4_exact	PALETTE_LARGE	61	37	7	a80623f1	-q 75 -m 4 -exact
+palette_large_1x1_q0_m0	PALETTE_LARGE	1	1	11	68b1b243	-q 0 -m 0
+palette_large_1x1_q75_m4	PALETTE_LARGE	1	1	11	68b1b243	-q 75 -m 4
+palette_large_1x1_q100_m6	PALETTE_LARGE	1	1	11	68b1b243	-q 100 -m 6
+palette_large_1x17_q0_m0	PALETTE_LARGE	1	17	11	752e6196	-q 0 -m 0
+palette_large_1x17_q75_m4	PALETTE_LARGE	1	17	11	752e6196	-q 75 -m 4
+palette_large_1x17_q100_m6	PALETTE_LARGE	1	17	11	752e6196	-q 100 -m 6
+palette_large_17x1_q0_m0	PALETTE_LARGE	17	1	11	13623812	-q 0 -m 0
+palette_large_17x1_q75_m4	PALETTE_LARGE	17	1	11	13623812	-q 75 -m 4
+palette_large_17x1_q100_m6	PALETTE_LARGE	17	1	11	13623812	-q 100 -m 6
+palette_large_3x5_q0_m0	PALETTE_LARGE	3	5	11	4b9bc6cc	-q 0 -m 0
+palette_large_3x5_q75_m4	PALETTE_LARGE	3	5	11	4b9bc6cc	-q 75 -m 4
+palette_large_3x5_q100_m6	PALETTE_LARGE	3	5	11	4b9bc6cc	-q 100 -m 6
+solid_61x37_q0_m0	SOLID	61	37	7	c1e743af	-q 0 -m 0
+solid_61x37_q30_m1	SOLID	61	37	7	c1e743af	-q 30 -m 1
+solid_61x37_q50_m2	SOLID	61	37	7	c1e743af	-q 50 -m 2
+solid_61x37_q80_m3	SOLID	61	37	7	c1e743af	-q 80 -m 3
+solid_61x37_q75_m4	SOLID	61	37	7	c1e743af	-q 75 -m 4
+solid_61x37_q90_m5	SOLID	61	37	7	c1e743af	-q 90 -m 5
+solid_61x37_q100_m6	SOLID	61	37	7	c1e743af	-q 100 -m 6
+solid_61x37_q75_m4_low_memory	SOLID	61	37	7	c1e743af	-q 75 -m 4 -low_memory
+solid_61x37_q75_m6_af	SOLID	61	37	7	c1e743af	-q 75 -m 6 -af
+solid_61x37_q75_m2_sharp_yuv	SOLID	61	37	7	c1e743af	-q 75 -m 2 -sharp_yuv
+solid_61x37_q70_m4_pre2	SOLID	61	37	7	c1e743af	-q 70 -m 4 -pre 2
+solid_61x37_q75_m4_exact	SOLID	61	37	7	c1e743af	-q 75 -m 4 -exact
+solid_1x1_q0_m0	SOLID	1	1	11	2ed80c3a	-q 0 -m 0
+solid_1x1_q75_m4	SOLID	1	1	11	2ed80c3a	-q 75 -m 4
+solid_1x1_q100_m6	SOLID	1	1	11	2ed80c3a	-q 100 -m 6
+solid_1x17_q0_m0	SOLID	1	17	11	54bced0d	-q 0 -m 0
+solid_1x17_q75_m4	SOLID	1	17	11	54bced0d	-q 75 -m 4
+solid_1x17_q100_m6	SOLID	1	17	11	54bced0d	-q 100 -m 6
+solid_17x1_q0_m0	SOLID	17	1	11	54bced0d	-q 0 -m 0
+solid_17x1_q75_m4	SOLID	17	1	11	54bced0d	-q 75 -m 4
+solid_17x1_q100_m6	SOLID	17	1	11	54bced0d	-q 100 -m 6
+solid_3x5_q0_m0	SOLID	3	5	11	2231b578	-q 0 -m 0
+solid_3x5_q75_m4	SOLID	3	5	11	2231b578	-q 75 -m 4
+solid_3x5_q100_m6	SOLID	3	5	11	2231b578	-q 100 -m 6
+gradient_rgba_256x192_q75_m4	GRADIENT_RGBA	256	192	3	7362fca5	-q 75 -m 4
+gradient_rgba_256x192_size4000_m4	GRADIENT_RGBA	256	192	3	7362fca5	-size 4000 -m 4
+gradient_rgba_256x192_psnr40_m2_pass6	GRADIENT_RGBA	256	192	3	7362fca5	-psnr 40 -m 2 -pass 6
+gradient_rgba_256x192_q75_m3_pass2	GRADIENT_RGBA	256	192	3	7362fca5	-q 75 -m 3 -pass 2
+gradient_rgba_256x192_q50_m6_sns100_f60_sharpness7_segments2	GRADIENT_RGBA	256	192	3	7362fca5	-q 50 -m 6 -sns 100 -f 60 -sharpness 7 -segments 2
+gradient_rgba_256x192_q90_m3_partition_limit100_jpeg_like	GRADIENT_RGBA	256	192	3	7362fca5	-q 90 -m 3 -partition_limit 100 -jpeg_like
+gradient_rgba_256x192_size6000_m5_pass3_qrange1090	GRADIENT_RGBA	256	192	3	7362fca5	-size 6000 -m 5 -pass 3 -qrange 10 90
+gradient_rgba_256x192_q75_m1_partitions3	GRADIENT_RGBA	256	192	3	7362fca5	-q 75 -m 1 -partitions 3
+gradient_rgba_256x192_q75_m4_low_memory_partitions2	GRADIENT_RGBA	256	192	3	7362fca5	-q 75 -m 4 -low_memory -partitions 2
+noise_rgb_256x192_q75_m4	NOISE_RGB	256	192	3	29566ca5	-q 75 -m 4
+noise_rgb_256x192_size4000_m4	NOISE_RGB	256	192	3	29566ca5	-size 4000 -m 4
+noise_rgb_256x192_psnr40_m2_pass6	NOISE_RGB	256	192	3	29566ca5	-psnr 40 -m 2 -pass 6
+noise_rgb_256x192_q75_m3_pass2	NOISE_RGB	256	192	3	29566ca5	-q 75 -m 3 -pass 2
+noise_rgb_256x192_q50_m6_sns100_f60_sharpness7_segments2	NOISE_RGB	256	192	3	29566ca5	-q 50 -m 6 -sns 100 -f 60 -sharpness 7 -segments 2
+noise_rgb_256x192_q90_m3_partition_limit100_jpeg_like	NOISE_RGB	256	192	3	29566ca5	-q 90 -m 3 -partition_limit 100 -jpeg_like
+noise_rgb_256x192_size6000_m5_pass3_qrange1090	NOISE_RGB	256	192	3	29566ca5	-size 6000 -m 5 -pass 3 -qrange 10 90
+noise_rgb_256x192_q75_m1_partitions3	NOISE_RGB	256	192	3	29566ca5	-q 75 -m 1 -partitions 3
+noise_rgb_256x192_q75_m4_low_memory_partitions2	NOISE_RGB	256	192	3	29566ca5	-q 75 -m 4 -low_memory -partitions 2
+palette_large_256x192_q75_m4	PALETTE_LARGE	256	192	3	bd89e009	-q 75 -m 4
+palette_large_256x192_size4000_m4	PALETTE_LARGE	256	192	3	bd89e009	-size 4000 -m 4
+palette_large_256x192_psnr40_m2_pass6	PALETTE_LARGE	256	192	3	bd89e009	-psnr 40 -m 2 -pass 6
+palette_large_256x192_q75_m3_pass2	PALETTE_LARGE	256	192	3	bd89e009	-q 75 -m 3 -pass 2
+palette_large_256x192_q50_m6_sns100_f60_sharpness7_segments2	PALETTE_LARGE	256	192	3	bd89e009	-q 50 -m 6 -sns 100 -f 60 -sharpness 7 -segments 2
+palette_large_256x192_q90_m3_partition_limit100_jpeg_like	PALETTE_LARGE	256	192	3	bd89e009	-q 90 -m 3 -partition_limit 100 -jpeg_like
+palette_large_256x192_size6000_m5_pass3_qrange1090	PALETTE_LARGE	256	192	3	bd89e009	-size 6000 -m 5 -pass 3 -qrange 10 90
+palette_large_256x192_q75_m1_partitions3	PALETTE_LARGE	256	192	3	bd89e009	-q 75 -m 1 -partitions 3
+palette_large_256x192_q75_m4_low_memory_partitions2	PALETTE_LARGE	256	192	3	bd89e009	-q 75 -m 4 -low_memory -partitions 2
+gradient_rgba_61x37_q60_m4_nostrong_sns0	GRADIENT_RGBA	61	37	7	1814a127	-q 60 -m 4 -nostrong -sns 0
+gradient_rgba_61x37_q75_m3_segments1	GRADIENT_RGBA	61	37	7	1814a127	-q 75 -m 3 -segments 1
+gradient_rgba_61x37_q75_m4_noalpha	GRADIENT_RGBA	61	37	7	1814a127	-q 75 -m 4 -noalpha
+gradient_rgba_61x37_presetphoto_q70	GRADIENT_RGBA	61	37	7	1814a127	-preset photo -q 70
+gradient_rgba_61x37_presettext_m5	GRADIENT_RGBA	61	37	7	1814a127	-preset text -m 5
+gradient_rgba_61x37_q75_m1_segments3_pre1	GRADIENT_RGBA	61	37	7	1814a127	-q 75 -m 1 -segments 3 -pre 1
+gradient_rgba_61x37_q75_m0_alpha_method0	GRADIENT_RGBA	61	37	7	1814a127	-q 75 -m 0 -alpha_method 0
+gradient_rgba_61x37_q75_m4_alpha_q50_alpha_filterbest	GRADIENT_RGBA	61	37	7	1814a127	-q 75 -m 4 -alpha_q 50 -alpha_filter best
+gradient_rgba_61x37_q70_m3_pre4	GRADIENT_RGBA	61	37	7	1814a127	-q 70 -m 3 -pre 4
+gradient_rgba_61x37_q75_m2_partitions1	GRADIENT_RGBA	61	37	7	1814a127	-q 75 -m 2 -partitions 1
+gradient_rgba_61x37_q75_m6_af_nostrong_sharpness6	GRADIENT_RGBA	61	37	7	1814a127	-q 75 -m 6 -af -nostrong -sharpness 6
+gradient_rgba_61x37_size1000_m2	GRADIENT_RGBA	61	37	7	1814a127	-size 1000 -m 2
+gradient_rgba_61x37_q75_m3_low_memory	GRADIENT_RGBA	61	37	7	1814a127	-q 75 -m 3 -low_memory
+palette_small_61x37_q60_m4_nostrong_sns0	PALETTE_SMALL	61	37	7	f0df8691	-q 60 -m 4 -nostrong -sns 0
+palette_small_61x37_q75_m3_segments1	PALETTE_SMALL	61	37	7	f0df8691	-q 75 -m 3 -segments 1
+palette_small_61x37_q75_m4_noalpha	PALETTE_SMALL	61	37	7	f0df8691	-q 75 -m 4 -noalpha
+palette_small_61x37_presetphoto_q70	PALETTE_SMALL	61	37	7	f0df8691	-preset photo -q 70
+palette_small_61x37_presettext_m5	PALETTE_SMALL	61	37	7	f0df8691	-preset text -m 5
+palette_small_61x37_q75_m1_segments3_pre1	PALETTE_SMALL	61	37	7	f0df8691	-q 75 -m 1 -segments 3 -pre 1
+palette_small_61x37_q75_m0_alpha_method0	PALETTE_SMALL	61	37	7	f0df8691	-q 75 -m 0 -alpha_method 0
+palette_small_61x37_q75_m4_alpha_q50_alpha_filterbest	PALETTE_SMALL	61	37	7	f0df8691	-q 75 -m 4 -alpha_q 50 -alpha_filter best
+palette_small_61x37_q70_m3_pre4	PALETTE_SMALL	61	37	7	f0df8691	-q 70 -m 3 -pre 4
+palette_small_61x37_q75_m2_partitions1	PALETTE_SMALL	61	37	7	f0df8691	-q 75 -m 2 -partitions 1
+palette_small_61x37_q75_m6_af_nostrong_sharpness6	PALETTE_SMALL	61	37	7	f0df8691	-q 75 -m 6 -af -nostrong -sharpness 6
+palette_small_61x37_size1000_m2	PALETTE_SMALL	61	37	7	f0df8691	-size 1000 -m 2
+palette_small_61x37_q75_m3_low_memory	PALETTE_SMALL	61	37	7	f0df8691	-q 75 -m 3 -low_memory
+gradient_rgb_240x224_q75_m0	GRADIENT_RGB	240	224	9	1ad57ed3	-q 75 -m 0
+gradient_rgb_240x224_q75_m3_low_memory	GRADIENT_RGB	240	224	9	1ad57ed3	-q 75 -m 3 -low_memory

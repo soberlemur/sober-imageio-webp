@@ -19,6 +19,7 @@ import com.soberlemur.webp.WebPEncodingError;
 import com.soberlemur.webp.WebPEncodingException;
 import com.soberlemur.webp.internal.bits.MemoryWriter;
 import com.soberlemur.webp.internal.lossless.LosslessEncoder;
+import com.soberlemur.webp.internal.lossy.LossyEncoder;
 import com.soberlemur.webp.internal.picture.ArgbPicture;
 import com.soberlemur.webp.internal.riff.RiffWriter;
 
@@ -37,8 +38,9 @@ public final class WebPEncoder {
     }
 
     /**
-     * Main encoding call, after config and picture have been initialized. The picture pixels may be modified (the RGB
-     * of fully transparent pixels is replaced unless {@code config.exact()}).
+     * Main encoding call, after config and picture have been initialized. In lossless mode the picture pixels may be
+     * modified (the RGB of fully transparent pixels is replaced unless {@code config.exact()}); lossy mode encodes a YUVA
+     * conversion and leaves them untouched.
      *
      * @param hook  the progress hook, or null
      * @param stats receives the statistics, or null
@@ -58,12 +60,13 @@ public final class WebPEncoder {
         if (stats != null) {
             stats.clear();
         }
-        if (!config.lossless()) {
-            throw new UnsupportedOperationException("Lossy encoding is not ported yet");
+        if (config.lossless()) {
+            if (!config.exact()) {
+                pic.replaceTransparentPixels(0x000000);
+            }
+            LosslessEncoder.encodeImage(config, pic, new RiffWriter(writer), hook, stats);
+        } else {
+            LossyEncoder.encode(config, pic, new RiffWriter(writer), hook, stats);
         }
-        if (!config.exact()) {
-            pic.replaceTransparentPixels(0x000000);
-        }
-        LosslessEncoder.encodeImage(config, pic, new RiffWriter(writer), hook, stats);
     }
 }

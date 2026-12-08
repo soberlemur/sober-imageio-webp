@@ -21,6 +21,7 @@ package com.soberlemur.webp.imageio;
 import java.awt.Rectangle;
 import java.awt.Transparency;
 import java.awt.color.ColorSpace;
+import java.awt.color.ICC_ColorSpace;
 import java.awt.image.BufferedImage;
 import java.awt.image.ComponentColorModel;
 import java.awt.image.DataBuffer;
@@ -36,9 +37,11 @@ import java.util.List;
 import javax.imageio.IIOException;
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
 import javax.imageio.event.IIOWriteProgressListener;
+import javax.imageio.metadata.IIOMetadataNode;
 import javax.imageio.stream.MemoryCacheImageOutputStream;
 
 import org.junit.jupiter.api.DisplayName;
@@ -51,6 +54,9 @@ import com.soberlemur.webp.WebPEncodingException;
 import com.soberlemur.webp.internal.bits.MemoryWriter;
 import com.soberlemur.webp.internal.encode.WebPEncoder;
 import com.soberlemur.webp.internal.picture.ArgbPicture;
+import com.soberlemur.webp.internal.riff.MetadataWriter;
+import com.soberlemur.webp.testing.MetadataReferences;
+import com.soberlemur.webp.testing.RiffChunks;
 import com.soberlemur.webp.testing.SplitMix64;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -62,7 +68,18 @@ class WebPImageWriterTest {
     private static final int HEIGHT = 17;
     private static final WebPConfig LOSSLESS = WebPConfig.defaults().toBuilder().lossless(true).build();
 
+    private static final ImageTypeSpecifier RGB = ImageTypeSpecifier.createFromBufferedImageType(BufferedImage.TYPE_INT_RGB);
+    private static final WebPMetadata METADATA = metadata();
+
     private final WebPImageWriter writer = new WebPImageWriter(new WebPImageWriterSpi());
+
+    private static WebPMetadata metadata() {
+        var metadata = new WebPMetadata();
+        metadata.icc(new byte[] { 1, 2, 3 });
+        metadata.exif(new byte[] { 'M', 'M', 0, 42 });
+        metadata.xmp(new byte[] { '<', 'x', '/', '>', ' ' });
+        return metadata;
+    }
 
     static WebPWriteParam param(WebPConfig config) {
         var param = new WebPWriteParam();
@@ -101,6 +118,34 @@ class WebPImageWriterTest {
     void writesTheReferencePixels(ImageKind kind) throws IOException {
         var image = kind.create(WIDTH, HEIGHT, 11);
         assertThat(write(image, param(LOSSLESS))).isEqualTo(encode(LOSSLESS, WIDTH, HEIGHT, ReferenceArgb.of(image)));
+    }
+
+    @ParameterizedTest
+    @EnumSource(ImageKind.class)
+    @DisplayName("Every image kind is written in lossy mode as the encoder encodes its reference pixels")
+    void writesTheReferencePixelsLossy(ImageKind kind) throws IOException {
+        var image = kind.create(WIDTH, HEIGHT, 13);
+        var lossy = WebPConfig.defaults();
+        assertThat(write(image, param(lossy))).isEqualTo(encode(lossy, WIDTH, HEIGHT, ReferenceArgb.of(image)));
+    }
+
+    @Test
+    @DisplayName("The default param writes a lossy file at quality 75")
+    void defaultParamIsLossy() throws IOException {
+        var image = ImageKind.INT_RGB.create(WIDTH, HEIGHT, 4);
+        assertThat(write(image, null)).isEqualTo(encode(WebPConfig.defaults(), WIDTH, HEIGHT, ReferenceArgb.of(image)));
+    }
+
+    @Test
+    @DisplayName("Explicit lossy mode with quality 0.53 equals -q 53")
+    void explicitLossyMode() throws IOException {
+        var image = ImageKind.FOUR_BYTE_ABGR.create(WIDTH, HEIGHT, 2);
+        var param = param(LOSSLESS.toBuilder().method(2).build());
+        param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+        param.setCompressionType(WebPWriteParam.LOSSY);
+        param.setCompressionQuality(0.53f);
+        var expected = encode(WebPConfig.defaults().toBuilder().quality(53).method(2).build(), WIDTH, HEIGHT, ReferenceArgb.of(image));
+        assertThat(write(image, param)).isEqualTo(expected);
     }
 
     @ParameterizedTest
@@ -262,13 +307,100 @@ class WebPImageWriterTest {
     }
 
     @Test
-    void metadataIsNotSupported() {
+    void streamMetadataIsNotSupported() {
         assertThat(writer.getDefaultStreamMetadata(null)).isNull();
-        assertThat(writer.getDefaultImageMetadata(null, null)).isNull();
         assertThat(writer.convertStreamMetadata(null, null)).isNull();
-        assertThat(writer.convertImageMetadata(null, null, null)).isNull();
         assertThat(writer.canWriteRasters()).isTrue();
         assertThat(writer.getDefaultWriteParam()).isInstanceOf(WebPWriteParam.class);
+    }
+
+    @Test
+    @DisplayName("The default image metadata carries the ICC profile of a non-sRGB RGB colour space only")
+    void defaultImageMetadataCarriesTheIccProfile() {
+        var linear = (ICC_ColorSpace) ColorSpace.getInstance(ColorSpace.CS_LINEAR_RGB);
+        var model = new ComponentColorModel(linear, false, false, Transparency.OPAQUE, DataBuffer.TYPE_BYTE);
+        var linearType = new ImageTypeSpecifier(model, model.createCompatibleSampleModel(1, 1));
+        assertThat(writer.getDefaultImageMetadata(linearType, null).icc()).isEqualTo(linear.getProfile().getData());
+        assertThat(writer.getDefaultImageMetadata(RGB, null).icc()).isNull();
+        assertThat(writer.getDefaultImageMetadata(ImageTypeSpecifier.createFromBufferedImageType(BufferedImage.TYPE_BYTE_GRAY), null).icc()).isNull();
+        assertThat(writer.getDefaultImageMetadata(null, null).icc()).isNull();
+    }
+
+    @Test
+    void imageMetadataIsConverted() throws IOException {
+        var converted = writer.convertImageMetadata(METADATA, RGB, null);
+        assertThat(converted).isNotSameAs(METADATA);
+        assertThat(converted.exif()).isEqualTo(METADATA.exif());
+        var gif = ImageIO.getImageWritersByFormatName("gif").next().getDefaultImageMetadata(RGB, null);
+        assertThat(writer.convertImageMetadata(gif, RGB, null)).isNull();
+        assertThatThrownBy(() -> writer.convertImageMetadata(null, RGB, null)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> writer.convertImageMetadata(METADATA, null, null)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("The metadata chunks are added to the file the encoder writes, as cwebp adds them")
+    void metadataIsWritten() throws IOException, WebPEncodingException {
+        var image = ImageKind.INT_ARGB.create(WIDTH, HEIGHT, 3);
+        var plain = write(image, param(LOSSLESS));
+        var actual = write(writer, new IIOImage(image, null, METADATA), param(LOSSLESS));
+        assertThat(actual).isEqualTo(MetadataReferences.withMetadata(plain, WIDTH, HEIGHT, METADATA.payloads(), MetadataWriter.METADATA_ALL));
+        assertThat(RiffChunks.parse(actual).chunks()).extracting(RiffChunks.Chunk::fourCc).containsExactly("VP8X", "ICCP", "VP8L", "EXIF", "XMP ");
+    }
+
+    @Test
+    @DisplayName("Without metadata, or with metadata of an unsupported format, no chunk is added")
+    void noMetadataNoChunk() throws IOException {
+        var image = ImageKind.INT_RGB.create(WIDTH, HEIGHT, 3);
+        var plain = write(image, param(LOSSLESS));
+        assertThat(RiffChunks.parse(plain).chunks()).extracting(RiffChunks.Chunk::fourCc).containsExactly("VP8L");
+        var gif = ImageIO.getImageWritersByFormatName("gif").next().getDefaultImageMetadata(RGB, null);
+        assertThat(write(writer, new IIOImage(image, null, gif), param(LOSSLESS))).isEqualTo(plain);
+        assertThat(write(writer, new IIOImage(image, null, new WebPMetadata()), param(LOSSLESS))).isEqualTo(plain);
+    }
+
+    @Test
+    void theCanvasIsTheWrittenRegion() throws IOException {
+        var param = param(LOSSLESS);
+        param.setSourceRegion(new Rectangle(2, 1, 15, 9));
+        param.setSourceSubsampling(2, 3, 0, 0);
+        var riff = RiffChunks.parse(write(writer, new IIOImage(ImageKind.INT_RGB.create(WIDTH, HEIGHT, 3), null, METADATA), param));
+        var vp8x = riff.chunk("VP8X").orElseThrow().payload();
+        assertThat(vp8x[4] & 0xff).isEqualTo(8 - 1);
+        assertThat(vp8x[7] & 0xff).isEqualTo(3 - 1);
+    }
+
+    @Test
+    void theMetadataOfTheJdkReadersIsWritten() throws IOException {
+        var exif = MetadataFiles.ascii("MM\0*\0\0\0\10\0\0");
+        var jpeg = MetadataFiles.jpeg(true, new MetadataFiles.Segment(MetadataFiles.APP1, MetadataFiles.concat(MetadataFiles.ascii("Exif\0\0"), exif)));
+        var image = new IIOImage(ImageKind.INT_RGB.create(WIDTH, HEIGHT, 3), null, MetadataFiles.read(jpeg));
+        var riff = RiffChunks.parse(write(writer, image, param(LOSSLESS)));
+        assertThat(riff.chunk("EXIF").orElseThrow().payload()).isEqualTo(exif);
+    }
+
+    @Test
+    void invalidMetadataFailsBeforeAnythingIsWritten() throws IOException {
+        var pngWriter = ImageIO.getImageWritersByFormatName("png").next();
+        var png = pngWriter.getDefaultImageMetadata(RGB, null);
+        var text = new IIOMetadataNode("tEXt");
+        var entry = new IIOMetadataNode("tEXtEntry");
+        entry.setAttribute("keyword", "Raw profile type exif");
+        entry.setAttribute("value", "not a raw profile");
+        text.appendChild(entry);
+        var root = new IIOMetadataNode(MetadataFiles.PNG_FORMAT);
+        root.appendChild(text);
+        png.mergeTree(MetadataFiles.PNG_FORMAT, root);
+        var events = new Events(writer, "none");
+        writer.addIIOWriteProgressListener(events);
+        var out = new ByteArrayOutputStream();
+        try (var stream = new MemoryCacheImageOutputStream(out)) {
+            writer.setOutput(stream);
+            var image = new IIOImage(ImageKind.INT_RGB.create(WIDTH, HEIGHT, 3), null, png);
+            assertThatThrownBy(() -> writer.write(null, image, param(LOSSLESS))).isInstanceOf(IIOException.class)
+                    .hasMessageContaining("Raw profile type exif");
+        }
+        assertThat(out.size()).isZero();
+        assertThat(events.names).isEmpty();
     }
 
     /**

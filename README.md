@@ -6,8 +6,13 @@ A pure Java `javax.imageio` `ImageWriter` for WebP, with no JNI, no native code 
 faithful port of libwebp's encoder, verified byte for byte against libwebp
 [`940c8692`](https://github.com/webmproject/libwebp/commit/940c869211dd8d93ab593df546db75f47dfb86b3). Requires JDK 25.
 
-**Status: phase 3 of 5 done.** Lossless encoding works through ImageIO; lossy encoding (phase 4) and metadata
-(phase 5) don't yet. See [docs/PROGRESS.md](docs/PROGRESS.md).
+**Status: phase 5 of 7 done.** Lossy and lossless encoding, with alpha and ICC/EXIF/XMP metadata, work through
+ImageIO. Still to come: closing the gaps found in phase 4 (phase 6) and speed (phase 7). See
+[docs/PROGRESS.md](docs/PROGRESS.md) and [docs/DESIGN.md](docs/DESIGN.md) §10.
+
+```java
+ImageIO.write(image, "webp", new File("image.webp")); // lossy, like cwebp -q 75
+```
 
 ```java
 ImageWriter writer = ImageIO.getImageWritersByFormatName("webp").next();
@@ -24,7 +29,18 @@ try (ImageOutputStream out = ImageIO.createImageOutputStream(new File("image.web
 ```
 
 Every other encoder setting is in `WebPConfig`, set with `param.config(...)`. Its defaults are cwebp's, so the default
-mode is lossy and `ImageIO.write(image, "webp", file)` doesn't work until phase 4.
+mode is lossy at quality 75.
+
+Metadata is written only when it is passed, as cwebp writes it only with `-metadata`. The writer takes a
+`WebPMetadata` or the metadata of the JDK's JPEG, PNG and TIFF readers, so converting a file keeps its ICC profile,
+EXIF and XMP:
+
+```java
+ImageReader reader = ImageIO.getImageReaders(input).next(); // input: an ImageInputStream of a JPEG file
+reader.setInput(input);
+IIOImage jpeg = reader.readAll(0, null); // pixels and metadata
+writer.write(null, jpeg, param);         // like cwebp -metadata all
+```
 
 - [docs/DESIGN.md](docs/DESIGN.md): architecture, C to Java conventions, verification, phases
 - [docs/ENCODER_MAP.md](docs/ENCODER_MAP.md): the libwebp files and functions being ported
@@ -47,3 +63,8 @@ Parts of this library are a translation of [libwebp](https://github.com/webmproj
 Google Inc., used under its BSD-style license. libwebp's `COPYING`, `PATENTS` and `AUTHORS` files are in
 [licenses/libwebp](licenses/libwebp) and inside the jar under `META-INF/licenses/libwebp`. This project is not
 affiliated with or endorsed by Google.
+
+The checks that decide which PNG `iCCP` and `eXIf` chunks are kept are adapted from
+[libpng](https://github.com/pnggroup/libpng) 1.6.43, Copyright (c) 1995-2024 The PNG Reference Library Authors, used
+under the PNG Reference Library License. Its license is in [licenses/libpng](licenses/libpng) and inside the jar under
+`META-INF/licenses/libpng`.

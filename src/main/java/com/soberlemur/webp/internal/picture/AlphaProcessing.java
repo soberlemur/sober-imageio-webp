@@ -14,8 +14,10 @@
  */
 package com.soberlemur.webp.internal.picture;
 
+import static com.soberlemur.webp.internal.sharpyuv.ArgbBytes.byteAt;
+
 /**
- * Alpha channel kernels on ARGB pixels.
+ * Alpha channel kernels on ARGB pixels and alpha planes.
  */
 public final class AlphaProcessing {
 
@@ -33,6 +35,41 @@ public final class AlphaProcessing {
             hasAlpha = (argb[offset + x] >>> 24) != 0xff;
         }
         return hasAlpha;
+    }
+
+    /**
+     * @return true if one of the {@code length} alpha values is other than 0xff
+     * @libwebp src/dsp/alpha_processing.c HasAlpha8b_C
+     */
+    static boolean hasAlpha8b(byte[] src, int offset, int length) {
+        boolean hasAlpha = false;
+        for (int x = 0; x < length && !hasAlpha; ++x) {
+            hasAlpha = src[offset + x] != (byte) 0xff;
+        }
+        return hasAlpha;
+    }
+
+    /**
+     * Copies the alpha bytes of {@code width} x {@code height} pixels to an alpha plane. {@code argbPtr} and
+     * {@code argbStride} are byte offsets into the {@code uint8_t} view of {@code argb}
+     * ({@link com.soberlemur.webp.internal.sharpyuv.ArgbBytes}), with
+     * {@code argbPtr} on the alpha byte of the first pixel.
+     *
+     * @return true if every alpha value is 0xff
+     * @libwebp src/dsp/alpha_processing.c ExtractAlpha_C
+     */
+    static boolean extractAlpha(int[] argb, int argbPtr, int argbStride, int width, int height, byte[] alpha, int alphaPtr, int alphaStride) {
+        int alphaMask = 0xff;
+        for (int j = 0; j < height; ++j) {
+            for (int i = 0; i < width; ++i) {
+                final int alphaValue = byteAt(argb, argbPtr + 4 * i);
+                alpha[alphaPtr + i] = (byte) alphaValue;
+                alphaMask &= alphaValue;
+            }
+            argbPtr += argbStride;
+            alphaPtr += alphaStride;
+        }
+        return alphaMask == 0xff;
     }
 
     /**

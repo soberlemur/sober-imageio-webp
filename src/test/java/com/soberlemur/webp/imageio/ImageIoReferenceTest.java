@@ -35,14 +35,17 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import com.soberlemur.webp.testing.CwebpArgs;
 import com.soberlemur.webp.testing.Harness;
+import com.soberlemur.webp.testing.MetadataReferences;
 import com.soberlemur.webp.testing.Pam;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * The exit criterion of phase 3 (docs/DESIGN.md §10): for every image kind, the lossless file written through ImageIO
- * equals the file cwebp writes for the equivalent PAM, the reference pixels as 8-bit RGBA. The writer is configured
- * like the cwebp options: explicit lossless mode, the compression quality from {@code -q}, the rest in the base config.
+ * The exit criterion of phases 3 and 4 (docs/DESIGN.md §10): for every image kind, the lossless or lossy file written
+ * through ImageIO equals the file cwebp writes for the equivalent PAM, the reference pixels as 8-bit RGBA. The writer is
+ * configured like the cwebp options: explicit lossless or lossy mode, the compression quality from {@code -q}, the rest
+ * in the base config. With metadata, the file equals cwebp's output with {@code -metadata} for the carrier of the same
+ * pixels and payloads (see {@link MetadataReferences}).
  */
 @Tag("live")
 class ImageIoReferenceTest {
@@ -50,7 +53,12 @@ class ImageIoReferenceTest {
     private static final int WIDTH = 37;
     private static final int HEIGHT = 29;
     private static final List<String> OPTIONS = List.of("-lossless -q 75 -m 4", "-lossless -q 0 -m 0", "-lossless -q 100 -m 6",
-            "-lossless -q 53 -m 3 -exact", "-near_lossless 60 -q 75 -m 4");
+            "-lossless -q 53 -m 3 -exact", "-near_lossless 60 -q 75 -m 4", "-q 75 -m 4", "-q 0 -m 0", "-q 100 -m 6", "-q 53 -m 2 -sharp_yuv",
+            "-q 75 -m 3 -pre 2", "-q 90 -m 6 -af", "-q 75 -m 4 -exact -alpha_filter best", "-size 2000 -m 4");
+
+    // options under which cwebp imports a WebP input as ARGB, see MetadataReferences
+    private static final List<String> METADATA_OPTIONS = List.of("-lossless -q 75 -m 4", "-q 75 -m 4 -sharp_yuv", "-q 70 -m 3 -pre 2");
+    private static final List<String> METADATA = List.of("all", "icc", "exif,xmp", "none");
 
     static Stream<Arguments> cases() {
         return Arrays.stream(ImageKind.values()).flatMap(kind -> OPTIONS.stream().map(options -> Arguments.of(kind, options)));
@@ -86,11 +94,37 @@ class ImageIoReferenceTest {
         assertThat(Arrays.mismatch(actual, expected)).as("first differing byte (sizes %d vs %d)", actual.length, expected.length).isEqualTo(-1);
     }
 
+    static Stream<Arguments> metadataCases() {
+        return Arrays.stream(ImageKind.values())
+                .flatMap(kind -> METADATA_OPTIONS.stream().flatMap(options -> METADATA.stream().map(metadata -> Arguments.of(kind, options, metadata))));
+    }
+
+    @ParameterizedTest(name = "{0}: {1} -metadata {2}")
+    @MethodSource("metadataCases")
+    void metadataMatchesCwebpOnTheCarrier(ImageKind kind, String options, String metadata, @TempDir Path tmp) throws Exception {
+        var image = kind.create(WIDTH, HEIGHT, kind.ordinal() + 1L);
+        var pam = Pam.fromArgb(WIDTH, HEIGHT, ReferenceArgb.of(image));
+        var args = new ArrayList<>(List.of(options.split(" ")));
+        args.addAll(List.of("-metadata", metadata));
+        var payloads = MetadataReferences.payloads(kind.ordinal());
+        var kept = MetadataReferences.select(payloads, CwebpArgs.parse(args).keepMetadata());
+        var webpMetadata = new WebPMetadata();
+        webpMetadata.icc(kept.iccp());
+        webpMetadata.exif(kept.exif());
+        webpMetadata.xmp(kept.xmp());
+
+        var actual = WebPImageWriterTest.write(new WebPImageWriter(new WebPImageWriterSpi()), new IIOImage(image, null, webpMetadata), param(args));
+
+        MetadataReferences.requireNoLibmDifference(pam, args, tmp);
+        var expected = MetadataReferences.cwebp(pam, args, payloads, tmp);
+        assertThat(Arrays.mismatch(actual, expected)).as("first differing byte (sizes %d vs %d)", actual.length, expected.length).isEqualTo(-1);
+    }
+
     private static WebPWriteParam param(List<String> args) {
         var config = CwebpArgs.parse(args).config();
         var param = WebPImageWriterTest.param(config);
         param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-        param.setCompressionType(WebPWriteParam.LOSSLESS);
+        param.setCompressionType(config.lossless() ? WebPWriteParam.LOSSLESS : WebPWriteParam.LOSSY);
         param.setCompressionQuality(config.quality() / 100f);
         return param;
     }

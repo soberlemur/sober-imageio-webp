@@ -39,7 +39,9 @@ How to read the lists:
 |---|---|
 | `src/enc/syntax_enc.c` (390) | `IsVP8XNeeded`, `PutPaddingByte`, `PutRIFFHeader`, `PutVP8XHeader`, `PutAlphaChunk`, `PutVP8Header`, `PutVP8FrameHeader`, `PutWebPHeaders` (lossy container); `PutSegmentHeader`, `PutFilterHeader`, `PutQuant`, `EmitPartitionsSize`, `GeneratePartition0`, `VP8EncWrite`, `VP8EncFreeBitWriters` (VP8 frame, see §2.6) |
 | `src/enc/vp8l_enc.c` | `WriteRiffHeader`, `WriteImageSize`, `WriteRealAlphaAndVersion`, `WriteImage` (lossless container and VP8L header) |
-| `examples/cwebp.c` | phase 5 only: `WriteWebPWithMetadata`, `UpdateFlagsAndSize`, `WriteMetadataChunk` (ICC/EXIF/XMP chunks, VP8X flags). Metadata is added by cwebp, not by the library |
+| `examples/cwebp.c` | phase 5: `WriteWebPWithMetadata`, `UpdateFlagsAndSize`, `WriteMetadataChunk`, `WriteLE`, `WriteLE24`, `WriteLE32` (ICC/EXIF/XMP chunks, VP8X flags). Metadata is added by cwebp, not by the library |
+| `imageio/metadata.h`, `metadata.c` | phase 5: `Metadata` (the three payloads), `MetadataCopy` (fails on an empty payload) |
+| `imageio/jpegdec.c`, `pngdec.c`, `tiffdec.c` | phase 5: `ExtractMetadataFromJPEG`, `StoreICCP`; `ExtractMetadataFromPNG`, `ProcessRawProfile`, `HexStringToBytes`; `ExtractMetadataFromTIFF`. Applied to the metadata trees of the JDK's readers, which replace libjpeg, libpng and libtiff. libpng 1.6.43's checks of `iCCP` and `eXIf` (png.c `png_icc_check_length`, `png_icc_check_header`, `png_icc_check_tag_table`; pngrutil.c `png_handle_iCCP`, `png_inflate_read`, `png_handle_eXIf`, in part) are adapted in `LibpngChunks` |
 
 Notes:
 
@@ -56,13 +58,13 @@ Notes:
 | File | Needed |
 |---|---|
 | `src/enc/picture_csp_enc.c` | `PictureARGBToYUVA`, `WebPPictureARGBToYUVADithered`, `WebPPictureSharpARGBToYUVA` (`WebPPictureSmartARGBToYUVA` is an alias), `ImportYUVAFromRGBA`, `ConvertRowToY`, `ConvertRowsToUV`, `PreprocessARGB` (sharp YUV), `ValidateAllocatedPicture` |
-| `src/dsp/yuv.c` (682) | `ConvertARGBToY_C`, `WebPConvertARGBToUV_C`, `ConvertRGBToY_C`, `ConvertBGRToY_C`, `WebPConvertRGBA32ToUV_C`, `WebPAccumulateRGBA`, `WebPAccumulateRGB`, `ImportYUVAFromRGBA_C`, `ImportYUVAFromRGBALastLine_C`, `WebPInitGammaTables` + the `USE_GAMMA_COMPRESSION` versions of `GammaToLinear`, `LinearToGamma`, `Interpolate`, `LinearToGammaWeighted` (all YUV→RGB samplers are decoder-only and skipped) |
+| `src/dsp/yuv.c` (682) | `ConvertRGBToY_C`, `ConvertBGRToY_C`, `WebPConvertRGBA32ToUV_C`, `WebPAccumulateRGBA`, `WebPAccumulateRGB`, `ImportYUVAFromRGBA_C`, `ImportYUVAFromRGBALastLine_C`, `WebPInitGammaTables` + the `USE_GAMMA_COMPRESSION` versions of `GammaToLinear`, `LinearToGamma`, `Interpolate`, `LinearToGammaWeighted` (all YUV→RGB samplers are decoder-only and skipped; `ConvertARGBToY_C` and `WebPConvertARGBToUV_C` are only called by the lossless decoder, so they are not ported either) |
 | `src/dsp/yuv.h` | `VP8RGBToY`, `VP8RGBToU`, `VP8RGBToV`, `VP8ClipUV` (h) |
 | `src/utils/random_utils.c/.h` | `VP8InitRandom`, `VP8RandomBits`, `VP8RandomBits2` (h), `kRandomTable` (dithering, `preprocessing & 2`) |
-| `sharpyuv/sharpyuv.c` (663) | `SharpYuvConvert`, `SharpYuvConvertWithOptions`, `SharpYuvOptionsInitInternal`, `DoSharpArgbToYuv`, `ImportOneRow`, `InterpolateTwoRows`, `UpdateW`, `UpdateChroma` (sRGB branch), `ScaleDown`, `StoreGray`, `Filter2`, `Shift`, `ConvertWRGBToYUV`, `GetPrecisionShift`, `clip_bit_depth` (the overflow-checked `Safe*` helpers become Java allocation with explicit checks; `SharpYuvInit`/`SharpYuvGetVersion` are CPU/version plumbing) |
-| `sharpyuv/sharpyuv_dsp.c` (264) | `SharpYuvUpdateY_C`, `SharpYuvUpdateRGB_C`, `SharpYuvFilterRow_C`, `SharpYuvUpdateWSrgb_C`, `SharpYuvUpdateChromaSrgb_C`, `UpdateW_C`, `UpdateChroma_C`, `ScaleDown_C` (the 709 variants can't be reached from WebP) |
+| `sharpyuv/sharpyuv.c` (663) | `SharpYuvConvert`, `SharpYuvConvertWithOptions`, `SharpYuvOptionsInitInternal`, `DoSharpArgbToYuv`, `ImportOneRow`, `InterpolateTwoRows`, `UpdateW`, `UpdateChroma` (BT.709 branch), `StoreGray`, `Filter2`, `Shift`, `ConvertWRGBToYUV`, `GetPrecisionShift`, `clip_bit_depth` (the overflow-checked `Safe*` helpers become Java allocation with explicit checks; `SharpYuvInit`/`SharpYuvGetVersion` are CPU/version plumbing; `ScaleDown` can't be reached) |
+| `sharpyuv/sharpyuv_dsp.c` (264) | `SharpYuvUpdateY_C`, `SharpYuvUpdateRGB_C`, `SharpYuvFilterRow_C`, `SharpYuvUpdateW709_C`, `SharpYuvUpdateChroma709_C`, `UpdateW_C`, `UpdateChroma_C`, `ScaleDown_C`, `SharpYuvConvertRowY_C`, `SharpYuvConvertRowUV_C` (8-bit output only). The sRGB variants can't be reached from WebP |
 | `sharpyuv/sharpyuv_csp.c` (116) | `SharpYuvGetConversionMatrix` (`kSharpYuvMatrixWebp` only; `SharpYuvComputeConversionMatrix`/`ToFixed16` can't be reached) |
-| `sharpyuv/sharpyuv_gamma.c` (442) | `SharpYuvInitGammaTables`, `Shift`, `FixedPointInterpolation`, `ToLinear`/`FromLinear` (sRGB tables), `SharpYuvGammaToLinear`, `SharpYuvLinearToGamma`, sRGB path only. The other transfer functions (`*470M`, `*Pq`, `*Hlg`, …) can't be reached from `WebPPictureSharpARGBToYUVA`. To confirm in phase 4 that the default `transfer_type` is `kSharpYuvTransferFunctionSrgb` |
+| `sharpyuv/sharpyuv_gamma.c` (442) | `SharpYuvInitGammaTables`, `Shift`, `FixedPointInterpolation`, `ToLinear`/`FromLinear`, `SharpYuvGammaToLinear`, `SharpYuvLinearToGamma`, BT.709 path only: `SharpYuvConvert` takes the default options, and `SharpYuvOptionsInitInternal` sets `transfer_type = kSharpYuvTransferFunctionBt709` (checked in phase 4; an earlier version of this map said sRGB). The other transfer functions (`*470M`, `*Pq`, `*Hlg`, …) can't be reached from `WebPPictureSharpARGBToYUVA` |
 
 ### 2.2 Encoder set-up, analysis and segmentation
 
@@ -77,8 +79,9 @@ Notes:
 | File | Needed |
 |---|---|
 | `src/enc/quant_enc.c` (1376) | **all** except `PrintBlockInfo` (debug). `VP8SetSegmentParams`, `SetupMatrices`, `SetupFilterStrength`, `QualityToCompression`, `QualityToJPEGCompression`, `SimplifySegments`, `VP8MakeLuma16Preds`/`VP8MakeChroma8Preds`/`MakeIntra4Preds`, `TrellisQuantizeBlock`, `Reconstruct*`, `QuantizeSingle`, `CorrectDCValues`, `StoreDiffusionErrors`, `PickBestIntra16/Intra4/UV`, `SimpleQuantize`, `RefineUsingDistortion`, `VP8Decimate`, plus `kZigzag`, `VP8Scan`, `kWeightY`/`kWeightTrellis`, the `kDcTable`/`kAcTable`/`kAcTable2` quantiser tables and the bias tables |
-| `src/dsp/enc.c` | `ITransformOne`, `ITransform_C`, `FTransform_C`, `FTransform2_C`, `FTransformWHT_C`, `Intra16Preds_C`, `IntraChromaPreds_C`, `Intra4Preds_C` with `Fill`, `VerticalPred`, `HorizontalPred`, `TrueMotion`, `DCMode`, `VE4`, `HE4`, `DC4`, `RD4`, `LD4`, `VR4`, `VL4`, `HU4`, `HD4`, `TM4`; `SSE16x16_C`, `SSE16x8_C`, `SSE8x8_C`, `SSE4x4_C`, `GetSSE`, `Mean16x4_C`, `TTransform`, `Disto4x4_C`, `Disto16x16_C`, `QuantizeBlock_C`, `Quantize2Blocks_C`, `Copy4x4_C`, `Copy16x8_C`, `Copy`; `VP8DspScan`, `kZigzag` |
+| `src/dsp/enc.c` | `ITransformOne`, `ITransform_C`, `FTransform_C`, `FTransform2_C`, `FTransformWHT_C`, `Intra16Preds_C`, `IntraChromaPreds_C`, `Intra4Preds_C` with `Fill`, `VerticalPred`, `HorizontalPred`, `TrueMotion`, `DCMode`, `VE4`, `HE4`, `DC4`, `RD4`, `LD4`, `VR4`, `VL4`, `HU4`, `HD4`, `TM4`; `SSE16x16_C`, `SSE16x8_C`, `SSE8x8_C`, `SSE4x4_C`, `GetSSE`, `Mean16x4_C`, `TTransform`, `Disto4x4_C`, `Disto16x16_C`, `QuantizeBlock_C`, `Quantize2Blocks_C`, `Copy4x4_C`, `Copy16x8_C`, `Copy`; `VP8DspScan`, `kZigzag`. From `src/dsp/dec.c`: `TransformWHT_C` (the inverse WHT of `ReconstructIntra16`). From `src/dsp/dsp.h`: `WEBP_TRANSFORM_AC3_MUL1`/`MUL2`, `VP8DistoStats`, `VP8Histogram` |
 | `src/dsp/quant.h` | `IsFlat`, `IsFlatSource16` (h), plain-C versions |
+| `src/enc/vp8i_enc.h` | `QUANTDIV`, `BIAS` and the encoder structs |
 
 ### 2.4 Coefficient costs, tokens and probabilities
 
@@ -169,8 +172,8 @@ Notes:
 | Threading | `utils/thread_utils.c`, the worker set-up in `vp8l_enc.c`, `alpha_enc.c`, `analysis_enc.c` | single-threaded output is identical (libwebp NEWS 1.6.0: "`-mt` returns same results as single-threaded lossless") |
 | SIMD and CPU dispatch | `*_sse2`, `*_sse41`, `*_avx2`, `*_neon`, `*_msa`, `*_mips*`, `dsp/cpu.c`, `sharpyuv_cpu.c` | plain C only |
 | Picture utilities | `picture_rescale_enc.c` (crop and resize), `picture_psnr_enc.c` (`WebPPictureDistortion`), `WebPBlendAlpha`, `WebPPictureImport*`, `WebPPictureYUVAToARGB` | cwebp-only features. Java input conversion replaces the importers (our input is always ARGB). PSNR is computed by test code |
-| Unused colour-space code | non-sRGB sharpyuv transfer functions, `SharpYuvComputeConversionMatrix`, 10/12-bit sharpyuv input | can't be reached from `WebPEncode` |
-| Command-line tools | `examples/*`, `imageio/*` | reference for behaviour only: cwebp defaults and the `-size`/`-psnr` pass rule, how the readers turn gray, 16-bit and colour-managed input into 8-bit RGB(A), metadata writing in phase 5. The one exception is the un-premultiply in `imageio/tiffdec.c` (§0) |
+| Unused colour-space code | sharpyuv transfer functions other than BT.709, `SharpYuvComputeConversionMatrix`, 10/12-bit sharpyuv input | can't be reached from `WebPEncode` |
+| Command-line tools | `examples/*`, `imageio/*` | reference for behaviour only: cwebp defaults and the `-size`/`-psnr` pass rule, how the readers turn gray, 16-bit and colour-managed input into 8-bit RGB(A). The exceptions are the un-premultiply in `imageio/tiffdec.c` (§0) and the metadata functions of §1 |
 
 ## 6. Size estimate
 

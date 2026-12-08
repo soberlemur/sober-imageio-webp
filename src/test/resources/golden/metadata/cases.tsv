@@ -1,0 +1,65 @@
+# id	kind	width	height	seed	input crc32	options
+gradient_rgb_29x17_q75_m4_metadataall	GRADIENT_RGB	29	17	5	450ffed7	-lossless -q 75 -m 4 -metadata all
+gradient_rgb_29x17_q75_m4_metadataicc	GRADIENT_RGB	29	17	5	450ffed7	-lossless -q 75 -m 4 -metadata icc
+gradient_rgb_29x17_q75_m4_metadataexif	GRADIENT_RGB	29	17	5	450ffed7	-lossless -q 75 -m 4 -metadata exif
+gradient_rgb_29x17_q75_m4_metadataxmp	GRADIENT_RGB	29	17	5	450ffed7	-lossless -q 75 -m 4 -metadata xmp
+gradient_rgb_29x17_q75_m4_metadataicc,xmp	GRADIENT_RGB	29	17	5	450ffed7	-lossless -q 75 -m 4 -metadata icc,xmp
+gradient_rgb_29x17_q75_m4_metadatanone	GRADIENT_RGB	29	17	5	450ffed7	-lossless -q 75 -m 4 -metadata none
+gradient_rgb_29x17_near_lossless60_q50_m3_metadataall	GRADIENT_RGB	29	17	5	450ffed7	-near_lossless 60 -q 50 -m 3 -metadata all
+gradient_rgb_29x17_near_lossless60_q50_m3_metadataicc	GRADIENT_RGB	29	17	5	450ffed7	-near_lossless 60 -q 50 -m 3 -metadata icc
+gradient_rgb_29x17_near_lossless60_q50_m3_metadataexif	GRADIENT_RGB	29	17	5	450ffed7	-near_lossless 60 -q 50 -m 3 -metadata exif
+gradient_rgb_29x17_near_lossless60_q50_m3_metadataxmp	GRADIENT_RGB	29	17	5	450ffed7	-near_lossless 60 -q 50 -m 3 -metadata xmp
+gradient_rgb_29x17_near_lossless60_q50_m3_metadataicc,xmp	GRADIENT_RGB	29	17	5	450ffed7	-near_lossless 60 -q 50 -m 3 -metadata icc,xmp
+gradient_rgb_29x17_near_lossless60_q50_m3_metadatanone	GRADIENT_RGB	29	17	5	450ffed7	-near_lossless 60 -q 50 -m 3 -metadata none
+gradient_rgb_29x17_q75_m4_sharp_yuv_metadataall	GRADIENT_RGB	29	17	5	450ffed7	-q 75 -m 4 -sharp_yuv -metadata all
+gradient_rgb_29x17_q75_m4_sharp_yuv_metadataicc	GRADIENT_RGB	29	17	5	450ffed7	-q 75 -m 4 -sharp_yuv -metadata icc
+gradient_rgb_29x17_q75_m4_sharp_yuv_metadataexif	GRADIENT_RGB	29	17	5	450ffed7	-q 75 -m 4 -sharp_yuv -metadata exif
+gradient_rgb_29x17_q75_m4_sharp_yuv_metadataxmp	GRADIENT_RGB	29	17	5	450ffed7	-q 75 -m 4 -sharp_yuv -metadata xmp
+gradient_rgb_29x17_q75_m4_sharp_yuv_metadataicc,xmp	GRADIENT_RGB	29	17	5	450ffed7	-q 75 -m 4 -sharp_yuv -metadata icc,xmp
+gradient_rgb_29x17_q75_m4_sharp_yuv_metadatanone	GRADIENT_RGB	29	17	5	450ffed7	-q 75 -m 4 -sharp_yuv -metadata none
+gradient_rgb_29x17_q60_m2_pre2_metadataall	GRADIENT_RGB	29	17	5	450ffed7	-q 60 -m 2 -pre 2 -metadata all
+gradient_rgb_29x17_q60_m2_pre2_metadataicc	GRADIENT_RGB	29	17	5	450ffed7	-q 60 -m 2 -pre 2 -metadata icc
+gradient_rgb_29x17_q60_m2_pre2_metadataexif	GRADIENT_RGB	29	17	5	450ffed7	-q 60 -m 2 -pre 2 -metadata exif
+gradient_rgb_29x17_q60_m2_pre2_metadataxmp	GRADIENT_RGB	29	17	5	450ffed7	-q 60 -m 2 -pre 2 -metadata xmp
+gradient_rgb_29x17_q60_m2_pre2_metadataicc,xmp	GRADIENT_RGB	29	17	5	450ffed7	-q 60 -m 2 -pre 2 -metadata icc,xmp
+gradient_rgb_29x17_q60_m2_pre2_metadatanone	GRADIENT_RGB	29	17	5	450ffed7	-q 60 -m 2 -pre 2 -metadata none
+gradient_rgba_29x17_q75_m4_metadataall	GRADIENT_RGBA	29	17	5	de4ea59c	-lossless -q 75 -m 4 -metadata all
+gradient_rgba_29x17_q75_m4_metadataicc	GRADIENT_RGBA	29	17	5	de4ea59c	-lossless -q 75 -m 4 -metadata icc
+gradient_rgba_29x17_q75_m4_metadataexif	GRADIENT_RGBA	29	17	5	de4ea59c	-lossless -q 75 -m 4 -metadata exif
+gradient_rgba_29x17_q75_m4_metadataxmp	GRADIENT_RGBA	29	17	5	de4ea59c	-lossless -q 75 -m 4 -metadata xmp
+gradient_rgba_29x17_q75_m4_metadataicc,xmp	GRADIENT_RGBA	29	17	5	de4ea59c	-lossless -q 75 -m 4 -metadata icc,xmp
+gradient_rgba_29x17_q75_m4_metadatanone	GRADIENT_RGBA	29	17	5	de4ea59c	-lossless -q 75 -m 4 -metadata none
+gradient_rgba_29x17_near_lossless60_q50_m3_metadataall	GRADIENT_RGBA	29	17	5	de4ea59c	-near_lossless 60 -q 50 -m 3 -metadata all
+gradient_rgba_29x17_near_lossless60_q50_m3_metadataicc	GRADIENT_RGBA	29	17	5	de4ea59c	-near_lossless 60 -q 50 -m 3 -metadata icc
+gradient_rgba_29x17_near_lossless60_q50_m3_metadataexif	GRADIENT_RGBA	29	17	5	de4ea59c	-near_lossless 60 -q 50 -m 3 -metadata exif
+gradient_rgba_29x17_near_lossless60_q50_m3_metadataxmp	GRADIENT_RGBA	29	17	5	de4ea59c	-near_lossless 60 -q 50 -m 3 -metadata xmp
+gradient_rgba_29x17_near_lossless60_q50_m3_metadataicc,xmp	GRADIENT_RGBA	29	17	5	de4ea59c	-near_lossless 60 -q 50 -m 3 -metadata icc,xmp
+gradient_rgba_29x17_near_lossless60_q50_m3_metadatanone	GRADIENT_RGBA	29	17	5	de4ea59c	-near_lossless 60 -q 50 -m 3 -metadata none
+gradient_rgba_29x17_q75_m4_sharp_yuv_metadataall	GRADIENT_RGBA	29	17	5	de4ea59c	-q 75 -m 4 -sharp_yuv -metadata all
+gradient_rgba_29x17_q75_m4_sharp_yuv_metadataicc	GRADIENT_RGBA	29	17	5	de4ea59c	-q 75 -m 4 -sharp_yuv -metadata icc
+gradient_rgba_29x17_q75_m4_sharp_yuv_metadataexif	GRADIENT_RGBA	29	17	5	de4ea59c	-q 75 -m 4 -sharp_yuv -metadata exif
+gradient_rgba_29x17_q75_m4_sharp_yuv_metadataxmp	GRADIENT_RGBA	29	17	5	de4ea59c	-q 75 -m 4 -sharp_yuv -metadata xmp
+gradient_rgba_29x17_q75_m4_sharp_yuv_metadataicc,xmp	GRADIENT_RGBA	29	17	5	de4ea59c	-q 75 -m 4 -sharp_yuv -metadata icc,xmp
+gradient_rgba_29x17_q75_m4_sharp_yuv_metadatanone	GRADIENT_RGBA	29	17	5	de4ea59c	-q 75 -m 4 -sharp_yuv -metadata none
+gradient_rgba_29x17_q60_m2_pre2_metadataall	GRADIENT_RGBA	29	17	5	de4ea59c	-q 60 -m 2 -pre 2 -metadata all
+gradient_rgba_29x17_q60_m2_pre2_metadataicc	GRADIENT_RGBA	29	17	5	de4ea59c	-q 60 -m 2 -pre 2 -metadata icc
+gradient_rgba_29x17_q60_m2_pre2_metadataexif	GRADIENT_RGBA	29	17	5	de4ea59c	-q 60 -m 2 -pre 2 -metadata exif
+gradient_rgba_29x17_q60_m2_pre2_metadataxmp	GRADIENT_RGBA	29	17	5	de4ea59c	-q 60 -m 2 -pre 2 -metadata xmp
+gradient_rgba_29x17_q60_m2_pre2_metadataicc,xmp	GRADIENT_RGBA	29	17	5	de4ea59c	-q 60 -m 2 -pre 2 -metadata icc,xmp
+gradient_rgba_29x17_q60_m2_pre2_metadatanone	GRADIENT_RGBA	29	17	5	de4ea59c	-q 60 -m 2 -pre 2 -metadata none
+noise_rgba_1x1_q75_m4_metadataall	NOISE_RGBA	1	1	6	645621fa	-lossless -q 75 -m 4 -metadata all
+noise_rgba_37x23_q75_m4_metadataexif,xmp	NOISE_RGBA	37	23	7	c619e7b0	-lossless -q 75 -m 4 -metadata exif,xmp
+noise_rgba_1x1_near_lossless60_q50_m3_metadataall	NOISE_RGBA	1	1	6	645621fa	-near_lossless 60 -q 50 -m 3 -metadata all
+noise_rgba_37x23_near_lossless60_q50_m3_metadataexif,xmp	NOISE_RGBA	37	23	7	c619e7b0	-near_lossless 60 -q 50 -m 3 -metadata exif,xmp
+noise_rgba_1x1_q75_m4_sharp_yuv_metadataall	NOISE_RGBA	1	1	6	645621fa	-q 75 -m 4 -sharp_yuv -metadata all
+noise_rgba_37x23_q75_m4_sharp_yuv_metadataexif,xmp	NOISE_RGBA	37	23	7	c619e7b0	-q 75 -m 4 -sharp_yuv -metadata exif,xmp
+noise_rgba_1x1_q60_m2_pre2_metadataall	NOISE_RGBA	1	1	6	645621fa	-q 60 -m 2 -pre 2 -metadata all
+noise_rgba_37x23_q60_m2_pre2_metadataexif,xmp	NOISE_RGBA	37	23	7	c619e7b0	-q 60 -m 2 -pre 2 -metadata exif,xmp
+palette_small_1x1_q75_m4_metadataall	PALETTE_SMALL	1	1	6	af9991a4	-lossless -q 75 -m 4 -metadata all
+palette_small_37x23_q75_m4_metadataexif,xmp	PALETTE_SMALL	37	23	7	2b0670ed	-lossless -q 75 -m 4 -metadata exif,xmp
+palette_small_1x1_near_lossless60_q50_m3_metadataall	PALETTE_SMALL	1	1	6	af9991a4	-near_lossless 60 -q 50 -m 3 -metadata all
+palette_small_37x23_near_lossless60_q50_m3_metadataexif,xmp	PALETTE_SMALL	37	23	7	2b0670ed	-near_lossless 60 -q 50 -m 3 -metadata exif,xmp
+palette_small_1x1_q75_m4_sharp_yuv_metadataall	PALETTE_SMALL	1	1	6	af9991a4	-q 75 -m 4 -sharp_yuv -metadata all
+palette_small_37x23_q75_m4_sharp_yuv_metadataexif,xmp	PALETTE_SMALL	37	23	7	2b0670ed	-q 75 -m 4 -sharp_yuv -metadata exif,xmp
+palette_small_1x1_q60_m2_pre2_metadataall	PALETTE_SMALL	1	1	6	af9991a4	-q 60 -m 2 -pre 2 -metadata all
+palette_small_37x23_q60_m2_pre2_metadataexif,xmp	PALETTE_SMALL	37	23	7	2b0670ed	-q 60 -m 2 -pre 2 -metadata exif,xmp

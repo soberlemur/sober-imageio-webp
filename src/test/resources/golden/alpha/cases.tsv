@@ -1,0 +1,379 @@
+# id	kind	width	height	seed	input crc32	options
+noise_rgba_53x31_m4	NOISE_RGBA	53	31	7	8c7e5dc8	-m 4
+noise_rgba_53x31_alpha_q90_m4	NOISE_RGBA	53	31	7	8c7e5dc8	-alpha_q 90 -m 4
+noise_rgba_53x31_alpha_q50_m4	NOISE_RGBA	53	31	7	8c7e5dc8	-alpha_q 50 -m 4
+noise_rgba_53x31_alpha_q10_m4	NOISE_RGBA	53	31	7	8c7e5dc8	-alpha_q 10 -m 4
+noise_rgba_53x31_alpha_q0_m4	NOISE_RGBA	53	31	7	8c7e5dc8	-alpha_q 0 -m 4
+noise_rgba_53x31_alpha_method0_m4	NOISE_RGBA	53	31	7	8c7e5dc8	-alpha_method 0 -m 4
+noise_rgba_53x31_alpha_method0_alpha_q50_alpha_filterbest_m4	NOISE_RGBA	53	31	7	8c7e5dc8	-alpha_method 0 -alpha_q 50 -alpha_filter best -m 4
+noise_rgba_53x31_alpha_filternone_m4	NOISE_RGBA	53	31	7	8c7e5dc8	-alpha_filter none -m 4
+noise_rgba_53x31_alpha_filterbest_m4	NOISE_RGBA	53	31	7	8c7e5dc8	-alpha_filter best -m 4
+noise_rgba_53x31_alpha_filterbest_alpha_q70_m5	NOISE_RGBA	53	31	7	8c7e5dc8	-alpha_filter best -alpha_q 70 -m 5
+noise_rgba_53x31_alpha_filterfast_m3	NOISE_RGBA	53	31	7	8c7e5dc8	-alpha_filter fast -m 3
+noise_rgba_53x31_m0	NOISE_RGBA	53	31	7	8c7e5dc8	-m 0
+noise_rgba_53x31_m1	NOISE_RGBA	53	31	7	8c7e5dc8	-m 1
+noise_rgba_53x31_m2	NOISE_RGBA	53	31	7	8c7e5dc8	-m 2
+noise_rgba_53x31_m5	NOISE_RGBA	53	31	7	8c7e5dc8	-m 5
+noise_rgba_53x31_m6	NOISE_RGBA	53	31	7	8c7e5dc8	-m 6
+noise_rgba_53x31_alpha_filterbest_m6	NOISE_RGBA	53	31	7	8c7e5dc8	-alpha_filter best -m 6
+noise_rgba_53x31_alpha_q75_alpha_filterbest_m6	NOISE_RGBA	53	31	7	8c7e5dc8	-alpha_q 75 -alpha_filter best -m 6
+noise_rgba_53x31_q10_alpha_q80_m4	NOISE_RGBA	53	31	7	8c7e5dc8	-q 10 -alpha_q 80 -m 4
+noise_rgba_53x31_q95_alpha_filternone_m2	NOISE_RGBA	53	31	7	8c7e5dc8	-q 95 -alpha_filter none -m 2
+noise_rgba_1x1_m4	NOISE_RGBA	1	1	11	60895b10	-m 4
+noise_rgba_1x1_alpha_q50_alpha_filterbest_m6	NOISE_RGBA	1	1	11	60895b10	-alpha_q 50 -alpha_filter best -m 6
+noise_rgba_1x1_alpha_method0_m0	NOISE_RGBA	1	1	11	60895b10	-alpha_method 0 -m 0
+noise_rgba_1x1_alpha_q30_m6	NOISE_RGBA	1	1	11	60895b10	-alpha_q 30 -m 6
+noise_rgba_1x17_m4	NOISE_RGBA	1	17	11	bc7759f9	-m 4
+noise_rgba_1x17_alpha_q50_alpha_filterbest_m6	NOISE_RGBA	1	17	11	bc7759f9	-alpha_q 50 -alpha_filter best -m 6
+noise_rgba_1x17_alpha_method0_m0	NOISE_RGBA	1	17	11	bc7759f9	-alpha_method 0 -m 0
+noise_rgba_1x17_alpha_q30_m6	NOISE_RGBA	1	17	11	bc7759f9	-alpha_q 30 -m 6
+noise_rgba_17x1_m4	NOISE_RGBA	17	1	11	bc7759f9	-m 4
+noise_rgba_17x1_alpha_q50_alpha_filterbest_m6	NOISE_RGBA	17	1	11	bc7759f9	-alpha_q 50 -alpha_filter best -m 6
+noise_rgba_17x1_alpha_method0_m0	NOISE_RGBA	17	1	11	bc7759f9	-alpha_method 0 -m 0
+noise_rgba_17x1_alpha_q30_m6	NOISE_RGBA	17	1	11	bc7759f9	-alpha_q 30 -m 6
+noise_rgba_3x5_m4	NOISE_RGBA	3	5	11	f590e430	-m 4
+noise_rgba_3x5_alpha_q50_alpha_filterbest_m6	NOISE_RGBA	3	5	11	f590e430	-alpha_q 50 -alpha_filter best -m 6
+noise_rgba_3x5_alpha_method0_m0	NOISE_RGBA	3	5	11	f590e430	-alpha_method 0 -m 0
+noise_rgba_3x5_alpha_q30_m6	NOISE_RGBA	3	5	11	f590e430	-alpha_q 30 -m 6
+noise_rgba_6x4_m4	NOISE_RGBA	6	4	11	5a561163	-m 4
+noise_rgba_6x4_alpha_q50_alpha_filterbest_m6	NOISE_RGBA	6	4	11	5a561163	-alpha_q 50 -alpha_filter best -m 6
+noise_rgba_6x4_alpha_method0_m0	NOISE_RGBA	6	4	11	5a561163	-alpha_method 0 -m 0
+noise_rgba_6x4_alpha_q30_m6	NOISE_RGBA	6	4	11	5a561163	-alpha_q 30 -m 6
+gradient_rgba_53x31_m4	GRADIENT_RGBA	53	31	7	b49c5327	-m 4
+gradient_rgba_53x31_alpha_q90_m4	GRADIENT_RGBA	53	31	7	b49c5327	-alpha_q 90 -m 4
+gradient_rgba_53x31_alpha_q50_m4	GRADIENT_RGBA	53	31	7	b49c5327	-alpha_q 50 -m 4
+gradient_rgba_53x31_alpha_q10_m4	GRADIENT_RGBA	53	31	7	b49c5327	-alpha_q 10 -m 4
+gradient_rgba_53x31_alpha_q0_m4	GRADIENT_RGBA	53	31	7	b49c5327	-alpha_q 0 -m 4
+gradient_rgba_53x31_alpha_method0_m4	GRADIENT_RGBA	53	31	7	b49c5327	-alpha_method 0 -m 4
+gradient_rgba_53x31_alpha_method0_alpha_q50_alpha_filterbest_m4	GRADIENT_RGBA	53	31	7	b49c5327	-alpha_method 0 -alpha_q 50 -alpha_filter best -m 4
+gradient_rgba_53x31_alpha_filternone_m4	GRADIENT_RGBA	53	31	7	b49c5327	-alpha_filter none -m 4
+gradient_rgba_53x31_alpha_filterbest_m4	GRADIENT_RGBA	53	31	7	b49c5327	-alpha_filter best -m 4
+gradient_rgba_53x31_alpha_filterbest_alpha_q70_m5	GRADIENT_RGBA	53	31	7	b49c5327	-alpha_filter best -alpha_q 70 -m 5
+gradient_rgba_53x31_alpha_filterfast_m3	GRADIENT_RGBA	53	31	7	b49c5327	-alpha_filter fast -m 3
+gradient_rgba_53x31_m0	GRADIENT_RGBA	53	31	7	b49c5327	-m 0
+gradient_rgba_53x31_m1	GRADIENT_RGBA	53	31	7	b49c5327	-m 1
+gradient_rgba_53x31_m2	GRADIENT_RGBA	53	31	7	b49c5327	-m 2
+gradient_rgba_53x31_m5	GRADIENT_RGBA	53	31	7	b49c5327	-m 5
+gradient_rgba_53x31_m6	GRADIENT_RGBA	53	31	7	b49c5327	-m 6
+gradient_rgba_53x31_alpha_filterbest_m6	GRADIENT_RGBA	53	31	7	b49c5327	-alpha_filter best -m 6
+gradient_rgba_53x31_alpha_q75_alpha_filterbest_m6	GRADIENT_RGBA	53	31	7	b49c5327	-alpha_q 75 -alpha_filter best -m 6
+gradient_rgba_53x31_q10_alpha_q80_m4	GRADIENT_RGBA	53	31	7	b49c5327	-q 10 -alpha_q 80 -m 4
+gradient_rgba_53x31_q95_alpha_filternone_m2	GRADIENT_RGBA	53	31	7	b49c5327	-q 95 -alpha_filter none -m 2
+gradient_rgba_1x1_m4	GRADIENT_RGBA	1	1	11	2144df1c	-m 4
+gradient_rgba_1x1_alpha_q50_alpha_filterbest_m6	GRADIENT_RGBA	1	1	11	2144df1c	-alpha_q 50 -alpha_filter best -m 6
+gradient_rgba_1x1_alpha_method0_m0	GRADIENT_RGBA	1	1	11	2144df1c	-alpha_method 0 -m 0
+gradient_rgba_1x1_alpha_q30_m6	GRADIENT_RGBA	1	1	11	2144df1c	-alpha_q 30 -m 6
+gradient_rgba_1x17_m4	GRADIENT_RGBA	1	17	11	8d9b06f7	-m 4
+gradient_rgba_1x17_alpha_q50_alpha_filterbest_m6	GRADIENT_RGBA	1	17	11	8d9b06f7	-alpha_q 50 -alpha_filter best -m 6
+gradient_rgba_1x17_alpha_method0_m0	GRADIENT_RGBA	1	17	11	8d9b06f7	-alpha_method 0 -m 0
+gradient_rgba_1x17_alpha_q30_m6	GRADIENT_RGBA	1	17	11	8d9b06f7	-alpha_q 30 -m 6
+gradient_rgba_17x1_m4	GRADIENT_RGBA	17	1	11	6a68375f	-m 4
+gradient_rgba_17x1_alpha_q50_alpha_filterbest_m6	GRADIENT_RGBA	17	1	11	6a68375f	-alpha_q 50 -alpha_filter best -m 6
+gradient_rgba_17x1_alpha_method0_m0	GRADIENT_RGBA	17	1	11	6a68375f	-alpha_method 0 -m 0
+gradient_rgba_17x1_alpha_q30_m6	GRADIENT_RGBA	17	1	11	6a68375f	-alpha_q 30 -m 6
+gradient_rgba_3x5_m4	GRADIENT_RGBA	3	5	11	fe9e531a	-m 4
+gradient_rgba_3x5_alpha_q50_alpha_filterbest_m6	GRADIENT_RGBA	3	5	11	fe9e531a	-alpha_q 50 -alpha_filter best -m 6
+gradient_rgba_3x5_alpha_method0_m0	GRADIENT_RGBA	3	5	11	fe9e531a	-alpha_method 0 -m 0
+gradient_rgba_3x5_alpha_q30_m6	GRADIENT_RGBA	3	5	11	fe9e531a	-alpha_q 30 -m 6
+gradient_rgba_6x4_m4	GRADIENT_RGBA	6	4	11	cd54b1f1	-m 4
+gradient_rgba_6x4_alpha_q50_alpha_filterbest_m6	GRADIENT_RGBA	6	4	11	cd54b1f1	-alpha_q 50 -alpha_filter best -m 6
+gradient_rgba_6x4_alpha_method0_m0	GRADIENT_RGBA	6	4	11	cd54b1f1	-alpha_method 0 -m 0
+gradient_rgba_6x4_alpha_q30_m6	GRADIENT_RGBA	6	4	11	cd54b1f1	-alpha_q 30 -m 6
+palette_small_53x31_m4	PALETTE_SMALL	53	31	7	c3f43219	-m 4
+palette_small_53x31_alpha_q90_m4	PALETTE_SMALL	53	31	7	c3f43219	-alpha_q 90 -m 4
+palette_small_53x31_alpha_q50_m4	PALETTE_SMALL	53	31	7	c3f43219	-alpha_q 50 -m 4
+palette_small_53x31_alpha_q10_m4	PALETTE_SMALL	53	31	7	c3f43219	-alpha_q 10 -m 4
+palette_small_53x31_alpha_q0_m4	PALETTE_SMALL	53	31	7	c3f43219	-alpha_q 0 -m 4
+palette_small_53x31_alpha_method0_m4	PALETTE_SMALL	53	31	7	c3f43219	-alpha_method 0 -m 4
+palette_small_53x31_alpha_method0_alpha_q50_alpha_filterbest_m4	PALETTE_SMALL	53	31	7	c3f43219	-alpha_method 0 -alpha_q 50 -alpha_filter best -m 4
+palette_small_53x31_alpha_filternone_m4	PALETTE_SMALL	53	31	7	c3f43219	-alpha_filter none -m 4
+palette_small_53x31_alpha_filterbest_m4	PALETTE_SMALL	53	31	7	c3f43219	-alpha_filter best -m 4
+palette_small_53x31_alpha_filterbest_alpha_q70_m5	PALETTE_SMALL	53	31	7	c3f43219	-alpha_filter best -alpha_q 70 -m 5
+palette_small_53x31_alpha_filterfast_m3	PALETTE_SMALL	53	31	7	c3f43219	-alpha_filter fast -m 3
+palette_small_53x31_m0	PALETTE_SMALL	53	31	7	c3f43219	-m 0
+palette_small_53x31_m1	PALETTE_SMALL	53	31	7	c3f43219	-m 1
+palette_small_53x31_m2	PALETTE_SMALL	53	31	7	c3f43219	-m 2
+palette_small_53x31_m5	PALETTE_SMALL	53	31	7	c3f43219	-m 5
+palette_small_53x31_m6	PALETTE_SMALL	53	31	7	c3f43219	-m 6
+palette_small_53x31_alpha_filterbest_m6	PALETTE_SMALL	53	31	7	c3f43219	-alpha_filter best -m 6
+palette_small_53x31_alpha_q75_alpha_filterbest_m6	PALETTE_SMALL	53	31	7	c3f43219	-alpha_q 75 -alpha_filter best -m 6
+palette_small_53x31_q10_alpha_q80_m4	PALETTE_SMALL	53	31	7	c3f43219	-q 10 -alpha_q 80 -m 4
+palette_small_53x31_q95_alpha_filternone_m2	PALETTE_SMALL	53	31	7	c3f43219	-q 95 -alpha_filter none -m 2
+palette_small_1x1_m4	PALETTE_SMALL	1	1	11	2ed80c3a	-m 4
+palette_small_1x1_alpha_q50_alpha_filterbest_m6	PALETTE_SMALL	1	1	11	2ed80c3a	-alpha_q 50 -alpha_filter best -m 6
+palette_small_1x1_alpha_method0_m0	PALETTE_SMALL	1	1	11	2ed80c3a	-alpha_method 0 -m 0
+palette_small_1x1_alpha_q30_m6	PALETTE_SMALL	1	1	11	2ed80c3a	-alpha_q 30 -m 6
+palette_small_1x17_m4	PALETTE_SMALL	1	17	11	78f9adcc	-m 4
+palette_small_1x17_alpha_q50_alpha_filterbest_m6	PALETTE_SMALL	1	17	11	78f9adcc	-alpha_q 50 -alpha_filter best -m 6
+palette_small_1x17_alpha_method0_m0	PALETTE_SMALL	1	17	11	78f9adcc	-alpha_method 0 -m 0
+palette_small_1x17_alpha_q30_m6	PALETTE_SMALL	1	17	11	78f9adcc	-alpha_q 30 -m 6
+palette_small_17x1_m4	PALETTE_SMALL	17	1	11	4c4e7298	-m 4
+palette_small_17x1_alpha_q50_alpha_filterbest_m6	PALETTE_SMALL	17	1	11	4c4e7298	-alpha_q 50 -alpha_filter best -m 6
+palette_small_17x1_alpha_method0_m0	PALETTE_SMALL	17	1	11	4c4e7298	-alpha_method 0 -m 0
+palette_small_17x1_alpha_q30_m6	PALETTE_SMALL	17	1	11	4c4e7298	-alpha_q 30 -m 6
+palette_small_3x5_m4	PALETTE_SMALL	3	5	11	780d1749	-m 4
+palette_small_3x5_alpha_q50_alpha_filterbest_m6	PALETTE_SMALL	3	5	11	780d1749	-alpha_q 50 -alpha_filter best -m 6
+palette_small_3x5_alpha_method0_m0	PALETTE_SMALL	3	5	11	780d1749	-alpha_method 0 -m 0
+palette_small_3x5_alpha_q30_m6	PALETTE_SMALL	3	5	11	780d1749	-alpha_q 30 -m 6
+palette_small_6x4_m4	PALETTE_SMALL	6	4	11	3b7de0c0	-m 4
+palette_small_6x4_alpha_q50_alpha_filterbest_m6	PALETTE_SMALL	6	4	11	3b7de0c0	-alpha_q 50 -alpha_filter best -m 6
+palette_small_6x4_alpha_method0_m0	PALETTE_SMALL	6	4	11	3b7de0c0	-alpha_method 0 -m 0
+palette_small_6x4_alpha_q30_m6	PALETTE_SMALL	6	4	11	3b7de0c0	-alpha_q 30 -m 6
+solid_53x31_m4	SOLID	53	31	7	6e5301c8	-m 4
+solid_53x31_alpha_q90_m4	SOLID	53	31	7	6e5301c8	-alpha_q 90 -m 4
+solid_53x31_alpha_q50_m4	SOLID	53	31	7	6e5301c8	-alpha_q 50 -m 4
+solid_53x31_alpha_q10_m4	SOLID	53	31	7	6e5301c8	-alpha_q 10 -m 4
+solid_53x31_alpha_q0_m4	SOLID	53	31	7	6e5301c8	-alpha_q 0 -m 4
+solid_53x31_alpha_method0_m4	SOLID	53	31	7	6e5301c8	-alpha_method 0 -m 4
+solid_53x31_alpha_method0_alpha_q50_alpha_filterbest_m4	SOLID	53	31	7	6e5301c8	-alpha_method 0 -alpha_q 50 -alpha_filter best -m 4
+solid_53x31_alpha_filternone_m4	SOLID	53	31	7	6e5301c8	-alpha_filter none -m 4
+solid_53x31_alpha_filterbest_m4	SOLID	53	31	7	6e5301c8	-alpha_filter best -m 4
+solid_53x31_alpha_filterbest_alpha_q70_m5	SOLID	53	31	7	6e5301c8	-alpha_filter best -alpha_q 70 -m 5
+solid_53x31_alpha_filterfast_m3	SOLID	53	31	7	6e5301c8	-alpha_filter fast -m 3
+solid_53x31_m0	SOLID	53	31	7	6e5301c8	-m 0
+solid_53x31_m1	SOLID	53	31	7	6e5301c8	-m 1
+solid_53x31_m2	SOLID	53	31	7	6e5301c8	-m 2
+solid_53x31_m5	SOLID	53	31	7	6e5301c8	-m 5
+solid_53x31_m6	SOLID	53	31	7	6e5301c8	-m 6
+solid_53x31_alpha_filterbest_m6	SOLID	53	31	7	6e5301c8	-alpha_filter best -m 6
+solid_53x31_alpha_q75_alpha_filterbest_m6	SOLID	53	31	7	6e5301c8	-alpha_q 75 -alpha_filter best -m 6
+solid_53x31_q10_alpha_q80_m4	SOLID	53	31	7	6e5301c8	-q 10 -alpha_q 80 -m 4
+solid_53x31_q95_alpha_filternone_m2	SOLID	53	31	7	6e5301c8	-q 95 -alpha_filter none -m 2
+solid_1x1_m4	SOLID	1	1	11	2ed80c3a	-m 4
+solid_1x1_alpha_q50_alpha_filterbest_m6	SOLID	1	1	11	2ed80c3a	-alpha_q 50 -alpha_filter best -m 6
+solid_1x1_alpha_method0_m0	SOLID	1	1	11	2ed80c3a	-alpha_method 0 -m 0
+solid_1x1_alpha_q30_m6	SOLID	1	1	11	2ed80c3a	-alpha_q 30 -m 6
+solid_1x17_m4	SOLID	1	17	11	54bced0d	-m 4
+solid_1x17_alpha_q50_alpha_filterbest_m6	SOLID	1	17	11	54bced0d	-alpha_q 50 -alpha_filter best -m 6
+solid_1x17_alpha_method0_m0	SOLID	1	17	11	54bced0d	-alpha_method 0 -m 0
+solid_1x17_alpha_q30_m6	SOLID	1	17	11	54bced0d	-alpha_q 30 -m 6
+solid_17x1_m4	SOLID	17	1	11	54bced0d	-m 4
+solid_17x1_alpha_q50_alpha_filterbest_m6	SOLID	17	1	11	54bced0d	-alpha_q 50 -alpha_filter best -m 6
+solid_17x1_alpha_method0_m0	SOLID	17	1	11	54bced0d	-alpha_method 0 -m 0
+solid_17x1_alpha_q30_m6	SOLID	17	1	11	54bced0d	-alpha_q 30 -m 6
+solid_3x5_m4	SOLID	3	5	11	2231b578	-m 4
+solid_3x5_alpha_q50_alpha_filterbest_m6	SOLID	3	5	11	2231b578	-alpha_q 50 -alpha_filter best -m 6
+solid_3x5_alpha_method0_m0	SOLID	3	5	11	2231b578	-alpha_method 0 -m 0
+solid_3x5_alpha_q30_m6	SOLID	3	5	11	2231b578	-alpha_q 30 -m 6
+solid_6x4_m4	SOLID	6	4	11	11c9a13b	-m 4
+solid_6x4_alpha_q50_alpha_filterbest_m6	SOLID	6	4	11	11c9a13b	-alpha_q 50 -alpha_filter best -m 6
+solid_6x4_alpha_method0_m0	SOLID	6	4	11	11c9a13b	-alpha_method 0 -m 0
+solid_6x4_alpha_q30_m6	SOLID	6	4	11	11c9a13b	-alpha_q 30 -m 6
+binary_53x31_m4	BINARY	53	31	7	7c9ff7f9	-m 4
+binary_53x31_alpha_q90_m4	BINARY	53	31	7	7c9ff7f9	-alpha_q 90 -m 4
+binary_53x31_alpha_q50_m4	BINARY	53	31	7	7c9ff7f9	-alpha_q 50 -m 4
+binary_53x31_alpha_q10_m4	BINARY	53	31	7	7c9ff7f9	-alpha_q 10 -m 4
+binary_53x31_alpha_q0_m4	BINARY	53	31	7	7c9ff7f9	-alpha_q 0 -m 4
+binary_53x31_alpha_method0_m4	BINARY	53	31	7	7c9ff7f9	-alpha_method 0 -m 4
+binary_53x31_alpha_method0_alpha_q50_alpha_filterbest_m4	BINARY	53	31	7	7c9ff7f9	-alpha_method 0 -alpha_q 50 -alpha_filter best -m 4
+binary_53x31_alpha_filternone_m4	BINARY	53	31	7	7c9ff7f9	-alpha_filter none -m 4
+binary_53x31_alpha_filterbest_m4	BINARY	53	31	7	7c9ff7f9	-alpha_filter best -m 4
+binary_53x31_alpha_filterbest_alpha_q70_m5	BINARY	53	31	7	7c9ff7f9	-alpha_filter best -alpha_q 70 -m 5
+binary_53x31_alpha_filterfast_m3	BINARY	53	31	7	7c9ff7f9	-alpha_filter fast -m 3
+binary_53x31_m0	BINARY	53	31	7	7c9ff7f9	-m 0
+binary_53x31_m1	BINARY	53	31	7	7c9ff7f9	-m 1
+binary_53x31_m2	BINARY	53	31	7	7c9ff7f9	-m 2
+binary_53x31_m5	BINARY	53	31	7	7c9ff7f9	-m 5
+binary_53x31_m6	BINARY	53	31	7	7c9ff7f9	-m 6
+binary_53x31_alpha_filterbest_m6	BINARY	53	31	7	7c9ff7f9	-alpha_filter best -m 6
+binary_53x31_alpha_q75_alpha_filterbest_m6	BINARY	53	31	7	7c9ff7f9	-alpha_q 75 -alpha_filter best -m 6
+binary_53x31_q10_alpha_q80_m4	BINARY	53	31	7	7c9ff7f9	-q 10 -alpha_q 80 -m 4
+binary_53x31_q95_alpha_filternone_m2	BINARY	53	31	7	7c9ff7f9	-q 95 -alpha_filter none -m 2
+binary_1x1_m4	BINARY	1	1	11	2144df1c	-m 4
+binary_1x1_alpha_q50_alpha_filterbest_m6	BINARY	1	1	11	2144df1c	-alpha_q 50 -alpha_filter best -m 6
+binary_1x1_alpha_method0_m0	BINARY	1	1	11	2144df1c	-alpha_method 0 -m 0
+binary_1x1_alpha_q30_m6	BINARY	1	1	11	2144df1c	-alpha_q 30 -m 6
+binary_1x17_m4	BINARY	1	17	11	f635beba	-m 4
+binary_1x17_alpha_q50_alpha_filterbest_m6	BINARY	1	17	11	f635beba	-alpha_q 50 -alpha_filter best -m 6
+binary_1x17_alpha_method0_m0	BINARY	1	17	11	f635beba	-alpha_method 0 -m 0
+binary_1x17_alpha_q30_m6	BINARY	1	17	11	f635beba	-alpha_q 30 -m 6
+binary_17x1_m4	BINARY	17	1	11	893f2a0c	-m 4
+binary_17x1_alpha_q50_alpha_filterbest_m6	BINARY	17	1	11	893f2a0c	-alpha_q 50 -alpha_filter best -m 6
+binary_17x1_alpha_method0_m0	BINARY	17	1	11	893f2a0c	-alpha_method 0 -m 0
+binary_17x1_alpha_q30_m6	BINARY	17	1	11	893f2a0c	-alpha_q 30 -m 6
+binary_3x5_m4	BINARY	3	5	11	ad495bff	-m 4
+binary_3x5_alpha_q50_alpha_filterbest_m6	BINARY	3	5	11	ad495bff	-alpha_q 50 -alpha_filter best -m 6
+binary_3x5_alpha_method0_m0	BINARY	3	5	11	ad495bff	-alpha_method 0 -m 0
+binary_3x5_alpha_q30_m6	BINARY	3	5	11	ad495bff	-alpha_q 30 -m 6
+binary_6x4_m4	BINARY	6	4	11	d5d32d28	-m 4
+binary_6x4_alpha_q50_alpha_filterbest_m6	BINARY	6	4	11	d5d32d28	-alpha_q 50 -alpha_filter best -m 6
+binary_6x4_alpha_method0_m0	BINARY	6	4	11	d5d32d28	-alpha_method 0 -m 0
+binary_6x4_alpha_q30_m6	BINARY	6	4	11	d5d32d28	-alpha_q 30 -m 6
+levels_3_53x31_m4	LEVELS_3	53	31	7	8224c1c4	-m 4
+levels_3_53x31_alpha_q90_m4	LEVELS_3	53	31	7	8224c1c4	-alpha_q 90 -m 4
+levels_3_53x31_alpha_q50_m4	LEVELS_3	53	31	7	8224c1c4	-alpha_q 50 -m 4
+levels_3_53x31_alpha_q10_m4	LEVELS_3	53	31	7	8224c1c4	-alpha_q 10 -m 4
+levels_3_53x31_alpha_q0_m4	LEVELS_3	53	31	7	8224c1c4	-alpha_q 0 -m 4
+levels_3_53x31_alpha_method0_m4	LEVELS_3	53	31	7	8224c1c4	-alpha_method 0 -m 4
+levels_3_53x31_alpha_method0_alpha_q50_alpha_filterbest_m4	LEVELS_3	53	31	7	8224c1c4	-alpha_method 0 -alpha_q 50 -alpha_filter best -m 4
+levels_3_53x31_alpha_filternone_m4	LEVELS_3	53	31	7	8224c1c4	-alpha_filter none -m 4
+levels_3_53x31_alpha_filterbest_m4	LEVELS_3	53	31	7	8224c1c4	-alpha_filter best -m 4
+levels_3_53x31_alpha_filterbest_alpha_q70_m5	LEVELS_3	53	31	7	8224c1c4	-alpha_filter best -alpha_q 70 -m 5
+levels_3_53x31_alpha_filterfast_m3	LEVELS_3	53	31	7	8224c1c4	-alpha_filter fast -m 3
+levels_3_53x31_m0	LEVELS_3	53	31	7	8224c1c4	-m 0
+levels_3_53x31_m1	LEVELS_3	53	31	7	8224c1c4	-m 1
+levels_3_53x31_m2	LEVELS_3	53	31	7	8224c1c4	-m 2
+levels_3_53x31_m5	LEVELS_3	53	31	7	8224c1c4	-m 5
+levels_3_53x31_m6	LEVELS_3	53	31	7	8224c1c4	-m 6
+levels_3_53x31_alpha_filterbest_m6	LEVELS_3	53	31	7	8224c1c4	-alpha_filter best -m 6
+levels_3_53x31_alpha_q75_alpha_filterbest_m6	LEVELS_3	53	31	7	8224c1c4	-alpha_q 75 -alpha_filter best -m 6
+levels_3_53x31_q10_alpha_q80_m4	LEVELS_3	53	31	7	8224c1c4	-q 10 -alpha_q 80 -m 4
+levels_3_53x31_q95_alpha_filternone_m2	LEVELS_3	53	31	7	8224c1c4	-q 95 -alpha_filter none -m 2
+levels_3_1x1_m4	LEVELS_3	1	1	11	2144df1c	-m 4
+levels_3_1x1_alpha_q50_alpha_filterbest_m6	LEVELS_3	1	1	11	2144df1c	-alpha_q 50 -alpha_filter best -m 6
+levels_3_1x1_alpha_method0_m0	LEVELS_3	1	1	11	2144df1c	-alpha_method 0 -m 0
+levels_3_1x1_alpha_q30_m6	LEVELS_3	1	1	11	2144df1c	-alpha_q 30 -m 6
+levels_3_1x17_m4	LEVELS_3	1	17	11	80aed287	-m 4
+levels_3_1x17_alpha_q50_alpha_filterbest_m6	LEVELS_3	1	17	11	80aed287	-alpha_q 50 -alpha_filter best -m 6
+levels_3_1x17_alpha_method0_m0	LEVELS_3	1	17	11	80aed287	-alpha_method 0 -m 0
+levels_3_1x17_alpha_q30_m6	LEVELS_3	1	17	11	80aed287	-alpha_q 30 -m 6
+levels_3_17x1_m4	LEVELS_3	17	1	11	96269587	-m 4
+levels_3_17x1_alpha_q50_alpha_filterbest_m6	LEVELS_3	17	1	11	96269587	-alpha_q 50 -alpha_filter best -m 6
+levels_3_17x1_alpha_method0_m0	LEVELS_3	17	1	11	96269587	-alpha_method 0 -m 0
+levels_3_17x1_alpha_q30_m6	LEVELS_3	17	1	11	96269587	-alpha_q 30 -m 6
+levels_3_3x5_m4	LEVELS_3	3	5	11	887676b8	-m 4
+levels_3_3x5_alpha_q50_alpha_filterbest_m6	LEVELS_3	3	5	11	887676b8	-alpha_q 50 -alpha_filter best -m 6
+levels_3_3x5_alpha_method0_m0	LEVELS_3	3	5	11	887676b8	-alpha_method 0 -m 0
+levels_3_3x5_alpha_q30_m6	LEVELS_3	3	5	11	887676b8	-alpha_q 30 -m 6
+levels_3_6x4_m4	LEVELS_3	6	4	11	a7319862	-m 4
+levels_3_6x4_alpha_q50_alpha_filterbest_m6	LEVELS_3	6	4	11	a7319862	-alpha_q 50 -alpha_filter best -m 6
+levels_3_6x4_alpha_method0_m0	LEVELS_3	6	4	11	a7319862	-alpha_method 0 -m 0
+levels_3_6x4_alpha_q30_m6	LEVELS_3	6	4	11	a7319862	-alpha_q 30 -m 6
+levels_4_53x31_m4	LEVELS_4	53	31	7	51864dc	-m 4
+levels_4_53x31_alpha_q90_m4	LEVELS_4	53	31	7	51864dc	-alpha_q 90 -m 4
+levels_4_53x31_alpha_q50_m4	LEVELS_4	53	31	7	51864dc	-alpha_q 50 -m 4
+levels_4_53x31_alpha_q10_m4	LEVELS_4	53	31	7	51864dc	-alpha_q 10 -m 4
+levels_4_53x31_alpha_q0_m4	LEVELS_4	53	31	7	51864dc	-alpha_q 0 -m 4
+levels_4_53x31_alpha_method0_m4	LEVELS_4	53	31	7	51864dc	-alpha_method 0 -m 4
+levels_4_53x31_alpha_method0_alpha_q50_alpha_filterbest_m4	LEVELS_4	53	31	7	51864dc	-alpha_method 0 -alpha_q 50 -alpha_filter best -m 4
+levels_4_53x31_alpha_filternone_m4	LEVELS_4	53	31	7	51864dc	-alpha_filter none -m 4
+levels_4_53x31_alpha_filterbest_m4	LEVELS_4	53	31	7	51864dc	-alpha_filter best -m 4
+levels_4_53x31_alpha_filterbest_alpha_q70_m5	LEVELS_4	53	31	7	51864dc	-alpha_filter best -alpha_q 70 -m 5
+levels_4_53x31_alpha_filterfast_m3	LEVELS_4	53	31	7	51864dc	-alpha_filter fast -m 3
+levels_4_53x31_m0	LEVELS_4	53	31	7	51864dc	-m 0
+levels_4_53x31_m1	LEVELS_4	53	31	7	51864dc	-m 1
+levels_4_53x31_m2	LEVELS_4	53	31	7	51864dc	-m 2
+levels_4_53x31_m5	LEVELS_4	53	31	7	51864dc	-m 5
+levels_4_53x31_m6	LEVELS_4	53	31	7	51864dc	-m 6
+levels_4_53x31_alpha_filterbest_m6	LEVELS_4	53	31	7	51864dc	-alpha_filter best -m 6
+levels_4_53x31_alpha_q75_alpha_filterbest_m6	LEVELS_4	53	31	7	51864dc	-alpha_q 75 -alpha_filter best -m 6
+levels_4_53x31_q10_alpha_q80_m4	LEVELS_4	53	31	7	51864dc	-q 10 -alpha_q 80 -m 4
+levels_4_53x31_q95_alpha_filternone_m2	LEVELS_4	53	31	7	51864dc	-q 95 -alpha_filter none -m 2
+levels_4_1x1_m4	LEVELS_4	1	1	11	2144df1c	-m 4
+levels_4_1x1_alpha_q50_alpha_filterbest_m6	LEVELS_4	1	1	11	2144df1c	-alpha_q 50 -alpha_filter best -m 6
+levels_4_1x1_alpha_method0_m0	LEVELS_4	1	1	11	2144df1c	-alpha_method 0 -m 0
+levels_4_1x1_alpha_q30_m6	LEVELS_4	1	1	11	2144df1c	-alpha_q 30 -m 6
+levels_4_1x17_m4	LEVELS_4	1	17	11	b759604	-m 4
+levels_4_1x17_alpha_q50_alpha_filterbest_m6	LEVELS_4	1	17	11	b759604	-alpha_q 50 -alpha_filter best -m 6
+levels_4_1x17_alpha_method0_m0	LEVELS_4	1	17	11	b759604	-alpha_method 0 -m 0
+levels_4_1x17_alpha_q30_m6	LEVELS_4	1	17	11	b759604	-alpha_q 30 -m 6
+levels_4_17x1_m4	LEVELS_4	17	1	11	747f02b2	-m 4
+levels_4_17x1_alpha_q50_alpha_filterbest_m6	LEVELS_4	17	1	11	747f02b2	-alpha_q 50 -alpha_filter best -m 6
+levels_4_17x1_alpha_method0_m0	LEVELS_4	17	1	11	747f02b2	-alpha_method 0 -m 0
+levels_4_17x1_alpha_q30_m6	LEVELS_4	17	1	11	747f02b2	-alpha_q 30 -m 6
+levels_4_3x5_m4	LEVELS_4	3	5	11	f051ffec	-m 4
+levels_4_3x5_alpha_q50_alpha_filterbest_m6	LEVELS_4	3	5	11	f051ffec	-alpha_q 50 -alpha_filter best -m 6
+levels_4_3x5_alpha_method0_m0	LEVELS_4	3	5	11	f051ffec	-alpha_method 0 -m 0
+levels_4_3x5_alpha_q30_m6	LEVELS_4	3	5	11	f051ffec	-alpha_q 30 -m 6
+levels_4_6x4_m4	LEVELS_4	6	4	11	886c9d22	-m 4
+levels_4_6x4_alpha_q50_alpha_filterbest_m6	LEVELS_4	6	4	11	886c9d22	-alpha_q 50 -alpha_filter best -m 6
+levels_4_6x4_alpha_method0_m0	LEVELS_4	6	4	11	886c9d22	-alpha_method 0 -m 0
+levels_4_6x4_alpha_q30_m6	LEVELS_4	6	4	11	886c9d22	-alpha_q 30 -m 6
+constant_53x31_m4	CONSTANT	53	31	7	36eaf9a5	-m 4
+constant_53x31_alpha_q90_m4	CONSTANT	53	31	7	36eaf9a5	-alpha_q 90 -m 4
+constant_53x31_alpha_q50_m4	CONSTANT	53	31	7	36eaf9a5	-alpha_q 50 -m 4
+constant_53x31_alpha_q10_m4	CONSTANT	53	31	7	36eaf9a5	-alpha_q 10 -m 4
+constant_53x31_alpha_q0_m4	CONSTANT	53	31	7	36eaf9a5	-alpha_q 0 -m 4
+constant_53x31_alpha_method0_m4	CONSTANT	53	31	7	36eaf9a5	-alpha_method 0 -m 4
+constant_53x31_alpha_method0_alpha_q50_alpha_filterbest_m4	CONSTANT	53	31	7	36eaf9a5	-alpha_method 0 -alpha_q 50 -alpha_filter best -m 4
+constant_53x31_alpha_filternone_m4	CONSTANT	53	31	7	36eaf9a5	-alpha_filter none -m 4
+constant_53x31_alpha_filterbest_m4	CONSTANT	53	31	7	36eaf9a5	-alpha_filter best -m 4
+constant_53x31_alpha_filterbest_alpha_q70_m5	CONSTANT	53	31	7	36eaf9a5	-alpha_filter best -alpha_q 70 -m 5
+constant_53x31_alpha_filterfast_m3	CONSTANT	53	31	7	36eaf9a5	-alpha_filter fast -m 3
+constant_53x31_m0	CONSTANT	53	31	7	36eaf9a5	-m 0
+constant_53x31_m1	CONSTANT	53	31	7	36eaf9a5	-m 1
+constant_53x31_m2	CONSTANT	53	31	7	36eaf9a5	-m 2
+constant_53x31_m5	CONSTANT	53	31	7	36eaf9a5	-m 5
+constant_53x31_m6	CONSTANT	53	31	7	36eaf9a5	-m 6
+constant_53x31_alpha_filterbest_m6	CONSTANT	53	31	7	36eaf9a5	-alpha_filter best -m 6
+constant_53x31_alpha_q75_alpha_filterbest_m6	CONSTANT	53	31	7	36eaf9a5	-alpha_q 75 -alpha_filter best -m 6
+constant_53x31_q10_alpha_q80_m4	CONSTANT	53	31	7	36eaf9a5	-q 10 -alpha_q 80 -m 4
+constant_53x31_q95_alpha_filternone_m2	CONSTANT	53	31	7	36eaf9a5	-q 95 -alpha_filter none -m 2
+constant_1x1_m4	CONSTANT	1	1	11	a897f4fc	-m 4
+constant_1x1_alpha_q50_alpha_filterbest_m6	CONSTANT	1	1	11	a897f4fc	-alpha_q 50 -alpha_filter best -m 6
+constant_1x1_alpha_method0_m0	CONSTANT	1	1	11	a897f4fc	-alpha_method 0 -m 0
+constant_1x1_alpha_q30_m6	CONSTANT	1	1	11	a897f4fc	-alpha_q 30 -m 6
+constant_1x17_m4	CONSTANT	1	17	11	dad89088	-m 4
+constant_1x17_alpha_q50_alpha_filterbest_m6	CONSTANT	1	17	11	dad89088	-alpha_q 50 -alpha_filter best -m 6
+constant_1x17_alpha_method0_m0	CONSTANT	1	17	11	dad89088	-alpha_method 0 -m 0
+constant_1x17_alpha_q30_m6	CONSTANT	1	17	11	dad89088	-alpha_q 30 -m 6
+constant_17x1_m4	CONSTANT	17	1	11	a5d2043e	-m 4
+constant_17x1_alpha_q50_alpha_filterbest_m6	CONSTANT	17	1	11	a5d2043e	-alpha_q 50 -alpha_filter best -m 6
+constant_17x1_alpha_method0_m0	CONSTANT	17	1	11	a5d2043e	-alpha_method 0 -m 0
+constant_17x1_alpha_q30_m6	CONSTANT	17	1	11	a5d2043e	-alpha_q 30 -m 6
+constant_3x5_m4	CONSTANT	3	5	11	b3bd8692	-m 4
+constant_3x5_alpha_q50_alpha_filterbest_m6	CONSTANT	3	5	11	b3bd8692	-alpha_q 50 -alpha_filter best -m 6
+constant_3x5_alpha_method0_m0	CONSTANT	3	5	11	b3bd8692	-alpha_method 0 -m 0
+constant_3x5_alpha_q30_m6	CONSTANT	3	5	11	b3bd8692	-alpha_q 30 -m 6
+constant_6x4_m4	CONSTANT	6	4	11	e2a4af95	-m 4
+constant_6x4_alpha_q50_alpha_filterbest_m6	CONSTANT	6	4	11	e2a4af95	-alpha_q 50 -alpha_filter best -m 6
+constant_6x4_alpha_method0_m0	CONSTANT	6	4	11	e2a4af95	-alpha_method 0 -m 0
+constant_6x4_alpha_q30_m6	CONSTANT	6	4	11	e2a4af95	-alpha_q 30 -m 6
+ramp_53x31_m4	RAMP	53	31	7	6ef367dd	-m 4
+ramp_53x31_alpha_q90_m4	RAMP	53	31	7	6ef367dd	-alpha_q 90 -m 4
+ramp_53x31_alpha_q50_m4	RAMP	53	31	7	6ef367dd	-alpha_q 50 -m 4
+ramp_53x31_alpha_q10_m4	RAMP	53	31	7	6ef367dd	-alpha_q 10 -m 4
+ramp_53x31_alpha_q0_m4	RAMP	53	31	7	6ef367dd	-alpha_q 0 -m 4
+ramp_53x31_alpha_method0_m4	RAMP	53	31	7	6ef367dd	-alpha_method 0 -m 4
+ramp_53x31_alpha_method0_alpha_q50_alpha_filterbest_m4	RAMP	53	31	7	6ef367dd	-alpha_method 0 -alpha_q 50 -alpha_filter best -m 4
+ramp_53x31_alpha_filternone_m4	RAMP	53	31	7	6ef367dd	-alpha_filter none -m 4
+ramp_53x31_alpha_filterbest_m4	RAMP	53	31	7	6ef367dd	-alpha_filter best -m 4
+ramp_53x31_alpha_filterbest_alpha_q70_m5	RAMP	53	31	7	6ef367dd	-alpha_filter best -alpha_q 70 -m 5
+ramp_53x31_alpha_filterfast_m3	RAMP	53	31	7	6ef367dd	-alpha_filter fast -m 3
+ramp_53x31_m0	RAMP	53	31	7	6ef367dd	-m 0
+ramp_53x31_m1	RAMP	53	31	7	6ef367dd	-m 1
+ramp_53x31_m2	RAMP	53	31	7	6ef367dd	-m 2
+ramp_53x31_m5	RAMP	53	31	7	6ef367dd	-m 5
+ramp_53x31_m6	RAMP	53	31	7	6ef367dd	-m 6
+ramp_53x31_alpha_filterbest_m6	RAMP	53	31	7	6ef367dd	-alpha_filter best -m 6
+ramp_53x31_alpha_q75_alpha_filterbest_m6	RAMP	53	31	7	6ef367dd	-alpha_q 75 -alpha_filter best -m 6
+ramp_53x31_q10_alpha_q80_m4	RAMP	53	31	7	6ef367dd	-q 10 -alpha_q 80 -m 4
+ramp_53x31_q95_alpha_filternone_m2	RAMP	53	31	7	6ef367dd	-q 95 -alpha_filter none -m 2
+ramp_1x1_m4	RAMP	1	1	11	2144df1c	-m 4
+ramp_1x1_alpha_q50_alpha_filterbest_m6	RAMP	1	1	11	2144df1c	-alpha_q 50 -alpha_filter best -m 6
+ramp_1x1_alpha_method0_m0	RAMP	1	1	11	2144df1c	-alpha_method 0 -m 0
+ramp_1x1_alpha_q30_m6	RAMP	1	1	11	2144df1c	-alpha_q 30 -m 6
+ramp_1x17_m4	RAMP	1	17	11	89f20843	-m 4
+ramp_1x17_alpha_q50_alpha_filterbest_m6	RAMP	1	17	11	89f20843	-alpha_q 50 -alpha_filter best -m 6
+ramp_1x17_alpha_method0_m0	RAMP	1	17	11	89f20843	-alpha_method 0 -m 0
+ramp_1x17_alpha_q30_m6	RAMP	1	17	11	89f20843	-alpha_q 30 -m 6
+ramp_17x1_m4	RAMP	17	1	11	72b48e3	-m 4
+ramp_17x1_alpha_q50_alpha_filterbest_m6	RAMP	17	1	11	72b48e3	-alpha_q 50 -alpha_filter best -m 6
+ramp_17x1_alpha_method0_m0	RAMP	17	1	11	72b48e3	-alpha_method 0 -m 0
+ramp_17x1_alpha_q30_m6	RAMP	17	1	11	72b48e3	-alpha_q 30 -m 6
+ramp_3x5_m4	RAMP	3	5	11	336fef	-m 4
+ramp_3x5_alpha_q50_alpha_filterbest_m6	RAMP	3	5	11	336fef	-alpha_q 50 -alpha_filter best -m 6
+ramp_3x5_alpha_method0_m0	RAMP	3	5	11	336fef	-alpha_method 0 -m 0
+ramp_3x5_alpha_q30_m6	RAMP	3	5	11	336fef	-alpha_q 30 -m 6
+ramp_6x4_m4	RAMP	6	4	11	68efb4b5	-m 4
+ramp_6x4_alpha_q50_alpha_filterbest_m6	RAMP	6	4	11	68efb4b5	-alpha_q 50 -alpha_filter best -m 6
+ramp_6x4_alpha_method0_m0	RAMP	6	4	11	68efb4b5	-alpha_method 0 -m 0
+ramp_6x4_alpha_q30_m6	RAMP	6	4	11	68efb4b5	-alpha_q 30 -m 6
+gradient_rgba_256x192_m4	GRADIENT_RGBA	256	192	3	7362fca5	-m 4
+gradient_rgba_256x192_alpha_filterbest_m5	GRADIENT_RGBA	256	192	3	7362fca5	-alpha_filter best -m 5
+gradient_rgba_256x192_alpha_q50_m4	GRADIENT_RGBA	256	192	3	7362fca5	-alpha_q 50 -m 4
+palette_small_256x192_m4	PALETTE_SMALL	256	192	3	40c12d8e	-m 4
+palette_small_256x192_alpha_filterbest_m5	PALETTE_SMALL	256	192	3	40c12d8e	-alpha_filter best -m 5
+palette_small_256x192_alpha_q50_m4	PALETTE_SMALL	256	192	3	40c12d8e	-alpha_q 50 -m 4
+binary_256x192_m4	BINARY	256	192	3	6e14314e	-m 4
+binary_256x192_alpha_filterbest_m5	BINARY	256	192	3	6e14314e	-alpha_filter best -m 5
+binary_256x192_alpha_q50_m4	BINARY	256	192	3	6e14314e	-alpha_q 50 -m 4
+levels_4_256x192_m4	LEVELS_4	256	192	3	149ec289	-m 4
+levels_4_256x192_alpha_filterbest_m5	LEVELS_4	256	192	3	149ec289	-alpha_filter best -m 5
+levels_4_256x192_alpha_q50_m4	LEVELS_4	256	192	3	149ec289	-alpha_q 50 -m 4
+ramp_256x192_m4	RAMP	256	192	3	3a914f10	-m 4
+ramp_256x192_alpha_filterbest_m5	RAMP	256	192	3	3a914f10	-alpha_filter best -m 5
+ramp_256x192_alpha_q50_m4	RAMP	256	192	3	3a914f10	-alpha_q 50 -m 4
+palette_small_256x192_alpha_filterbest_m6	PALETTE_SMALL	256	192	3	40c12d8e	-alpha_filter best -m 6
+gradient_rgba_251x190_alpha_q85_m5	GRADIENT_RGBA	251	190	5	63fd772a	-alpha_q 85 -m 5
+ramp_251x190_alpha_q85_m5	RAMP	251	190	5	ac6d148b	-alpha_q 85 -m 5

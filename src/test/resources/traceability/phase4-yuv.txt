@@ -1,0 +1,100 @@
+# Phase 4: ARGB to YUV(A) 4:2:0 conversion of the lossy encoder, plain, dithered and sharp, and the transparent-area
+# cleanup (docs/ENCODER_MAP.md §2.1, picture_tools_enc.c of §0).
+# Format: <libwebp file> [<function or type>]
+#
+# Not ported on purpose: ConvertARGBToY_C and WebPConvertARGBToUV_C (src/dsp/yuv.c, called by the lossless decoder
+# only); the YUV to RGB samplers; WebPPictureARGBToYUVA and WebPPictureSmartARGBToYUVA (aliases); the use_argb branch of
+# WebPCleanupTransparentArea with IsTransparentARGBArea and FlattenARGB (WebPEncode always cleans up YUV(A));
+# SharpYuvInit, SharpYuvInitDsp, SharpYuvOptionsInit(Internal) and the version plumbing (SharpYuvConvert always uses
+# the default BT.709 transfer function, the only one ported); the sRGB tables and the other transfer functions of
+# sharpyuv_gamma.c, ScaleDown (sharpyuv.c), the 10/12/16-bit paths of sharpyuv; the other matrices of sharpyuv_csp.c.
+
+src/enc/picture_csp_enc.c WebPPictureARGBToYUVADithered
+src/enc/picture_csp_enc.c WebPPictureSharpARGBToYUVA
+src/enc/picture_csp_enc.c PictureARGBToYUVA
+src/enc/picture_csp_enc.c ValidateAllocatedPicture
+src/enc/picture_csp_enc.c ImportYUVAFromRGBA
+src/enc/picture_csp_enc.c ConvertRowToY
+src/enc/picture_csp_enc.c ConvertRowsToUV
+src/enc/picture_csp_enc.c PreprocessARGB
+
+src/dsp/yuv.h CHANNEL_OFFSET
+src/dsp/yuv.h VP8ClipUV
+src/dsp/yuv.h VP8RGBToY
+src/dsp/yuv.h VP8RGBToU
+src/dsp/yuv.h VP8RGBToV
+
+src/dsp/yuv.c ConvertRGBToY_C
+src/dsp/yuv.c ConvertBGRToY_C
+src/dsp/yuv.c WebPConvertRGBA32ToUV_C
+src/dsp/yuv.c WebPInitGammaTables
+src/dsp/yuv.c kGammaToLinearTab
+src/dsp/yuv.c kLinearToGammaTab
+src/dsp/yuv.c GammaToLinear
+src/dsp/yuv.c Interpolate
+src/dsp/yuv.c LinearToGamma
+src/dsp/yuv.c SUM4
+src/dsp/yuv.c SUM2
+src/dsp/yuv.c SUM2ALPHA
+src/dsp/yuv.c SUM4ALPHA
+src/dsp/yuv.c kInvAlpha
+src/dsp/yuv.c DIVIDE_BY_ALPHA
+src/dsp/yuv.c LinearToGammaWeighted
+src/dsp/yuv.c WebPAccumulateRGBA
+src/dsp/yuv.c WebPAccumulateRGB
+src/dsp/yuv.c ImportYUVAFromRGBA_C
+src/dsp/yuv.c ImportYUVAFromRGBALastLine_C
+
+src/dsp/alpha_processing.c ExtractAlpha_C
+
+src/utils/random_utils.h VP8Random
+src/utils/random_utils.c kRandomTable
+src/utils/random_utils.c VP8InitRandom
+src/utils/random_utils.h VP8RandomBits2
+src/utils/random_utils.h VP8RandomBits
+
+src/enc/picture_tools_enc.c WebPCleanupTransparentArea
+src/enc/picture_tools_enc.c Flatten
+src/enc/picture_tools_enc.c SmoothenBlock
+
+sharpyuv/sharpyuv.h SharpYuvConversionMatrix
+sharpyuv/sharpyuv_csp.c kWebpMatrix
+sharpyuv/sharpyuv_csp.c SharpYuvGetConversionMatrix
+
+sharpyuv/sharpyuv.c SharpYuvConvert
+sharpyuv/sharpyuv.c SharpYuvConvertWithOptions
+sharpyuv/sharpyuv.c DoSharpArgbToYuv
+sharpyuv/sharpyuv.c GetPrecisionShift
+sharpyuv/sharpyuv.c clip_bit_depth
+sharpyuv/sharpyuv.c UpdateW
+sharpyuv/sharpyuv.c UpdateChroma
+sharpyuv/sharpyuv.c StoreGray
+sharpyuv/sharpyuv.c Filter2
+sharpyuv/sharpyuv.c Shift
+sharpyuv/sharpyuv.c ImportOneRow
+sharpyuv/sharpyuv.c InterpolateTwoRows
+sharpyuv/sharpyuv.c ConvertWRGBToYUV
+
+sharpyuv/sharpyuv_dsp.h SharpYuvClip16
+sharpyuv/sharpyuv_dsp.h SharpYuvRGBToGray
+sharpyuv/sharpyuv_dsp.h SharpYuvConvertComponent
+sharpyuv/sharpyuv_dsp.c SharpYuvUpdateY_C
+sharpyuv/sharpyuv_dsp.c SharpYuvUpdateRGB_C
+sharpyuv/sharpyuv_dsp.c SharpYuvFilterRow_C
+sharpyuv/sharpyuv_dsp.c SharpYuvConvertRowY_C
+sharpyuv/sharpyuv_dsp.c SharpYuvConvertRowUV_C
+sharpyuv/sharpyuv_dsp.c SharpYuvUpdateW709_C
+sharpyuv/sharpyuv_dsp.c UpdateW_C
+sharpyuv/sharpyuv_dsp.c ScaleDown_C
+sharpyuv/sharpyuv_dsp.c SharpYuvUpdateChroma709_C
+sharpyuv/sharpyuv_dsp.c UpdateChroma_C
+
+sharpyuv/sharpyuv_gamma.c SharpYuvInitGammaTables
+sharpyuv/sharpyuv_gamma.c kSharpYuvGammaToLinearTabS
+sharpyuv/sharpyuv_gamma.c kSharpYuvLinearToGammaTabS
+sharpyuv/sharpyuv_gamma.c Shift
+sharpyuv/sharpyuv_gamma.c FixedPointInterpolation
+sharpyuv/sharpyuv_gamma.c ToLinear
+sharpyuv/sharpyuv_gamma.c FromLinear
+sharpyuv/sharpyuv_gamma.c SharpYuvGammaToLinear
+sharpyuv/sharpyuv_gamma.c SharpYuvLinearToGamma
