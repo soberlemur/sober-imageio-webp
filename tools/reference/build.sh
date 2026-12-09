@@ -148,9 +148,10 @@ check_no_simd() {
 
 write_properties() {
   local cmake_version gcc_version glibc_version
-  cmake_version=$("$CMAKE" --version | head -1)
-  gcc_version=$(gcc --version | head -1)
-  glibc_version=$(ldd --version | head -1)
+  # sed reads the whole output: head would stop early and the tool's SIGPIPE would fail the pipeline (pipefail)
+  cmake_version=$("$CMAKE" --version | sed -n 1p)
+  gcc_version=$(gcc --version | sed -n 1p)
+  glibc_version=$(ldd --version | sed -n 1p)
   cat > "$OUT/reference.properties" << EOF
 libwebp.commit=$COMMIT
 libpng.commit=$LIBPNG_COMMIT

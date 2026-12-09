@@ -2,12 +2,13 @@ imageio-webp
 =====
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](https://opensource.org/license/bsd-3-clause)
 
-A pure Java `javax.imageio` `ImageWriter` for WebP, with no JNI, no native code and no runtime dependencies. It is a
-faithful port of libwebp's encoder, verified byte for byte against libwebp
-[`940c8692`](https://github.com/webmproject/libwebp/commit/940c869211dd8d93ab593df546db75f47dfb86b3). Requires JDK 25.
+A WebP writer for `javax.imageio`, in pure Java: no JNI, no native code, no dependencies. It is a port of libwebp's
+encoder, and writes the same bytes as cwebp built from libwebp
+[`940c8692`](https://github.com/webmproject/libwebp/commit/940c869211dd8d93ab593df546db75f47dfb86b3). Requires Java 25.
 
-**Status: ready for a first release, not yet published.** See [docs/PROGRESS.md](docs/PROGRESS.md) and
-[CHANGELOG.md](CHANGELOG.md).
+**It only writes WebP files, it doesn't read them.** To read WebP with ImageIO, add a reader plugin such as
+[TwelveMonkeys](https://github.com/haraldk/TwelveMonkeys) `com.twelvemonkeys.imageio:imageio-webp`, which works
+alongside this writer.
 
 ```xml
 <dependency>
@@ -17,18 +18,24 @@ faithful port of libwebp's encoder, verified byte for byte against libwebp
 </dependency>
 ```
 
-The jar is a module, `com.soberlemur.webp`, and registers its writer with ImageIO on the class path and the module path.
+The jar is the module `com.soberlemur.webp`. ImageIO finds the writer on the class path and on the module path.
+
+Usage
+-----
+Write an image with cwebp's defaults (lossy, quality 75):
 
 ```java
-ImageIO.write(image, "webp", new File("image.webp")); // lossy, like cwebp -q 75
+ImageIO.write(image, "webp", new File("image.webp"));
 ```
+
+To choose the settings, write through a `WebPWriteParam`:
 
 ```java
 ImageWriter writer = ImageIO.getImageWritersByFormatName("webp").next();
 WebPWriteParam param = (WebPWriteParam) writer.getDefaultWriteParam();
 param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-param.setCompressionType(WebPWriteParam.LOSSLESS);
-param.setCompressionQuality(0.75f); // like cwebp -lossless -q 75
+param.setCompressionType(WebPWriteParam.LOSSLESS);   // or WebPWriteParam.LOSSY
+param.setCompressionQuality(0.9f);                   // cwebp -lossless -q 90
 try (ImageOutputStream out = ImageIO.createImageOutputStream(new File("image.webp"))) {
     writer.setOutput(out);
     writer.write(null, new IIOImage(image, null, null), param);
@@ -37,71 +44,76 @@ try (ImageOutputStream out = ImageIO.createImageOutputStream(new File("image.web
 }
 ```
 
-Every other encoder setting is in `WebPConfig`, set with `param.config(...)`. Its defaults are cwebp's, so the default
-mode is lossy at quality 75.
-
-Metadata is written only when it is passed, as cwebp writes it only with `-metadata`. The writer takes a
-`WebPMetadata` or the metadata of the JDK's JPEG, PNG and TIFF readers, so converting a file keeps its ICC profile,
-EXIF and XMP:
+Every other cwebp option is in `WebPConfig`. Leave the param in its default mode, and the config is used as it is:
 
 ```java
-ImageReader reader = ImageIO.getImageReaders(input).next(); // input: an ImageInputStream of a JPEG file
-reader.setInput(input);
-IIOImage jpeg = reader.readAll(0, null); // pixels and metadata
-writer.write(null, jpeg, param);         // like cwebp -metadata all
+param.config(WebPConfig.preset(WebPPreset.PHOTO, 80f)    // cwebp -preset photo -q 80
+        .toBuilder()
+        .method(6)                                       // -m 6
+        .useSharpYuv(true)                               // -sharp_yuv
+        .build());
+
+param.config(WebPConfig.defaults().withLosslessPreset(9)); // cwebp -lossless -z 9
 ```
 
-What it writes and what it doesn't
+Metadata is written only when you pass it, as cwebp writes it only with `-metadata`. The writer takes the metadata of
+the JDK's JPEG, PNG and TIFF readers, so a conversion keeps the ICC profile, EXIF and XMP (here and below, `writer`
+has its output set as above):
+
+```java
+try (ImageInputStream in = ImageIO.createImageInputStream(new File("photo.jpg"))) {
+    ImageReader reader = ImageIO.getImageReaders(in).next();
+    reader.setInput(in);
+    IIOImage jpeg = reader.readAll(0, null);             // pixels and metadata
+    writer.write(null, jpeg, param);                     // cwebp -metadata all
+}
+```
+
+or a `WebPMetadata` with the payloads you choose:
+
+```java
+WebPMetadata metadata = new WebPMetadata();
+metadata.icc(iccProfile.getData());
+metadata.xmp(xmpPacket);
+writer.write(null, new IIOImage(image, null, metadata), param);
+```
+
+What cwebp would warn about, and what the writer ignores, goes to the warning listeners. A failed encoding is an
+`IIOException` caused by a `WebPEncodingException`:
+
+```java
+writer.addIIOWriteWarningListener((source, imageIndex, warning) -> log.warn(warning));
+try {
+    writer.write(null, new IIOImage(image, null, null), param);
+} catch (IIOException e) {
+    if (e.getCause() instanceof WebPEncodingException failure) {
+        WebPEncodingError error = failure.error();       // libwebp's error code
+    }
+}
+```
+
+What to expect
 -----
 - Input: any `RenderedImage` or `Raster` with RGB or gray samples of up to 16 bits, indexed or not, with or without
-  alpha, at most 16383 pixels wide and tall. Samples are not colour managed. The source region and subsampling of the
-  param are applied.
-- Output: one still image. There is no reader, no animation, and no multithreaded encoding like cwebp's `-mt`.
-- Warnings: what the writer ignores, and what cwebp warns about, goes to the `IIOWriteWarningListener`s.
-- Errors: an encoding failure is an `IIOException` whose cause is a `WebPEncodingException`; its `error()` is
-  libwebp's error code.
-- Threads: a writer encodes one image at a time, as ImageIO writers do. Separate writers can encode at the same time:
-  the library has no shared mutable state. `WebPConfig` is immutable.
-
-Speed and memory
------
-Single-threaded, against cwebp built from the same libwebp commit without SIMD (docs/PROGRESS.md, phases 7 and 8):
-
-- Lossy encoding takes about 1.45 times cwebp's encode time at the default settings, and about twice at `-q 0 -m 0`.
-- Lossless encoding takes 1.1 to 1.2 times cwebp's encode time.
-- Memory, for a 9600×6000 JPEG: lossy needs about the same heap as cwebp's peak (512 MB), lossless about 1.4 times
-  (1,568 MB against 1,148 MB), decoding included.
-
-Compatibility
------
-- Public API: the packages `com.soberlemur.webp` and `com.soberlemur.webp.imageio`. 1.x releases keep it compatible;
-  `WebPConfig` may gain settings, each with a default that keeps the current output. `com.soberlemur.webp.internal` is not
-  exported and can change in any release.
-- Output: for the same pixels, settings and metadata, the file is byte for byte the one cwebp writes at the pinned
-  libwebp commit. A release that moves to another libwebp commit can change the bytes, and its CHANGELOG entry says
-  so.
-
-- [docs/DESIGN.md](docs/DESIGN.md): architecture, C to Java conventions, verification, phases
-- [docs/ENCODER_MAP.md](docs/ENCODER_MAP.md): the libwebp files and functions being ported
-- [docs/LICENSING.md](docs/LICENSING.md): third-party code, licences and notices
+  alpha, up to 16383×16383 pixels. The source region and subsampling of the param apply.
+- Each file holds one image: animated WebP isn't supported.
+- A writer encodes one image at a time; separate writers can work in parallel.
+- Speed, single-threaded: lossy takes about 1.45 times cwebp's time, lossless 1.1 to 1.2 times
+  ([docs/PROGRESS.md](docs/PROGRESS.md)).
+- Compatibility: 1.x releases keep the API of `com.soberlemur.webp` and `com.soberlemur.webp.imageio`.
+  `com.soberlemur.webp.internal` isn't exported. A release that moves to another libwebp commit can change the
+  output bytes, and its CHANGELOG entry says so.
 
 Building
 -----
-`mvn verify` runs the pure-Java tests against the committed golden files and enforces the coverage gate. Outside CI
-the build uses a JDK 25 from Maven toolchains (`~/.m2/toolchains.xml`); with `CI=true` it uses the JDK Maven runs on.
+`mvn verify` runs the tests against the committed golden files. Outside CI it takes JDK 25 from Maven toolchains;
+with `CI=true` it uses the JDK Maven runs on.
 
-`mvn verify -Plibwebp-live -Dlibwebp.dir=/path/to/libwebp -Dlibpng.dir=/path/to/libpng` builds the pinned libwebp
-reference (with `tools/reference/build.sh`), and a cwebp with libpng 1.6.43 for the PNG metadata tests, and also
-compares against them live. The reference build lives in `~/.cache/imageio-webp/reference`. It needs gcc, git, python3,
-zlib's headers, and network access for a pinned cmake if cmake isn't installed. Without `-Dlibwebp.dir` or
-`-Dlibpng.dir`, the library is cloned. Live tests take seeds from `-Dwebp.live.seed` and a case count from
-`-Dwebp.live.count`.
-
-`LIBWEBP_DIR=/path/to/libwebp tools/golden/regenerate.sh` regenerates the golden files.
-
-`mvn verify -Pbenchmark` runs the JMH benchmarks in `src/benchmark` on Linux Mint wallpapers (`-Dwebp.corpus.dir`);
-the C side needs the reference build of the live profile. `-Dbenchmark.args` takes JMH's options, for example
-`-Dbenchmark.args='EncodeBenchmark.java -p photo=jbaer_wave.jpg'`.
+`mvn verify -Plibwebp-live` also builds the pinned libwebp (and a cwebp with libpng for the PNG metadata tests) and
+compares the encoder with it live. It needs gcc, git, python3 and zlib's headers; `-Dlibwebp.dir` and `-Dlibpng.dir`
+point to local checkouts instead of cloning. `mvn verify -Pbenchmark` runs the JMH benchmarks.
+[docs/DESIGN.md](docs/DESIGN.md) §8 has the details, [docs/ENCODER_MAP.md](docs/ENCODER_MAP.md) maps the ported
+libwebp functions, and [docs/LICENSING.md](docs/LICENSING.md) lists the third-party code.
 
 Third-party code
 -----
