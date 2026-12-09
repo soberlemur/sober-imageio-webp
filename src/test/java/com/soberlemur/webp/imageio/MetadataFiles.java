@@ -95,11 +95,19 @@ final class MetadataFiles {
     }
 
     /**
-     * @return a PNG file written by the JDK, with the chunks {@code chunks} adds to the native tree
+     * @return a 4x4 RGB PNG file written by the JDK, with the chunks {@code chunks} adds to the native tree
      */
     static byte[] png(Consumer<IIOMetadataNode> chunks) throws IOException {
+        return png(BufferedImage.TYPE_INT_RGB, chunks);
+    }
+
+    /**
+     * @return a 4x4 PNG file of the {@link BufferedImage} type {@code imageType} written by the JDK, with the chunks
+     *         {@code chunks} adds to the native tree
+     */
+    static byte[] png(int imageType, Consumer<IIOMetadataNode> chunks) throws IOException {
         var writer = ImageIO.getImageWritersByFormatName("png").next();
-        var image = new BufferedImage(4, 4, BufferedImage.TYPE_INT_RGB);
+        var image = new BufferedImage(4, 4, imageType);
         var metadata = writer.getDefaultImageMetadata(ImageTypeSpecifier.createFromRenderedImage(image), null);
         var root = (IIOMetadataNode) metadata.getAsTree(PNG_FORMAT);
         chunks.accept(root);

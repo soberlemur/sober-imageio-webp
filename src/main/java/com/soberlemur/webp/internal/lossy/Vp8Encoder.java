@@ -79,7 +79,7 @@ final class Vp8Encoder {
     private int numParts;
 
     // per-partition boolean decoders.
-    private final Vp8BitWriter bw = new Vp8BitWriter();  // part0
+    private final Vp8BitWriter bw;  // part0
     private final Vp8BitWriter[] parts = new Vp8BitWriter[MAX_NUM_PARTITIONS];  // token partitions
     private final TokenBuffer tokens;  // token buffer
 
@@ -131,10 +131,11 @@ final class Vp8Encoder {
     private final byte[] topDerr;  // diffusion error (null if disabled)
 
     /**
-     * @param stats receives the statistics, or null
+     * @param stats         receives the statistics, or null
+     * @param maxBufferSize the size the buffers of the bit writers can't exceed
      * @libwebp src/enc/webp_enc.c InitVP8Encoder
      */
-    Vp8Encoder(WebPConfig config, YuvPicture picture, Progress progress, EncodeStats stats) {
+    Vp8Encoder(WebPConfig config, YuvPicture picture, Progress progress, EncodeStats stats, int maxBufferSize) {
         final boolean useFilter = (config.filterStrength() > 0) || config.autofilter();
         this.mbW = (picture.width() + 15) >> 4;
         this.mbH = (picture.height() + 15) >> 4;
@@ -155,8 +156,9 @@ final class Vp8Encoder {
         for (int s = 0; s < NUM_MB_SEGMENTS; ++s) {
             dqm[s] = new Vp8SegmentInfo();
         }
+        this.bw = new Vp8BitWriter(maxBufferSize);
         for (int p = 0; p < MAX_NUM_PARTITIONS; ++p) {
-            parts[p] = new Vp8BitWriter();
+            parts[p] = new Vp8BitWriter(maxBufferSize);
         }
         this.numParts = 1 << config.partitions();
         this.config = config;
@@ -257,7 +259,7 @@ final class Vp8Encoder {
     void startAlpha() throws WebPEncodingException {
         if (hasAlpha) {
             final long[] alphaSse = new long[1];
-            alphaData = AlphaEncoder.compressAlpha(config, pic, stats, alphaSse);
+            alphaData = AlphaEncoder.compressAlpha(config, pic, stats, alphaSse, bw.maxBufferSize());
             alphaDataSize = alphaData.length;
             if (stats != null) {
                 sse[3] = alphaSse[0];
@@ -286,6 +288,7 @@ final class Vp8Encoder {
      * @libwebp src/enc/webp_enc.c GetPSNR
      */
     private static double getPsnr(long err, long size) {
+        // size, a pixel count, is never 0
         return (err > 0 && size > 0) ? 10. * StrictMath.log10(255. * 255. * size / err) : 99.;
     }
 
@@ -434,11 +437,6 @@ final class Vp8Encoder {
 
     int alphaDataSize() {
         return alphaDataSize;
-    }
-
-    void alphaData(byte[] alphaData, int alphaDataSize) {
-        this.alphaData = alphaData;
-        this.alphaDataSize = alphaDataSize;
     }
 
     Vp8SegmentInfo dqm(int segment) {

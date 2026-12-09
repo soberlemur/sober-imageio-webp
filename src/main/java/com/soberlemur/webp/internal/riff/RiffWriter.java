@@ -43,6 +43,13 @@ public final class RiffWriter {
 
     private final MemoryWriter writer;
 
+    /**
+     * @return the size the buffer of the underlying writer can't exceed
+     */
+    public int maxBufferSize() {
+        return writer.maxBufferSize();
+    }
+
     public RiffWriter(MemoryWriter writer) {
         this.writer = requireNonNull(writer);
     }

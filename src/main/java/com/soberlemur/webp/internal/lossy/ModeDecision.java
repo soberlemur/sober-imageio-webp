@@ -102,6 +102,7 @@ final class ModeDecision {
             rdCur.nz(reconstructIntra16(it, rdCur, tmpDst, mode));
             // Measure RD-score
             rdCur.d(Distortion.sse16x16(mem, src, mem, tmpDst));
+            // tlambda is at least 1 (CheckLambdaValue), here and in PickBestIntra4
             rdCur.sd((tlambda != 0) ? mult8b(tlambda, Distortion.tDisto16x16(mem, src, mem, tmpDst, K_WEIGHT_Y)) : 0);
             rdCur.h(Costs.fixedCostI16(mode));
             rdCur.r(ModeCosts.costLuma16(it, rdCur));
@@ -346,6 +347,7 @@ final class ModeDecision {
             for (int mode = 0; mode < NUM_PRED_MODES; ++mode) {
                 final int ref = it.yuvP() + i16ModeOffset(mode);
                 final long score = (long) Distortion.sse16x16(mem, src, mem, ref) * RD_DISTO_MULT + Costs.fixedCostI16(mode) * lambdaDI16;
+                // always within bitLimit: the mode costs are at most 919, mb_header_limit at least 1020 (16383x16383)
                 if ((mode == 0 || Costs.fixedCostI16(mode) <= bitLimit) && score < bestScore) {
                     bestMode = mode;
                     bestScore = score;
@@ -383,6 +385,7 @@ final class ModeDecision {
                 i4BitSum += modeCost(modeCosts, bestI4Mode);
                 rd.modesI4()[it.i4()] = bestI4Mode;
                 scoreI4 += bestI4Score;
+                // i4BitSum passes bitLimit only on pictures of hundreds of thousands of macroblocks
                 if (scoreI4 >= bestScore || i4BitSum > bitLimit) {
                     // Intra4 won't be better than Intra16. Bail out and pick Intra16.
                     isI16 = true;

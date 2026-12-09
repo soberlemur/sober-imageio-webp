@@ -6,8 +6,8 @@ A pure Java `javax.imageio` `ImageWriter` for WebP, with no JNI, no native code 
 faithful port of libwebp's encoder, verified byte for byte against libwebp
 [`940c8692`](https://github.com/webmproject/libwebp/commit/940c869211dd8d93ab593df546db75f47dfb86b3). Requires JDK 25.
 
-**Status: phase 5 of 7 done.** Lossy and lossless encoding, with alpha and ICC/EXIF/XMP metadata, work through
-ImageIO. Still to come: closing the gaps found in phase 4 (phase 6) and speed (phase 7). See
+**Status: phase 6 of 8 done.** Lossy and lossless encoding, with alpha and ICC/EXIF/XMP metadata, work through
+ImageIO. Still to come: speed (phase 7) and an architect review before the first release (phase 8). See
 [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/DESIGN.md](docs/DESIGN.md) §10.
 
 ```java
@@ -49,11 +49,12 @@ Building
 -----
 `mvn verify` runs the pure-Java tests against the committed golden files and enforces the coverage gate.
 
-`mvn verify -Plibwebp-live -Dlibwebp.dir=/path/to/libwebp` builds the pinned libwebp reference (with
-`tools/reference/build.sh`) and also compares against it live. The reference build lives in
-`~/.cache/imageio-webp/reference`. It needs gcc, git, python3 and network access for a pinned cmake if cmake isn't
-installed. Without `-Dlibwebp.dir`, libwebp is cloned. Live tests take seeds from `-Dwebp.live.seed` and a case count
-from `-Dwebp.live.count`.
+`mvn verify -Plibwebp-live -Dlibwebp.dir=/path/to/libwebp -Dlibpng.dir=/path/to/libpng` builds the pinned libwebp
+reference (with `tools/reference/build.sh`), and a cwebp with libpng 1.6.43 for the PNG metadata tests, and also
+compares against them live. The reference build lives in `~/.cache/imageio-webp/reference`. It needs gcc, git, python3,
+zlib's headers, and network access for a pinned cmake if cmake isn't installed. Without `-Dlibwebp.dir` or
+`-Dlibpng.dir`, the library is cloned. Live tests take seeds from `-Dwebp.live.seed` and a case count from
+`-Dwebp.live.count`.
 
 `LIBWEBP_DIR=/path/to/libwebp tools/golden/regenerate.sh` regenerates the golden files.
 

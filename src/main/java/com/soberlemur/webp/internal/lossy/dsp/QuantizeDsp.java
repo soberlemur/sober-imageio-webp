@@ -72,7 +72,7 @@ public final class QuantizeDsp {
                 }
                 in[inOff + j] = (short) (level * q);
                 out[outOff + n] = (short) level;
-                if (level != 0) {
+                if (level != 0) {  // always true: a coefficient above zthresh quantizes to at least 1
                     last = n;
                 }
             } else {

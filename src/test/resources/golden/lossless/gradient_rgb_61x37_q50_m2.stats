@@ -1,0 +1,19 @@
+coded_size 86
+PSNR 42c60000 42c60000 42c60000 42c60000 42c60000
+block_count 0 0 0
+header_bytes 0 0
+residual_bytes 0 0 0 0 0 0 0 0 0 0 0 0
+segment_size 0 0 0 0
+segment_quant 0 0 0 0
+segment_level 0 0 0 0
+alpha_data_size 0
+lossless_features 7
+histogram_bits 5
+transform_bits 9
+cache_bits 1
+palette_size 0
+lossless_size 86
+lossless_hdr_size 42
+lossless_data_size 18
+cross_color_transform_bits 5
+progress 1 2 10 18 26 34 36 38 40 42 50 51 52 53 54 55 56 62 69 83 99 100

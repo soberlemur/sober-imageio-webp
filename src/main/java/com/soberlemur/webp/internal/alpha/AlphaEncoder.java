@@ -138,7 +138,7 @@ public final class AlphaEncoder {
         config.quality((useQuality100 && effortLevel == 6) ? 100 : 8f * effortLevel);
 
         CrunchLoop.encodeStream(config.build(), picture, bw, null, stats);
-        final boolean ok = !bw.error();
+        final boolean ok = !bw.error();  // always true: encodeStream throws when bw fails
         if (!ok) {
             bw.wipeOut();
         }
@@ -163,7 +163,7 @@ public final class AlphaEncoder {
         final int dataSize = width * height;
         byte[] output = null;
         int outputSize = 0;
-        final var tmpBw = new Vp8lBitWriter();
+        final var tmpBw = new Vp8lBitWriter(result.bw().maxBufferSize());
 
         assert filter >= 0 && filter < WEBP_FILTER_LAST;
 
@@ -297,7 +297,7 @@ public final class AlphaEncoder {
 
             for (filter = WEBP_FILTER_NONE; ok && tryMap != 0; ++filter, tryMap >>>= 1) {
                 if ((tryMap & 1) != 0) {
-                    final var trial = new FilterTrial();
+                    final var trial = new FilterTrial(best.bw().maxBufferSize());
                     ok = encodeAlphaInternal(alpha, width, height, method, filter, reduceLevels, effortLevel, filteredAlpha, trial);
                     if (ok && trial.score() < best.score()) {
                         best.bw().wipeOut();
@@ -329,15 +329,16 @@ public final class AlphaEncoder {
     }
 
     /**
-     * @param stats pic->stats, may be null
-     * @param sse   receives the squared error of the level quantization in {@code sse[0]} when {@code stats} is not
-     *              null ({@code enc->sse[3]})
+     * @param stats         pic->stats, may be null
+     * @param sse           receives the squared error of the level quantization in {@code sse[0]} when {@code stats} is
+     *                      not null ({@code enc->sse[3]})
+     * @param maxBufferSize the size the buffers of the bit writers can't exceed
      * @return the compressed alpha data, exactly sized
      * @throws WebPEncodingException OUT_OF_MEMORY when the encoding fails (an imprecise error, as in libwebp)
      * @libwebp src/enc/alpha_enc.c EncodeAlpha
      */
-    private static byte[] encodeAlpha(YuvPicture pic, EncodeStats stats, long[] sse, int quality, int method, int filter, int effortLevel)
-            throws WebPEncodingException {
+    private static byte[] encodeAlpha(YuvPicture pic, EncodeStats stats, long[] sse, int quality, int method, int filter, int effortLevel,
+            int maxBufferSize) throws WebPEncodingException {
         final int width = pic.width();
         final int height = pic.height();
 
@@ -369,7 +370,7 @@ public final class AlphaEncoder {
             ok = QuantLevels.quantizeLevels(quantAlpha, width, height, alphaLevels, quantSse);
         }
 
-        final var best = new FilterTrial();
+        final var best = new FilterTrial(maxBufferSize);
         if (ok) {
             ok = applyFiltersAndEncode(quantAlpha, width, height, dataSize, method, filter, reduceLevels, effortLevel, best, stats);
             if (stats != null) {  // need stats?
@@ -388,16 +389,18 @@ public final class AlphaEncoder {
     /**
      * Compresses the alpha plane of {@code picture}: the payload of the ALPH chunk.
      *
-     * @param config  the configuration: method, alpha_quality, alpha_compression and alpha_filtering are used
-     * @param picture the picture; its alpha plane must exist
-     * @param stats   pic->stats, receives the lossless statistics of the alpha plane; may be null
-     * @param sse     receives the squared error of the alpha level quantization in {@code sse[0]} when {@code stats} is
-     *                not null ({@code enc->sse[3]})
+     * @param config        the configuration: method, alpha_quality, alpha_compression and alpha_filtering are used
+     * @param picture       the picture; its alpha plane must exist
+     * @param stats         pic->stats, receives the lossless statistics of the alpha plane; may be null
+     * @param sse           receives the squared error of the alpha level quantization in {@code sse[0]} when
+     *                      {@code stats} is not null ({@code enc->sse[3]})
+     * @param maxBufferSize the size the buffers of the bit writers can't exceed
      * @return the ALPH chunk payload, exactly sized (enc->alpha_data and enc->alpha_data_size)
      * @throws WebPEncodingException OUT_OF_MEMORY when the encoding fails
      * @libwebp src/enc/alpha_enc.c CompressAlphaJob
      */
-    public static byte[] compressAlpha(WebPConfig config, YuvPicture picture, EncodeStats stats, long[] sse) throws WebPEncodingException {
+    public static byte[] compressAlpha(WebPConfig config, YuvPicture picture, EncodeStats stats, long[] sse, int maxBufferSize)
+            throws WebPEncodingException {
         final int effortLevel = config.method();  // maps to [0..6]
         final int filter = switch (config.alphaFiltering()) {
             case NONE -> WEBP_FILTER_NONE;
@@ -407,6 +410,6 @@ public final class AlphaEncoder {
         final int alphaCompression = config.alphaCompression() ? ALPHA_LOSSLESS_COMPRESSION : ALPHA_NO_COMPRESSION;
         // The soundness check alpha_size != (uint32_t)alpha_size (VP8_ENC_ERROR_FILE_TOO_BIG) cannot fail: a Java array
         // holds fewer than 2^31 bytes.
-        return encodeAlpha(picture, stats, sse, config.alphaQuality(), alphaCompression, filter, effortLevel);
+        return encodeAlpha(picture, stats, sse, config.alphaQuality(), alphaCompression, filter, effortLevel, maxBufferSize);
     }
 }

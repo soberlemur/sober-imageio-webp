@@ -22,10 +22,10 @@ package com.soberlemur.webp.internal.bits;
  * Size limit of the growable byte buffers. In C a buffer that cannot grow makes {@code WebPSafeMalloc} fail; in Java the
  * equivalent condition is a size above the largest array the JVM can allocate.
  */
-final class BufferLimits {
+public final class BufferLimits {
 
     /** Largest array size that is safe to request on common JVMs. */
-    static final int MAX_BUFFER_SIZE = Integer.MAX_VALUE - 8;
+    public static final int MAX_BUFFER_SIZE = Integer.MAX_VALUE - 8;
 
     static final byte[] EMPTY = new byte[0];
 

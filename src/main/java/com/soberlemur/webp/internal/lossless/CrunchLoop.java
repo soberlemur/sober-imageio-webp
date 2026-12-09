@@ -51,7 +51,7 @@ public final class CrunchLoop {
     private static final class State {
         private final int bytePosition;
         private final Vp8lBitWriter.Mark bwInit;
-        private final Vp8lBitWriter bwBest = new Vp8lBitWriter();
+        private final Vp8lBitWriter bwBest;
         private long bestSize = -1L;  // ~(size_t)0
         private final int[][] testedPalettes = new int[K_PALETTE_SORTING_NUM][MAX_PALETTE_SIZE];
         private int numTestedPalettes;
@@ -59,6 +59,7 @@ public final class CrunchLoop {
         State(Vp8lBitWriter bw) {
             this.bytePosition = bw.numBytes();
             this.bwInit = bw.mark();
+            this.bwBest = new Vp8lBitWriter(bw.maxBufferSize());
         }
     }
 
@@ -93,6 +94,8 @@ public final class CrunchLoop {
         progress.percent(2);  // for WebPProgressHook
         final var state = new State(bw);
 
+        // Can't fail: bwBest has the limit of bw, which holds no more than that. libwebp gets here only when an allocation
+        // fails.
         if (!state.bwBest.init(0) || (numCrunchConfigs > 1 && !bw.cloneInto(state.bwBest))) {
             throw new WebPEncodingException(WebPEncodingError.OUT_OF_MEMORY);
         }

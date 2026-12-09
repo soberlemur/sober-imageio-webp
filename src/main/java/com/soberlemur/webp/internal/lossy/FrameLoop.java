@@ -187,6 +187,7 @@ final class FrameLoop {
      * @libwebp src/enc/frame_enc.c GetPSNR
      */
     private static double getPsnr(long mse, long size) {
+        // size, a sample count, is never 0
         return (mse > 0 && size > 0) ? 10. * StrictMath.log10(255. * 255. * size / mse) : 99;
     }
 
@@ -231,7 +232,7 @@ final class FrameLoop {
             size += info.r() + info.h();
             p0 += info.h();
             distortion += info.d();
-            if (percentDelta != 0) {
+            if (percentDelta != 0) {  // always true: at most 10 passes share 20 percent
                 it.progress(percentDelta);
             }
             it.saveBoundary();
@@ -279,6 +280,8 @@ final class FrameLoop {
         }
 
         boolean done = false;
+        // The loop ends through 'done', which the last pass sets. A pass starts with |dq| above DQ_LIMIT: it starts at
+        // 10, and the search stops once it falls below. The same holds in VP8EncTokenLoop.
         while (!done && numPassLeft-- > 0) {
             final boolean isLastPass = (Math.abs(stats.dq) <= DQ_LIMIT) || (numPassLeft == 0) || (enc.maxI4HeaderBits() == 0);
             final long sizeP0 = oneStatPass(enc, rdOpt, nbMbs, percentPerPass, stats);

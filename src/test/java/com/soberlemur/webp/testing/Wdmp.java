@@ -162,7 +162,7 @@ public final class Wdmp {
                 default -> throw new IllegalArgumentException("Not an int type: " + type);
             }
         }
-        entries.put(name, new Entry(type, payload));
+        entries.put(name, new Entry(type, payload.rewind()));
         return this;
     }
 
@@ -174,7 +174,7 @@ public final class Wdmp {
         if (type.size != Type.I64.size) {
             throw new IllegalArgumentException("Not a 64-bit type: " + type);
         }
-        entries.put(name, new Entry(type, payload));
+        entries.put(name, new Entry(type, payload.rewind()));
         return this;
     }
 

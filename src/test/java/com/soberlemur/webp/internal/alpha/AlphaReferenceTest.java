@@ -39,6 +39,7 @@ import com.soberlemur.webp.testing.RiffChunks;
 import com.soberlemur.webp.testing.SplitMix64;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static com.soberlemur.webp.internal.bits.BufferLimits.MAX_BUFFER_SIZE;
 
 /**
  * Live comparison of the alpha encoder with libwebp on random images, sizes and alpha options
@@ -136,6 +137,6 @@ class AlphaReferenceTest {
     static byte[] compress(Pam pam, List<String> options) throws Exception {
         var alpha = AlphaTestImages.alphaPlane(pam);
         var picture = AlphaTestImages.picture(pam.width(), pam.height(), alpha);
-        return AlphaEncoder.compressAlpha(CwebpArgs.parse(options).config(), picture, null, new long[1]);
+        return AlphaEncoder.compressAlpha(CwebpArgs.parse(options).config(), picture, null, new long[1], MAX_BUFFER_SIZE);
     }
 }

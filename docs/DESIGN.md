@@ -477,7 +477,10 @@ values with the harness's, which catches control-flow divergence early.
   - no SIMD text symbols in the library (`nm`);
   - the `-O0` build gives the same bytes as `-O2` on the smoke set;
   - harness output equals `cwebp` output for the same flags.
-- gcc, glibc and cmake versions are written to `reference.properties`.
+- **libpng:** for the PNG metadata tests the script also builds libpng 1.6.43 (`LIBPNG_DIR`, or a clone of
+  `ed217e3e…`) as a static library, and a second cwebp linked with it, `bin/cwebp_png`. zlib comes from the system.
+  `nm` checks that `cwebp_png` contains libpng.
+- gcc, glibc and cmake versions and the libpng commit are written to `reference.properties`.
 
 ### 8.2 C harness (`tools/harness/`, our own code)
 
@@ -587,7 +590,8 @@ directory. Each golden test names the cases it covers. Golden files are regenera
   `cache_bits` for `BackwardReferences`, code lengths for `HuffmanEncoder`, the transformed image for
   `PredictorTransform`. One assertion helper reports the first differing index, decodes chunk context for `.webp`
   files, and saves the actual output under `target/golden-failures/`.
-- **Golden file tests:** encode each case, compare bytes, and compare the progress sequence.
+- **Golden file tests:** encode each case, and compare the bytes, every statistic and the progress sequence. Lossy and
+  lossless goldens store the harness `--stats` output followed by a `progress` line in `<id>.stats`.
 - **Decode-back tests (TwelveMonkeys):**
   - lossless with `exact`: every pixel equal;
   - lossless without `exact`: pixels with alpha 0 must keep alpha 0, and their RGB is *unconstrained*;
@@ -712,7 +716,8 @@ libwebp byte for byte and what doesn't.
 
 *Exit:* every metadata golden and live case byte-identical to cwebp with `-metadata`.
 
-**Phase 6: close the gaps found in phase 4.** The limitations listed in docs/PROGRESS.md for phase 4:
+**Phase 6: close the gaps found in phases 4 and 5.** Done on 2026-12-09; results in docs/PROGRESS.md. The limitations
+listed in docs/PROGRESS.md for phases 4 and 5:
 
 1. Partition #0 overflow: find the smallest input whose partition #0 passes the limit of `StatLoop` and
    `VP8EncTokenLoop` (about 510 KB), so that `max_i4_header_bits` is halved and the pass retried, and one where it still
@@ -721,15 +726,20 @@ libwebp byte for byte and what doesn't.
 2. Out-of-memory paths: give `Vp8BitWriter` and `Vp8lBitWriter` a size limit the tests can set (the package-private
    constructor of `Vp8BitWriter` already takes one), and check that a writer failing in each partition, in partition
    #0 and in the alpha payload ends in `WebPEncodingException(OUT_OF_MEMORY)` with nothing written.
-3. Statistics and progress in the default build: store the harness `--stats` and `--progress` output for a subset of
-   the lossy and lossless goldens, and compare every field and the whole sequence, so they no longer depend on the live
-   tests.
+3. Statistics and progress in the default build: store the harness `--stats` and `--progress` output for every lossy
+   and lossless golden, and compare every field and the whole sequence, so they no longer depend on the live tests.
 4. Fix `Wdmp.putInts`/`putLongs` (the buffer position is left at the end) and remove the round-trip workaround from
    `LossyDspReferenceTest`.
 5. Go through every branch of the lossy core that the default build doesn't cover (89.5% after phase 4): add a golden
    case where it can be reached, and document it in the code where it can't (for example `i4x4_lf_delta`, which
    libwebp always leaves at 0).
 6. Share the unsigned-to-double helper that `Ssim` and `HistogramClustering` each have.
+7. `MetadataWriter`'s `FILE_TOO_BIG` and write-failure paths: reach them through a size limit or a failing writer the
+   tests can set, or document why they can't be reached.
+8. A committed live test for PNG metadata: add the libpng 1.6.43 build to `tools/reference/build.sh` (a cwebp with
+   PNG support next to the harness), and turn the one-off PNG checks of phase 5 (libpng's `iCCP` checks, the zlib
+   cases, randomly corrupted profiles, `eXIf`, raw profiles, XMP texts) into a live test against it. The two PNG
+   differences documented in phase 5 stay as they are.
 
 *Exit:* each item done or documented as not reachable, both overflow paths verified against libwebp, all tests green.
 
@@ -757,6 +767,33 @@ plugin.
 *Exit:* the PROGRESS speed tables re-measured before and after, every change justified by a measurement, all tests green
 and the output unchanged.
 
+**Phase 8: architect review.** A review of the whole library before the first release, by a reviewer who didn't write
+the code, as in the design reviews of §11.
+
+1. Public API: what `module-info` exports, the names and Javadoc of `WebPImageWriter`, `WebPWriteParam`,
+   `WebPMetadata` and `WebPConfig`, what should be package-private, and what 1.0 promises to keep compatible.
+2. Structure: package boundaries, class and method sizes, duplicated or dead code, and whether each CLAUDE.md
+   deviation in §3.8 still holds.
+3. Errors: the exception types and messages across the plugin (`IIOException`, `IllegalArgumentException`,
+   `WebPEncodingException`) and their consistency.
+4. Logging and warnings. Today nothing is reported: cwebp's warnings ("Ignoring additional ...", libpng's warnings,
+   the metadata report) are dropped. Decide first what is worth reporting and at which level, then how:
+   - nothing, as now;
+   - ImageIO's own channel, `processWarningOccurred` to the registered `IIOWriteWarningListener`s: no dependency, and
+     the standard way an ImageIO plugin reports warnings;
+   - `System.Logger` (in `java.base`, no dependency; applications on SLF4J route it there with
+     `slf4j-jdk-platform-logging`);
+   - SLF4J, the CLAUDE.md default: as a normal dependency it breaks "no runtime dependencies" (task.md, README); as an
+     optional one (`requires static org.slf4j`) the code must never touch it when it is absent.
+   The decision replaces the "Logging" row of §11.
+5. Tests and build: test structure and naming, the size of the goldens in the repository, the live and regenerate
+   profiles, CI, the release profile, the jar's contents (licences, `module-info`, sources and Javadoc jars), and the
+   pom metadata Maven Central needs (`<scm>`, developers).
+6. Documentation: README, DESIGN, PROGRESS and LICENSING up to date.
+
+*Exit:* every finding listed with a decision (fixed, deferred, or kept with the reason), the fixes done with all tests
+green and the output unchanged, and the logging decision recorded in §11.
+
 ## 11. Decisions and rejected alternatives
 
 | Topic | Decision | Rejected alternatives and why |
@@ -779,7 +816,7 @@ and the output unchanged.
 | Internal state | record-style accessors (review decision) | package-private fields (the architect's proposal and mine): closer to the C text, but against CLAUDE.md |
 | Dump hooks | small patch on an exported copy, verified to produce identical output | unity build that `#include`s `.c` files (fragile linking); a maintained fork (drift); public API only (stages can't be isolated) |
 | Golden inputs | spec + SplitMix64 + CRC32, committed | committed raw noise images (don't compress, bloat the repository); `SplittableRandom` (not stable across JDKs) |
-| Logging | none | SLF4J (CLAUDE.md default): would add a runtime dependency, which task.md forbids |
+| Logging | none (to be reviewed in phase 8) | SLF4J (CLAUDE.md default): would add a runtime dependency, which task.md forbids |
 | Config surface | record mirroring `WebPConfig` plus a builder; param holds a base config | one setter per knob on `WebPWriteParam`: about 25 duplicate methods and two sources of truth |
 | Threading | none | porting libwebp's worker threads: no output difference and much more surface |
 

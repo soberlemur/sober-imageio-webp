@@ -151,6 +151,7 @@ final class Analysis {
     private static int getAlpha(Vp8Histogram histo) {
         final int maxValue = histo.maxValue();
         final int lastNonZero = histo.lastNonZero();
+        // maxValue is always above 1: 128 or 256 coefficients fill 32 bins
         return (maxValue > 1) ? ALPHA_SCALE * lastNonZero / maxValue : 0;
     }
 
@@ -186,6 +187,7 @@ final class Analysis {
 
         // bracket the input
         int n = 0;
+        // n stays within MAX_ALPHA: some alpha has macroblocks
         while (n <= MAX_ALPHA && alphas[n] == 0) {
             ++n;
         }
@@ -427,6 +429,7 @@ final class Analysis {
             it.setCountDown((endRow - startRow) * enc.mbW());
             // only one of both jobs can record the progress, since we don't expect the user's hook to be multi-thread
             // safe
+            // this port runs a single job from row 0 over every macroblock, as libwebp does without threads
             deltaProgress = (startRow == 0) ? 20 : 0;
         }
 
@@ -437,7 +440,7 @@ final class Analysis {
          * @libwebp src/enc/analysis_enc.c DoSegmentsJob
          */
         void run() throws WebPEncodingException {
-            if (!it.isDone()) {
+            if (!it.isDone()) {  // always true: the single job has macroblocks
                 final byte[] scratch = new byte[32];
                 do {
                     // Let's pretend we have perfect lossless reconstruction.

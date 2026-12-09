@@ -45,19 +45,15 @@ final class Trellis {
     private static final int MAX_DELTA = 1;  // how much higher
     private static final int NUM_NODES = MIN_DELTA + 1 + MAX_DELTA;
 
+    /**
+     * @libwebp src/enc/quant_enc.c kZigzag
+     */
     private static final int[] K_ZIGZAG = { 0, 1, 4, 8, 5, 2, 3, 6, 9, 12, 13, 10, 7, 11, 14, 15 };
 
     private static final int[] K_WEIGHT_TRELLIS = { 30, 27, 19, 11, 27, 24, 17, 10, 19, 17, 12, 8, 11, 10, 8, 6 };  // USE_TDISTO
 
     private Trellis() {
         // static functions only
-    }
-
-    /**
-     * @libwebp src/enc/quant_enc.c kZigzag
-     */
-    static int zigzag(int n) {
-        return K_ZIGZAG[n];
     }
 
     /**
@@ -136,6 +132,7 @@ final class Trellis {
             final int coeff0 = ((sign != 0) ? -in[inOffset + j] : in[inOffset + j]) + mtx.sharpen()[j];
             int level0 = quantDiv(coeff0, iQ, b);
             int threshLevel = quantDiv(coeff0, iQ, bias(0x80));
+            // the MAX_LEVEL clamps never apply: coeff0 is at most about 2100 and the step at least 4
             if (threshLevel > MAX_LEVEL) {
                 threshLevel = MAX_LEVEL;
             }
@@ -156,7 +153,7 @@ final class Trellis {
                 // costs is [16][NUM_CTX == 3] but ss_cur[m].costs is only read after being swapped with ss_prev: the
                 // last value can be NULL.
                 stateCosts[ssCur][m + MIN_DELTA] = (n + 1 < 16) ? costsRow(proba, coeffType, n + 1, ctx) : -1;
-                if (level < 0 || level > threshLevel) {
+                if (level < 0 || level > threshLevel) {  // level is never negative: MIN_DELTA is 0
                     stateScore[ssCur][m + MIN_DELTA] = MAX_COST;
                     // Node is dead.
                 } else {
@@ -238,7 +235,7 @@ final class Trellis {
             in[inOffset + j] = (short) (out[outOffset + n] * mtx.q()[j]);
             bestNode = nodePrev[node];
         }
-        return nz != 0;
+        return nz != 0;  // always true: the best path ends on a non-zero level
     }
 
     /**

@@ -166,8 +166,10 @@ final class ImageEncoder {
         final var huffTree = new HuffmanTree(3 * CODE_LENGTH_CODES);
         final var histogramArgb = new int[histogramImageXysize];
         final Vp8lBitWriter.Mark bwInit = bw.mark();
-        final var bwBest = new Vp8lBitWriter();
+        final var bwBest = new Vp8lBitWriter(bw.maxBufferSize());
         long bwSizeBest = -1L;  // ~(size_t)0
+        // This and the clone below can't fail: bwBest has the limit of bw, which holds no more than that. libwebp gets
+        // here only when an allocation fails.
         if (!bwBest.init(0)) {
             throw new WebPEncodingException(WebPEncodingError.OUT_OF_MEMORY);
         }

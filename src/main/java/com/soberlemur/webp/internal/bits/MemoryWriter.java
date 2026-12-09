@@ -44,6 +44,13 @@ public final class MemoryWriter {
     }
 
     /**
+     * @return the size the buffer can't exceed, which is also the limit of the bit writers of the encodes writing here
+     */
+    public int maxBufferSize() {
+        return maxBufferSize;
+    }
+
+    /**
      * Appends {@code dataSize} bytes of {@code data} starting at {@code offset}.
      *
      * @return false if the buffer cannot grow

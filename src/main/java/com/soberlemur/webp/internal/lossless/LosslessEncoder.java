@@ -73,7 +73,7 @@ public final class LosslessEncoder {
         final var progress = new Progress(hook);
         // Initialize BitWriter with size corresponding to 16 bpp to photo images and 8 bpp for graphical images.
         final int initialSize = (config.imageHint() == WebPImageHint.GRAPH) ? width * height : width * height * 2;
-        final var bw = new Vp8lBitWriter();
+        final var bw = new Vp8lBitWriter(writer.maxBufferSize());
         if (!bw.init(initialSize)) {
             throw new WebPEncodingException(WebPEncodingError.OUT_OF_MEMORY);
         }
@@ -86,7 +86,7 @@ public final class LosslessEncoder {
             }
         }
 
-        // Write image size.
+        // Write image size. Neither this nor the alpha flag can fail: their 32 bits stay in the accumulator.
         if (!writeImageSize(picture, bw)) {
             throw new WebPEncodingException(WebPEncodingError.OUT_OF_MEMORY);
         }

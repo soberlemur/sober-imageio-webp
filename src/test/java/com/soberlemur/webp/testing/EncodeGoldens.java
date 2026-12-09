@@ -30,15 +30,18 @@ import java.util.stream.Stream;
 import java.util.zip.CRC32;
 
 import org.junit.jupiter.params.provider.Arguments;
+import com.soberlemur.webp.internal.encode.EncodeStats;
 import com.soberlemur.webp.testing.TestImages.Kind;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Encode golden files (docs/DESIGN.md §8.4): {@code golden/<dir>/cases.tsv} lists each case (id, generator spec, input
- * CRC32, cwebp-style options) and {@code golden/<dir>/<id>.webp} is libwebp's output. The inputs are regenerated from
- * the spec, so the tests need no reference build. The goldens come from the reference in fdlibm mode (exact by
- * construction for the port); cases where glibc's log gives another file are listed in {@code known-differences.tsv}.
+ * CRC32, cwebp-style options), {@code golden/<dir>/<id>.webp} is libwebp's output and {@code golden/<dir>/<id>.stats}
+ * holds the statistics the harness writes with {@code --stats}, followed by a {@code progress} line with the values the
+ * progress hook received. The inputs are regenerated from the spec, so the tests need no reference build. The goldens
+ * come from the reference in fdlibm mode (exact by construction for the port); cases where glibc's log gives another file
+ * are listed in {@code known-differences.tsv}.
  */
 public final class EncodeGoldens {
 
@@ -122,13 +125,24 @@ public final class EncodeGoldens {
     }
 
     /**
-     * Requires the Java encoder to reproduce the golden of {@code testCase} byte for byte.
+     * Requires the Java encoder to reproduce the golden of {@code testCase} byte for byte, with the same statistics and
+     * progress values.
      */
     public static void assertMatchesGolden(String dir, Case testCase) throws Exception {
-        var actual = ReferenceEncodes.encode(testCase.checkedInput(), CwebpArgs.parse(testCase.args()));
+        var progress = new ArrayList<Integer>();
+        var stats = new EncodeStats();
+        var actual = ReferenceEncodes.encode(testCase.checkedInput(), CwebpArgs.parse(testCase.args()), progress::add, stats);
         var expected = Golden.bytes(dir + testCase.id() + ".webp");
         assertThat(Arrays.mismatch(actual, expected)).as("first differing byte (sizes %d vs %d)", actual.length, expected.length)
                 .isEqualTo(-1);
+        var expectedReport = new String(Golden.bytes(dir + testCase.id() + ".stats"), StandardCharsets.UTF_8).lines().toList();
+        assertThat(report(ReferenceEncodes.statsLines(stats), progress)).containsExactlyElementsOf(expectedReport);
+    }
+
+    private static List<String> report(List<String> statsLines, List<Integer> progress) {
+        var lines = new ArrayList<>(statsLines);
+        lines.add(ReferenceEncodes.line("progress", progress.stream().mapToInt(Integer::intValue).toArray()));
+        return lines;
     }
 
     /**
@@ -140,11 +154,17 @@ public final class EncodeGoldens {
         var differences = new ArrayList<String>();
         differences.add("# id\tcause: the reference with glibc's log gives another file than with fdlibm's log");
         var in = tmp.resolve("in.pam");
+        var stats = tmp.resolve("stats.txt");
+        var progress = tmp.resolve("progress.txt");
         for (Case testCase : specs) {
             testCase.input().write(in);
-            var fdlibm = encode(harness, Harness.FDLIBM_LOG, in, tmp.resolve("fdlibm.webp"), testCase.args());
+            var reportArgs = new ArrayList<>(testCase.args());
+            reportArgs.addAll(List.of("--stats", stats.toString(), "--progress", progress.toString()));
+            var fdlibm = encode(harness, Harness.FDLIBM_LOG, in, tmp.resolve("fdlibm.webp"), reportArgs);
             var glibc = encode(harness, Map.of(), in, tmp.resolve("glibc.webp"), testCase.args());
             Files.write(target.resolve(testCase.id() + ".webp"), fdlibm);
+            var progressValues = Files.readAllLines(progress).stream().map(Integer::valueOf).toList();
+            Files.write(target.resolve(testCase.id() + ".stats"), report(Files.readAllLines(stats), progressValues), StandardCharsets.UTF_8);
             if (!Arrays.equals(fdlibm, glibc)) {
                 differences.add(testCase.id() + "\tlibm log");
             }

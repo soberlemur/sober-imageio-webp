@@ -47,6 +47,7 @@ final class FrameProbas {
      * @libwebp src/enc/frame_enc.c CalcSkipProba
      */
     private static int calcSkipProba(long nb, long total) {
+        // total, the macroblock count, is never 0
         return (int) ((total != 0) ? (total - nb) * 255 / total : 255);
     }
 
@@ -115,7 +116,7 @@ final class FrameProbas {
             size += bitCost(useNewP ? 1 : 0, updateProba);
             if (useNewP) {  // only use proba that seem meaningful enough.
                 coeffs[i] = newP;
-                hasChanged |= (newP != oldP);
+                hasChanged |= (newP != oldP);  // always true: an unchanged probability never pays for its 8 bits
                 size += 8 * 256;
             } else {
                 coeffs[i] = oldP;
@@ -161,6 +162,7 @@ final class FrameProbas {
             probas[1] = getProba(p[0], p[1]);
             probas[2] = getProba(p[2], p[3]);
 
+            // never all 255: with several segments, macroblocks are in more than one
             enc.updateMap((probas[0] != 255) || (probas[1] != 255) || (probas[2] != 255));
             if (!enc.updateMap()) {
                 resetSegments(enc);

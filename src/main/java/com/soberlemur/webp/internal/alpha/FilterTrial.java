@@ -26,8 +26,15 @@ import com.soberlemur.webp.internal.encode.EncodeStats;
 final class FilterTrial {
 
     private long score;  // size_t
-    private Vp8BitWriter bw = new Vp8BitWriter();
+    private Vp8BitWriter bw;
     private final EncodeStats stats = new EncodeStats();
+
+    /**
+     * @param maxBufferSize the size the buffer of the bit writer can't exceed
+     */
+    FilterTrial(int maxBufferSize) {
+        this.bw = new Vp8BitWriter(maxBufferSize);
+    }
 
     /**
      * @libwebp src/enc/alpha_enc.c InitFilterTrial

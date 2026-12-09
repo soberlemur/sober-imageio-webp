@@ -48,9 +48,18 @@ public final class MetadataWriter {
     private static final int VP8X_CHUNK_TOTAL_SIZE = CHUNK_HEADER_SIZE + VP8X_CHUNK_SIZE;
 
     private final RiffWriter out;
+    private final long maxChunkPayload;
 
     public MetadataWriter(MemoryWriter out) {
+        this(out, MAX_CHUNK_PAYLOAD);
+    }
+
+    /**
+     * @param maxChunkPayload the largest RIFF payload the file can have
+     */
+    MetadataWriter(MemoryWriter out, long maxChunkPayload) {
         this.out = new RiffWriter(out);
+        this.maxChunkPayload = maxChunkPayload;
     }
 
     /**
@@ -144,7 +153,7 @@ public final class MetadataWriter {
         }
         // C's limit is ~0 - kChunkHeaderSize - 1 with an int ~0: on 64-bit builds it becomes SIZE_MAX - 9, so the
         // check never fails and the RIFF size is truncated. This port uses the 32-bit value, MAX_CHUNK_PAYLOAD.
-        if (webpSize - CHUNK_HEADER_SIZE + totals.metadataSize > MAX_CHUNK_PAYLOAD) {
+        if (webpSize - CHUNK_HEADER_SIZE + totals.metadataSize > maxChunkPayload) {
             throw new WebPEncodingException(WebPEncodingError.FILE_TOO_BIG);
         }
 

@@ -79,6 +79,7 @@ final class Syntax {
      * @libwebp src/enc/syntax_enc.c PutFilterHeader
      */
     private static void putFilterHeader(Vp8BitWriter bw, Vp8Encoder enc) {
+        // libwebp always leaves i4x4_lf_delta at 0, so no delta is written
         final boolean useLfDelta = (enc.i4x4LfDelta() != 0);
         bw.putBitUniform(bit(enc.filterSimple()));
         bw.putBits(enc.filterLevel(), 6);
@@ -121,6 +122,7 @@ final class Syntax {
         int p = 0;
         for (; p < enc.numParts() - 1; ++p) {
             final int partSize = enc.part(p).size();
+            // not tested: a 16 MB partition, other than the last, needs a picture of tens of millions of pixels
             if (partSize >= VP8_MAX_PARTITION_SIZE) {
                 throw new WebPEncodingException(WebPEncodingError.PARTITION_OVERFLOW);
             }
@@ -220,6 +222,7 @@ final class Syntax {
             riffSize += CHUNK_HEADER_SIZE + paddedAlphaSize;
         }
         // RIFF size should fit in 32-bits.
+        // never true: the frame and alpha data of the largest picture stay well below 4 GB
         if (riffSize > 0xfffffffeL) {
             throw new WebPEncodingException(WebPEncodingError.FILE_TOO_BIG);
         }
@@ -239,7 +242,7 @@ final class Syntax {
         for (int p = 0; p < enc.numParts(); ++p) {
             final byte[] buf = enc.part(p).buf();
             final int size = enc.part(p).size();
-            if (size != 0) {
+            if (size != 0) {  // always true: a finished partition holds at least one byte
                 writer.write(buf, size);
             }
             enc.part(p).wipeOut();  // will free the internal buffer.

@@ -28,11 +28,8 @@ import com.soberlemur.webp.testing.Harness;
 import com.soberlemur.webp.testing.SplitMix64;
 import com.soberlemur.webp.testing.Wdmp;
 
-import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -77,12 +74,12 @@ class LossyDspReferenceTest {
         }
 
         Wdmp inputs(long seed, int count) {
-            return roundTrip(cases.inputs(new SplitMix64(seed), count).putLongs("seed", Wdmp.Type.U64, new long[] { seed })
-                    .putInts("count", Wdmp.Type.U32, new int[] { count }));
+            return cases.inputs(new SplitMix64(seed), count).putLongs("seed", Wdmp.Type.U64, new long[] { seed })
+                    .putInts("count", Wdmp.Type.U32, new int[] { count });
         }
 
         Wdmp run(Wdmp inputs) {
-            return roundTrip(cases.run(inputs));
+            return cases.run(inputs);
         }
     }
 
@@ -116,19 +113,6 @@ class LossyDspReferenceTest {
         Files.createDirectories(golden.getParent());
         try (var gzip = new BestGzipOutputStream(Files.newOutputStream(golden))) {
             gzip.write(Files.readAllBytes(out));
-        }
-    }
-
-    /**
-     * Records put into a {@link Wdmp} can only be read back after a serialization round trip.
-     */
-    private static Wdmp roundTrip(Wdmp dump) {
-        try {
-            var bytes = new ByteArrayOutputStream();
-            dump.write(bytes);
-            return Wdmp.read(new ByteArrayInputStream(bytes.toByteArray()));
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
         }
     }
 

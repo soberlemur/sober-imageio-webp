@@ -1,0 +1,19 @@
+coded_size 134
+PSNR 41c557d4 41cad096 41d5ef53 41c886ee 42c60000
+block_count 0 2 0
+header_bytes 23 5
+residual_bytes 0 0 0 0 10 0 0 1 12 0 0 8
+segment_size 1 0 0 1
+segment_quant 127 127 127 127
+segment_level 63 57 47 36
+alpha_data_size 18
+lossless_features 0
+histogram_bits 0
+transform_bits 0
+cache_bits 0
+palette_size 0
+lossless_size 0
+lossless_hdr_size 0
+lossless_data_size 0
+cross_color_transform_bits 0
+progress 10 20 30 40 60 79 100

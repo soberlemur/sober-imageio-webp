@@ -15,6 +15,7 @@
 package com.soberlemur.webp.internal.lossless;
 
 import com.soberlemur.webp.WebPEncodingException;
+import com.soberlemur.webp.internal.Uint64;
 import com.soberlemur.webp.internal.encode.Progress;
 import com.soberlemur.webp.internal.lossless.dsp.BitEntropy;
 import com.soberlemur.webp.internal.lossless.dsp.VectorOps;
@@ -243,16 +244,9 @@ public final class HistogramClustering {
         int binId = 0;
         if (range != 0) {
             final long delta = val - min;
-            binId = (int) ((NUM_PARTITIONS - 1e-6) * unsignedToDouble(delta) / unsignedToDouble(range));
+            binId = (int) ((NUM_PARTITIONS - 1e-6) * Uint64.toDouble(delta) / Uint64.toDouble(range));
         }
         return binId;
-    }
-
-    /**
-     * @return the uint64 {@code v} converted to double, as C does
-     */
-    static double unsignedToDouble(long v) {
-        return v >= 0 ? (double) v : ((double) ((v >>> 1) | (v & 1))) * 2.0;
     }
 
     /**

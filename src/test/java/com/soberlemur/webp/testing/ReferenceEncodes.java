@@ -24,15 +24,19 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.params.provider.Arguments;
 import com.soberlemur.webp.WebPEncodingException;
 import com.soberlemur.webp.internal.bits.MemoryWriter;
+import com.soberlemur.webp.internal.encode.EncodeStats;
+import com.soberlemur.webp.internal.encode.Progress;
 import com.soberlemur.webp.internal.encode.WebPEncoder;
 import com.soberlemur.webp.internal.picture.ArgbPicture;
 import com.soberlemur.webp.testing.TestImages.Kind;
 
+import static java.util.stream.Collectors.joining;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -109,9 +113,42 @@ public final class ReferenceEncodes {
      * Encodes {@code pam} with the Java encoder, as cwebp would with {@code args}.
      */
     public static byte[] encode(Pam pam, CwebpArgs args) throws WebPEncodingException {
+        return encode(pam, args, null, null);
+    }
+
+    /**
+     * Encodes {@code pam} with the Java encoder, as cwebp would with {@code args}, reporting to {@code hook} and filling
+     * {@code stats} when they are not null.
+     */
+    public static byte[] encode(Pam pam, CwebpArgs args, Progress.Hook hook, EncodeStats stats) throws WebPEncodingException {
         var picture = new ArgbPicture(pam.width(), pam.height(), pam.argb(args.keepAlpha()), pam.width());
         var writer = new MemoryWriter();
-        WebPEncoder.encode(args.config(), picture, writer, null, null);
+        WebPEncoder.encode(args.config(), picture, writer, hook, stats);
         return Arrays.copyOf(writer.mem(), writer.size());
+    }
+
+    /**
+     * @return {@code stats} as the harness writes them with {@code --stats}: one "name value..." line per WebPAuxStats
+     *         field, floats as their IEEE-754 bit patterns in hex
+     */
+    public static List<String> statsLines(EncodeStats stats) {
+        float[] psnr = stats.psnr();
+        var psnrBits = IntStream.range(0, psnr.length).mapToObj(i -> " %08x".formatted(Float.floatToRawIntBits(psnr[i]))).collect(joining());
+        return List.of(line("coded_size", stats.codedSize()), "PSNR" + psnrBits, line("block_count", stats.blockCount()),
+                line("header_bytes", stats.headerBytes()), line("residual_bytes", stats.residualBytes()),
+                line("segment_size", stats.segmentSize()), line("segment_quant", stats.segmentQuant()),
+                line("segment_level", stats.segmentLevel()), line("alpha_data_size", stats.alphaDataSize()),
+                line("lossless_features", stats.losslessFeatures()), line("histogram_bits", stats.histogramBits()),
+                line("transform_bits", stats.transformBits()), line("cache_bits", stats.cacheBits()),
+                line("palette_size", stats.paletteSize()), line("lossless_size", stats.losslessSize()),
+                line("lossless_hdr_size", stats.losslessHdrSize()), line("lossless_data_size", stats.losslessDataSize()),
+                line("cross_color_transform_bits", stats.crossColorTransformBits()));
+    }
+
+    /**
+     * @return {@code name} followed by the values, separated by spaces
+     */
+    public static String line(String name, int... values) {
+        return name + Arrays.stream(values).mapToObj(v -> " " + v).collect(joining());
     }
 }

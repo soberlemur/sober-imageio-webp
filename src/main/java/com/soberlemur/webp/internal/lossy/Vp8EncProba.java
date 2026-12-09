@@ -132,10 +132,6 @@ public final class Vp8EncProba {
         return remappedCosts;
     }
 
-    boolean dirty() {
-        return dirty;
-    }
-
     void dirty(boolean dirty) {
         this.dirty = dirty;
     }

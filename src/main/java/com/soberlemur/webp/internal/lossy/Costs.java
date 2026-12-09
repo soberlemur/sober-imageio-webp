@@ -23,7 +23,11 @@ import static com.soberlemur.webp.internal.lossy.Vp8Constants.NUM_BMODES;
  */
 public final class Costs {
 
-    // Boolean-cost cost table
+    /**
+     * Boolean-cost cost table: the 8bit fixed-point cost -log2(p) of each probability.
+     *
+     * @libwebp src/dsp/cost.c VP8EntropyCost
+     */
     private static final int[] ENTROPY_COST = { //
             1792, 1792, 1792, 1536, 1536, 1408, 1366, 1280, 1280, 1216, 1178, 1152, 1110, 1076, 1061, 1024, 1024, 992, 968, 951, 939, 911, 896, 878, //
             871, 854, 838, 820, 811, 794, 786, 768, 768, 752, 740, 732, 720, 709, 704, 690, 683, 672, 666, 655, 647, 640, 631, 622, 615, 607, 598, //
@@ -38,8 +42,12 @@ public final class Costs {
 
     // Level cost tables
 
-    // fixed costs for coding levels, deduce from the coding tree.
-    // This is only the part that doesn't depend on the probability state.
+    /**
+     * Fixed costs for coding levels, deduce from the coding tree. This is only the part that doesn't depend on the
+     * probability state.
+     *
+     * @libwebp src/dsp/cost.c VP8LevelFixedCosts
+     */
     private static final int[] LEVEL_FIXED_COSTS = { //
             0, 256, 256, 256, 256, 432, 618, 630, 731, 640, 640, 828, 901, 948, 1021, 1101, 1174, 1221, 1294, 1042, 1085, 1115, 1158, 1202, 1245, //
             1275, 1318, 1337, 1380, 1410, 1453, 1497, 1540, 1570, 1613, 1280, 1295, 1317, 1332, 1358, 1373, 1395, 1410, 1454, 1469, 1491, 1506, 1532, //
@@ -198,22 +206,6 @@ public final class Costs {
 
     private Costs() {
         // static tables only
-    }
-
-    /**
-     * @return the 8bit fixed-point cost -log2(p) of probability {@code proba}
-     * @libwebp src/dsp/cost.c VP8EntropyCost
-     */
-    static int entropyCost(int proba) {
-        return ENTROPY_COST[proba];
-    }
-
-    /**
-     * @return the approximate cost of {@code level}, the part that doesn't depend on the probability state
-     * @libwebp src/dsp/cost.c VP8LevelFixedCosts
-     */
-    static int levelFixedCost(int level) {
-        return LEVEL_FIXED_COSTS[level];
     }
 
     /**

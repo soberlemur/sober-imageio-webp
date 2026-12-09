@@ -222,3 +222,21 @@ palette_small_61x37_size1000_m2	PALETTE_SMALL	61	37	7	f0df8691	-size 1000 -m 2
 palette_small_61x37_q75_m3_low_memory	PALETTE_SMALL	61	37	7	f0df8691	-q 75 -m 3 -low_memory
 gradient_rgb_240x224_q75_m0	GRADIENT_RGB	240	224	9	1ad57ed3	-q 75 -m 0
 gradient_rgb_240x224_q75_m3_low_memory	GRADIENT_RGB	240	224	9	1ad57ed3	-q 75 -m 3 -low_memory
+gradient_rgb_61x37_q75_m1_segments1	GRADIENT_RGB	61	37	7	dbca408f	-q 75 -m 1 -segments 1
+noise_rgb_61x37_q75_m4_af_sharpness2	NOISE_RGB	61	37	7	bcbb6d4b	-q 75 -m 4 -af -sharpness 2
+noise_rgb_61x37_q10_m4_af	NOISE_RGB	61	37	7	bcbb6d4b	-q 10 -m 4 -af
+noise_rgb_61x37_q75_m4_f0_af	NOISE_RGB	61	37	7	bcbb6d4b	-q 75 -m 4 -f 0 -af
+gradient_rgb_61x37_q75_m0_jpeg_like	GRADIENT_RGB	61	37	7	dbca408f	-q 75 -m 0 -jpeg_like
+gradient_rgb_61x37_q98_m4_sns100	GRADIENT_RGB	61	37	7	dbca408f	-q 98 -m 4 -sns 100
+gradient_rgb_61x37_size1000_m0	GRADIENT_RGB	61	37	7	dbca408f	-size 1000 -m 0
+gradient_rgb_61x37_q75_m2_pass2	GRADIENT_RGB	61	37	7	dbca408f	-q 75 -m 2 -pass 2
+gradient_rgb_61x37_q75_m4_pass2	GRADIENT_RGB	61	37	7	dbca408f	-q 75 -m 4 -pass 2
+gradient_rgb_61x37_size2000_m2_partition_limit100_pass3	GRADIENT_RGB	61	37	7	dbca408f	-size 2000 -m 2 -partition_limit 100 -pass 3
+gradient_rgb_61x37_size2000_m4_partition_limit100_pass3	GRADIENT_RGB	61	37	7	dbca408f	-size 2000 -m 4 -partition_limit 100 -pass 3
+noise_rgb_61x37_q90_m4_partition_limit95	NOISE_RGB	61	37	7	bcbb6d4b	-q 90 -m 4 -partition_limit 95
+gradient_rgb_61x37_q100_m4_pass2	GRADIENT_RGB	61	37	7	dbca408f	-q 100 -m 4 -pass 2
+gradient_rgb_512x384_q75_m4	GRADIENT_RGB	512	384	9	cfd8b193	-q 75 -m 4
+solid_61x37_q95_m0	SOLID	61	37	7	c1e743af	-q 95 -m 0
+gradient_rgb_256x192_q20_m2	GRADIENT_RGB	256	192	7	bd8fe90c	-q 20 -m 2
+gradient_rgba_17x2_q95_m4	GRADIENT_RGBA	17	2	7	5069c5fe	-q 95 -m 4
+gradient_rgb_1x1_psnr40_m2	GRADIENT_RGB	1	1	11	ff41d912	-psnr 40 -m 2

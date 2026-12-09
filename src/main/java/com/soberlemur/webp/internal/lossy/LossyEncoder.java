@@ -48,7 +48,7 @@ public final class LossyEncoder {
             pic.cleanupTransparentArea();
         }
 
-        final Vp8Encoder enc = new Vp8Encoder(config, pic, new Progress(hook), stats);
+        final Vp8Encoder enc = new Vp8Encoder(config, pic, new Progress(hook), stats, writer.maxBufferSize());
         // Note: each of the tasks below account for 20% in the progress report.
         Analysis.encAnalyze(enc);
 

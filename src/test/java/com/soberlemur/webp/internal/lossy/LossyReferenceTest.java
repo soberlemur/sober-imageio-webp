@@ -21,11 +21,7 @@ package com.soberlemur.webp.internal.lossy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Tag;
@@ -34,10 +30,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import com.soberlemur.webp.internal.bits.MemoryWriter;
 import com.soberlemur.webp.internal.encode.EncodeStats;
-import com.soberlemur.webp.internal.encode.WebPEncoder;
-import com.soberlemur.webp.internal.picture.ArgbPicture;
 import com.soberlemur.webp.testing.CwebpArgs;
 import com.soberlemur.webp.testing.Harness;
 import com.soberlemur.webp.testing.TestImages;
@@ -48,6 +41,7 @@ import static com.soberlemur.webp.testing.ReferenceEncodes.assertMatches;
 import static com.soberlemur.webp.testing.ReferenceEncodes.encode;
 import static com.soberlemur.webp.testing.ReferenceEncodes.randomCases;
 import static com.soberlemur.webp.testing.ReferenceEncodes.references;
+import static com.soberlemur.webp.testing.ReferenceEncodes.statsLines;
 
 /**
  * Live comparison of the lossy encoder with the libwebp harness on synthetic images of random sizes
@@ -90,10 +84,8 @@ class LossyReferenceTest {
         Harness.require().run(Harness.FDLIBM_LOG, "webp_harness", args.toArray(String[]::new));
         var expected = Files.readAllLines(progressFile).stream().map(Integer::valueOf).toList();
 
-        var cwebp = CwebpArgs.parse(List.of(options.split(" ")));
-        var picture = new ArgbPicture(pam.width(), pam.height(), pam.argb(cwebp.keepAlpha()), pam.width());
         var actual = new ArrayList<Integer>();
-        WebPEncoder.encode(cwebp.config(), picture, new MemoryWriter(), percent -> actual.add(percent), null);
+        encode(pam, CwebpArgs.parse(List.of(options.split(" "))), actual::add, null);
         assertThat(actual).isEqualTo(expected);
     }
 
@@ -108,48 +100,9 @@ class LossyReferenceTest {
         var args = new ArrayList<>(List.of("encode", in.toString(), tmp.resolve("out.webp").toString(), "--stats", statsFile.toString()));
         args.addAll(List.of(options.split(" ")));
         Harness.require().run(Harness.FDLIBM_LOG, "webp_harness", args.toArray(String[]::new));
-        var expected = new LinkedHashMap<String, String>();
-        for (String line : Files.readAllLines(statsFile)) {
-            var space = line.indexOf(' ');
-            expected.put(line.substring(0, space), line.substring(space + 1));
-        }
 
-        var cwebp = CwebpArgs.parse(List.of(options.split(" ")));
-        var picture = new ArgbPicture(pam.width(), pam.height(), pam.argb(cwebp.keepAlpha()), pam.width());
         var stats = new EncodeStats();
-        WebPEncoder.encode(cwebp.config(), picture, new MemoryWriter(), null, stats);
-        assertThat(asLines(stats)).isEqualTo(expected);
-    }
-
-    /**
-     * @return the statistics in the format of the harness {@code --stats} file
-     */
-    private static Map<String, String> asLines(EncodeStats stats) {
-        var lines = new LinkedHashMap<String, String>();
-        lines.put("coded_size", Integer.toString(stats.codedSize()));
-        float[] psnr = stats.psnr();
-        lines.put("PSNR", String.join(" ", IntStream.range(0, psnr.length).mapToObj(i -> "%08x".formatted(Float.floatToRawIntBits(psnr[i])))
-                .toList()));
-        lines.put("block_count", join(stats.blockCount()));
-        lines.put("header_bytes", join(stats.headerBytes()));
-        lines.put("residual_bytes", join(stats.residualBytes()));
-        lines.put("segment_size", join(stats.segmentSize()));
-        lines.put("segment_quant", join(stats.segmentQuant()));
-        lines.put("segment_level", join(stats.segmentLevel()));
-        lines.put("alpha_data_size", Integer.toString(stats.alphaDataSize()));
-        lines.put("lossless_features", Integer.toString(stats.losslessFeatures()));
-        lines.put("histogram_bits", Integer.toString(stats.histogramBits()));
-        lines.put("transform_bits", Integer.toString(stats.transformBits()));
-        lines.put("cache_bits", Integer.toString(stats.cacheBits()));
-        lines.put("palette_size", Integer.toString(stats.paletteSize()));
-        lines.put("lossless_size", Integer.toString(stats.losslessSize()));
-        lines.put("lossless_hdr_size", Integer.toString(stats.losslessHdrSize()));
-        lines.put("lossless_data_size", Integer.toString(stats.losslessDataSize()));
-        lines.put("cross_color_transform_bits", Integer.toString(stats.crossColorTransformBits()));
-        return lines;
-    }
-
-    private static String join(int[] values) {
-        return String.join(" ", Arrays.stream(values).mapToObj(Integer::toString).toList());
+        encode(pam, CwebpArgs.parse(List.of(options.split(" "))), null, stats);
+        assertThat(statsLines(stats)).containsExactlyElementsOf(Files.readAllLines(statsFile));
     }
 }

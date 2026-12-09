@@ -14,6 +14,8 @@
  */
 package com.soberlemur.webp.internal.lossy.dsp;
 
+import com.soberlemur.webp.internal.Uint64;
+
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.VP8_SSIM_KERNEL;
 
 /**
@@ -32,13 +34,6 @@ public final class Ssim {
 
     private Ssim() {
         // static kernels only
-    }
-
-    /**
-     * @return the uint64 {@code v} converted to double, as C does
-     */
-    private static double unsignedToDouble(long v) {
-        return v >= 0 ? (double) v : ((double) ((v >>> 1) | (v & 1))) * 2.0;
     }
 
     /**
@@ -65,7 +60,7 @@ public final class Ssim {
             final long denS = (sxx + syy + c2) >>> 8;
             final long fnum = (2 * xmym + c1) * numS;
             final long fden = (xmxm + ymym + c1) * denS;
-            r = unsignedToDouble(fnum) / unsignedToDouble(fden);
+            r = Uint64.toDouble(fnum) / Uint64.toDouble(fden);
             assert r >= 0. && r <= 1.0;
         }
         return r;

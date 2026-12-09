@@ -18,13 +18,9 @@
  */
 package com.soberlemur.webp.imageio;
 
-import java.awt.color.ColorSpace;
-import java.awt.color.ICC_Profile;
 import java.awt.image.BufferedImage;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
-import java.util.HexFormat;
-import java.util.zip.Deflater;
 
 import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.metadata.IIOMetadataNode;
@@ -38,80 +34,22 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static com.soberlemur.webp.imageio.IccProfiles.RGB;
+import static com.soberlemur.webp.imageio.IccProfiles.deflate;
 import static com.soberlemur.webp.imageio.MetadataFiles.PNG_FORMAT;
 import static com.soberlemur.webp.imageio.MetadataFiles.ascii;
 import static com.soberlemur.webp.imageio.MetadataFiles.png;
 import static com.soberlemur.webp.imageio.MetadataFiles.read;
+import static com.soberlemur.webp.imageio.PngChunks.exif;
+import static com.soberlemur.webp.imageio.PngChunks.iccp;
+import static com.soberlemur.webp.imageio.PngChunks.ihdr;
+import static com.soberlemur.webp.imageio.PngChunks.rawProfile;
+import static com.soberlemur.webp.imageio.PngChunks.text;
 
 class PngMetadataExtractorTest {
 
     private static final byte[] EXIF = ascii("MM\0*\0\0\0\10\0\0");
     private static final String XMP = "<x:xmpmeta xmlns:x='adobe:ns:meta/'>è</x:xmpmeta>";
-    private static final byte[] ICC = ICC_Profile.getInstance(ColorSpace.CS_LINEAR_RGB).getData();
-
-    private static IIOMetadataNode node(String name, Object userObject) {
-        var node = new IIOMetadataNode(name);
-        node.setUserObject(userObject);
-        return node;
-    }
-
-    private static IIOMetadataNode exif(byte[] exif) {
-        var chunks = new IIOMetadataNode("UnknownChunks");
-        var chunk = node("UnknownChunk", exif);
-        chunk.setAttribute("type", "eXIf");
-        chunks.appendChild(chunk);
-        return chunks;
-    }
-
-    private static IIOMetadataNode iccp(byte[] compressed) {
-        var iccp = node("iCCP", compressed);
-        iccp.setAttribute("profileName", "profile");
-        iccp.setAttribute("compressionMethod", "deflate");
-        return iccp;
-    }
-
-    private static IIOMetadataNode ihdr(String colorType) {
-        var ihdr = new IIOMetadataNode("IHDR");
-        ihdr.setAttribute("colorType", colorType);
-        return ihdr;
-    }
-
-    private static byte[] deflate(byte[] data) {
-        var deflater = new Deflater();
-        deflater.setInput(data);
-        deflater.finish();
-        var buffer = new byte[data.length + 64];
-        var size = deflater.deflate(buffer);
-        deflater.end();
-        return Arrays.copyOf(buffer, size);
-    }
-
-    /**
-     * @return a tEXt, zTXt or iTXt chunk with one text, with the attributes the JDK writer needs
-     */
-    private static IIOMetadataNode text(String chunk, String keyword, String text) {
-        var container = new IIOMetadataNode(chunk);
-        var entry = new IIOMetadataNode(chunk + "Entry");
-        entry.setAttribute("keyword", keyword);
-        entry.setAttribute(chunk.equals("tEXt") ? "value" : "text", text);
-        entry.setAttribute("compressionMethod", chunk.equals("iTXt") ? "0" : "deflate");
-        entry.setAttribute("compressionFlag", "FALSE");
-        entry.setAttribute("languageTag", "");
-        entry.setAttribute("translatedKeyword", "");
-        container.appendChild(entry);
-        return container;
-    }
-
-    /**
-     * @return the payload as ImageMagick writes a raw profile: '\n<name>\n<length>(%8lu)\n<hex payload>\n'
-     */
-    private static String rawProfile(String name, byte[] payload) {
-        var hex = new StringBuilder(HexFormat.of().formatHex(payload));
-        for (int i = 72; i < hex.length(); i += 73) {
-            hex.insert(i, '\n');
-        }
-        return "\n%s\n%8d\n%s\n".formatted(name, payload.length, hex);
-    }
 
     /**
      * @return the payloads of a tree with these chunks, and an RGB IHDR chunk unless they have one
@@ -130,25 +68,25 @@ class PngMetadataExtractorTest {
     @Test
     void takesTheExifIccAndXmpOfAPngFile() throws Exception {
         var file = png(root -> {
-            root.appendChild(iccp(deflate(ICC)));
+            root.appendChild(iccp(deflate(RGB)));
             root.appendChild(text("iTXt", "XML:com.adobe.xmp", XMP));
             root.appendChild(exif(EXIF));
         });
         var type = ImageTypeSpecifier.createFromBufferedImageType(BufferedImage.TYPE_INT_RGB);
         var metadata = new WebPImageWriter(new WebPImageWriterSpi()).convertImageMetadata(read(file), type, null);
         assertThat(metadata.exif()).isEqualTo(EXIF);
-        assertThat(metadata.icc()).isEqualTo(ICC);
+        assertThat(metadata.icc()).isEqualTo(RGB);
         assertThat(metadata.xmp()).isEqualTo(XMP.getBytes(StandardCharsets.UTF_8));
     }
 
     @Test
     void rawProfilesAreDecoded() throws Exception {
         var file = png(root -> {
-            root.appendChild(text("tEXt", "Raw profile type exif", rawProfile("exif", ICC)));
+            root.appendChild(text("tEXt", "Raw profile type exif", rawProfile("exif", RGB)));
             root.appendChild(text("zTXt", "Raw profile type xmp", rawProfile("xmp", EXIF)));
         });
         var metadata = PngMetadataExtractor.extractMetadataFromPng(read(file).getAsTree(PNG_FORMAT));
-        assertThat(metadata.exif()).isEqualTo(ICC);
+        assertThat(metadata.exif()).isEqualTo(RGB);
         assertThat(metadata.xmp()).isEqualTo(EXIF);
     }
 
@@ -160,7 +98,7 @@ class PngMetadataExtractorTest {
 
     @Test
     void theExifChunkIsPreferredAndTheFirstTextWins() {
-        var metadata = extract(exif(EXIF), text("iTXt", "XML:com.adobe.xmp", "first"), text("tEXt", "Raw profile type exif", rawProfile("exif", ICC)),
+        var metadata = extract(exif(EXIF), text("iTXt", "XML:com.adobe.xmp", "first"), text("tEXt", "Raw profile type exif", rawProfile("exif", RGB)),
                 text("tEXt", "XML:com.adobe.xmp", "second"));
         assertThat(metadata.exif()).isEqualTo(EXIF);
         assertThat(metadata.xmp()).isEqualTo(ascii("first"));
@@ -176,20 +114,20 @@ class PngMetadataExtractorTest {
     @Test
     void aCorruptIccProfileIsIgnored() {
         assertThat(extract(iccp(new byte[] { 1, 2, 3 })).icc()).isNull();
-        assertThat(extract(iccp(Arrays.copyOf(deflate(ICC), 20))).icc()).isNull();
+        assertThat(extract(iccp(Arrays.copyOf(deflate(RGB), 20))).icc()).isNull();
     }
 
     @ParameterizedTest
     @CsvSource({ "RGB, true", "Palette, true", "RGBAlpha, true", "Grayscale, false", "GrayAlpha, false" })
     void anRgbProfileNeedsAColorImage(String colorType, boolean kept) {
-        assertThat(extract(ihdr(colorType), iccp(deflate(ICC))).icc()).isEqualTo(kept ? ICC : null);
+        assertThat(extract(ihdr(colorType), iccp(deflate(RGB))).icc()).isEqualTo(kept ? RGB : null);
     }
 
     @Test
     @DisplayName("Without the IHDR chunk there is no colour type, and libpng reads no profile")
     void theProfileNeedsTheIhdrChunk() {
         var root = new IIOMetadataNode(PNG_FORMAT);
-        root.appendChild(iccp(deflate(ICC)));
+        root.appendChild(iccp(deflate(RGB)));
         assertThat(PngMetadataExtractor.extractMetadataFromPng(root).icc()).isNull();
     }
 

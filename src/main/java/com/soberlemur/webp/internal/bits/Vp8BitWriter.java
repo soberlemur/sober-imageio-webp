@@ -64,8 +64,19 @@ public final class Vp8BitWriter {
         this(MAX_BUFFER_SIZE);
     }
 
-    Vp8BitWriter(int maxBufferSize) {
+    /**
+     * @param maxBufferSize the size the buffer can't exceed: past it the writer sets its error flag, as C's does when an
+     *                      allocation fails
+     */
+    public Vp8BitWriter(int maxBufferSize) {
         this.maxBufferSize = maxBufferSize;
+    }
+
+    /**
+     * @return the size the buffer can't exceed
+     */
+    public int maxBufferSize() {
+        return maxBufferSize;
     }
 
     /**

@@ -89,7 +89,49 @@ class LossyGoldenTest {
         for (String options : FAST_PROBE_OPTIONS) {
             cases.add(spec(Kind.GRADIENT_RGB, 240, 224, 9, options));
         }
+        cases.addAll(branchCases());
         return cases;
+    }
+
+    /**
+     * @return cases for branches the cases above miss
+     */
+    private static List<Case> branchCases() {
+        return List.of( //
+                // AssignSegments with a single segment
+                spec(Kind.GRADIENT_RGB, 61, 37, 7, "-q 75 -m 1 -segments 1"),
+                // GetILevel with a sharpness from 1 to 4
+                spec(Kind.NOISE_RGB, 61, 37, 7, "-q 75 -m 4 -af -sharpness 2"),
+                // VP8StoreFilterStats with levels past the last one
+                spec(Kind.NOISE_RGB, 61, 37, 7, "-q 10 -m 4 -af"),
+                // the filter enabled by autofilter alone
+                spec(Kind.NOISE_RGB, 61, 37, 7, "-q 75 -m 4 -f 0 -af"),
+                // QualityToJPEGCompression with an alpha above 0.85
+                spec(Kind.GRADIENT_RGB, 61, 37, 7, "-q 75 -m 0 -jpeg_like"),
+                // SimplifySegments moving a segment after merging two
+                spec(Kind.GRADIENT_RGB, 61, 37, 7, "-q 98 -m 4 -sns 100"),
+                // a target with methods 0 and 1: no fast probe, RD_OPT_BASIC without intra 4x4
+                spec(Kind.GRADIENT_RGB, 61, 37, 7, "-size 1000 -m 0"),
+                // StatLoop and VP8EncTokenLoop with passes but no target
+                spec(Kind.GRADIENT_RGB, 61, 37, 7, "-q 75 -m 2 -pass 2"),
+                spec(Kind.GRADIENT_RGB, 61, 37, 7, "-q 75 -m 4 -pass 2"),
+                // a target with max_i4_header_bits 0
+                spec(Kind.GRADIENT_RGB, 61, 37, 7, "-size 2000 -m 2 -partition_limit 100 -pass 3"),
+                spec(Kind.GRADIENT_RGB, 61, 37, 7, "-size 2000 -m 4 -partition_limit 100 -pass 3"),
+                // intra 4x4 refused for its header bits
+                spec(Kind.NOISE_RGB, 61, 37, 7, "-q 90 -m 4 -partition_limit 95"),
+                // error diffusion turned on by the passes above quality 98
+                spec(Kind.GRADIENT_RGB, 61, 37, 7, "-q 100 -m 4 -pass 2"),
+                // VP8EncTokenLoop refreshing the probabilities after more than MIN_COUNT macroblocks
+                spec(Kind.GRADIENT_RGB, 512, 384, 9, "-q 75 -m 4"),
+                // ResetAfterSkip with intra 4x4 macroblocks
+                spec(Kind.SOLID, 61, 37, 7, "-q 95 -m 0"),
+                // a skippable macroblock in VP8EncLoop when the skip probability is not used
+                spec(Kind.GRADIENT_RGB, 256, 192, 7, "-q 20 -m 2"),
+                // PickBestIntra16 on a flat source with non-flat coefficients (a padded macroblock next to a gradient)
+                spec(Kind.GRADIENT_RGBA, 17, 2, 7, "-q 95 -m 4"),
+                // a PSNR search on a picture that the stat loop reconstructs exactly
+                spec(Kind.GRADIENT_RGB, 1, 1, 11, "-psnr 40 -m 2"));
     }
 
     static Stream<Arguments> goldenCases() {

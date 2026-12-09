@@ -241,7 +241,7 @@ final class TokenBuffer {
                 }
             }
         }
-        if (finalPass) {
+        if (finalPass) {  // always true: VP8EmitTokens is only called for the final pass
             pages.clear();
         }
     }

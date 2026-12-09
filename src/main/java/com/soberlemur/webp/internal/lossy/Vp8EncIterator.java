@@ -182,6 +182,7 @@ final class Vp8EncIterator {
      * @libwebp src/enc/iterator_enc.c VP8IteratorProgress
      */
     void progress(int delta) throws WebPEncodingException {
+        // the callers never pass 0, and countDown0, a macroblock count, is never 0
         if (delta != 0 && enc.progress().hook() != null) {
             final int done = countDown0 - countDown;
             final int percent = (countDown0 <= 0) ? percent0 : percent0 + delta * done / countDown0;
@@ -549,13 +550,6 @@ final class Vp8EncIterator {
         return yuvP;
     }
 
-    /**
-     * @return the index of the current macroblock in the encoder's mb info arrays
-     */
-    int mb() {
-        return mb;
-    }
-
     int mbType() {
         return enc.mbType()[mb];
     }
@@ -570,10 +564,6 @@ final class Vp8EncIterator {
 
     int mbSegment() {
         return enc.mbSegment()[mb];
-    }
-
-    int mbAlpha() {
-        return enc.mbAlpha()[mb] & 0xff;
     }
 
     void mbAlpha(int alpha) {

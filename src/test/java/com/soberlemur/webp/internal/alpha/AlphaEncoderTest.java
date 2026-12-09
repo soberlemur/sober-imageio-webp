@@ -31,6 +31,7 @@ import static com.soberlemur.webp.internal.alpha.AlphaFilters.WEBP_FILTER_BEST;
 import static com.soberlemur.webp.internal.alpha.AlphaFilters.WEBP_FILTER_FAST;
 import static com.soberlemur.webp.internal.alpha.AlphaFilters.WEBP_FILTER_HORIZONTAL;
 import static com.soberlemur.webp.internal.alpha.AlphaFilters.WEBP_FILTER_NONE;
+import static com.soberlemur.webp.internal.bits.BufferLimits.MAX_BUFFER_SIZE;
 
 class AlphaEncoderTest {
 
@@ -55,7 +56,7 @@ class AlphaEncoderTest {
     }
 
     private static byte[] compress(WebPConfig config, byte[] alpha, EncodeStats stats) throws Exception {
-        return AlphaEncoder.compressAlpha(config, AlphaTestImages.picture(WIDTH, HEIGHT, alpha), stats, new long[1]);
+        return AlphaEncoder.compressAlpha(config, AlphaTestImages.picture(WIDTH, HEIGHT, alpha), stats, new long[1], MAX_BUFFER_SIZE);
     }
 
     private static WebPConfig.Builder config() {
@@ -144,7 +145,7 @@ class AlphaEncoderTest {
     void uncompressedTrialStoresTheFilteredPlane() throws Exception {
         var alpha = noise(6);
         var filtered = new byte[alpha.length];
-        var trial = new FilterTrial();
+        var trial = new FilterTrial(MAX_BUFFER_SIZE);
         assertThat(AlphaEncoder.encodeAlphaInternal(alpha, WIDTH, HEIGHT, 0, WEBP_FILTER_HORIZONTAL, false, 4, new byte[alpha.length], trial))
                 .isTrue();
         AlphaFilters.webPFilters(WEBP_FILTER_HORIZONTAL, alpha, WIDTH, HEIGHT, WIDTH, filtered);

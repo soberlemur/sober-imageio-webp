@@ -4,6 +4,72 @@ Reference: libwebp `940c869211dd8d93ab593df546db75f47dfb86b3`, built by `tools/r
 `-DWEBP_ENABLE_SIMD=OFF -O2 -ffp-contract=off` (gcc 13.3, glibc 2.39, cmake 3.31.6), run with glibc's portable libm
 variant (`GLIBC_TUNABLES=glibc.cpu.hwcaps=-AVX2,-FMA`).
 
+## Phase 6: closing the gaps of phases 4 and 5 (2026-12-09)
+
+### Done
+
+- **Partition #0 overflow** (`Partition0LimitTest`): the default build encodes a 3968×3968 noise picture at
+  `-q 100 -m 1`, whose partition #0 passes 512 KB and ends in `PARTITION0_OVERFLOW`; live, libwebp fails on it too.
+  Starting over needs `RD_OPT_BASIC` and about 16 million pixels, so the two cases that do it run live only, byte for
+  byte against the harness: 4096×4096 at `-q 100 -m 4 -low_memory` halves `max_i4_header_bits` twice in `StatLoop`,
+  5632×5632 at `-q 70 -m 3` once in `VP8EncTokenLoop`.
+- **Out of memory:** every buffer of an encode takes the limit of the output `MemoryWriter`, as all of libwebp's
+  allocations share `WEBP_MAX_ALLOCABLE_MEMORY`. `OutOfMemoryTest` (19 tests) makes each token partition fail while
+  it grows and while it finishes, and fails partition #0, the token loop, the alpha stream, the uncompressed alpha
+  payload and the lossless stream: each ends in `OUT_OF_MEMORY` with nothing written. The few writer checks that can't
+  fail say so in the code.
+- **Statistics and progress in the default build:** each of the 413 lossy and lossless goldens has an `<id>.stats`
+  file (the harness's `--stats` lines and the progress sequence, about 200 KB in all), compared in the default build.
+  The lossless statistics, never compared with libwebp before, all matched.
+- **`Wdmp.putInts`/`putLongs`** rewind the buffer, and `LossyDspReferenceTest` no longer needs its workaround
+  (`WdmpTest`).
+- **Branches of the lossy core:** 95.2% covered by the default build, up from 89.5%. 18 new lossy goldens
+  (`LossyGoldenTest.branchCases`, 241 cases in all) reach branches the others missed, among them a skipped intra 4×4
+  macroblock, a skippable macroblock with the skip probability off, a flat macroblock next to a gradient, a JPEG-like
+  alpha above 0.85, a segment moved after a merge, passes without a target, and targets with methods 0 to 2. Of the
+  72 branches still missed, 29 are the failing side of `assert`s. The others are:
+  - unreachable, with a comment in the code saying why (for example `i4x4_lf_delta`, which libwebp leaves at 0, and
+    `tlambda`, which `CheckLambdaValue` keeps at 1 or more);
+  - live only: starting over after a partition #0 overflow;
+  - reachable only with pictures of tens of millions of pixels: a 16 MB token partition (`PARTITION_OVERFLOW`) and the
+    intra 4×4 header limit of method 2.
+
+  Unused code removed: `Costs.entropyCost` and `levelFixedCost` and `Trellis.zigzag` (their tags moved to the tables
+  they read), `Vp8EncProba.dirty()`, `Vp8EncIterator.mb()` and `mbAlpha()`, `Vp8Encoder.alphaData(byte[], int)`.
+- **`Uint64`:** the C conversion from `uint64_t` to `double`, shared by `Ssim` and `HistogramClustering`
+  (`Uint64Test`).
+- **`MetadataWriter`:** `FILE_TOO_BIG` is reached through a package-private payload limit, and `BAD_WRITE` through a
+  writer that runs out of space (`MetadataWriterTest`).
+- **PNG metadata against cwebp:** `tools/reference/build.sh` builds libpng 1.6.43 (`-Dlibpng.dir`, or a clone) and
+  `bin/cwebp_png`, cwebp linked with it. The live `PngMetadataReferenceTest` (579 cases, 5 seconds) compares the
+  payloads the writer takes from JDK-written PNG files with cwebp's: every libpng rejection and warning-only case,
+  profiles on RGB, RGBA, palette and gray images, the zlib cases, 500 profiles with random bytes in the header and tag
+  table (194 kept, 306 dropped), `eXIf` byte order marks and duplicates, raw profiles, XMP texts, NULs and malformed
+  raw profiles. All match. The profile and chunk builders moved to `IccProfiles` and `PngChunks`, which the unit tests
+  share.
+- 2,580 tests in the default build. The whole live profile passed: 4,014 tests, the default ones included, in 3.5
+  minutes, with one skipped (`LosslessCorpusTest`, which needs `-Dwebp.corpus.dir`). Coverage of
+  `com.soberlemur.webp.internal`: 99.2% lines, 95.7% branches; of `com.soberlemur.webp.imageio`: 99.1% lines, 92.9% branches.
+
+### Matches libwebp byte for byte
+
+| What | Evidence |
+|---|---|
+| Starting over after a partition #0 overflow, in `StatLoop` and `VP8EncTokenLoop`, and the overflow itself | 3 live cases against the harness and libwebp; the overflow also in the default build |
+| Statistics and progress sequence of every lossy and lossless golden | 413 `.stats` files, default build |
+| The 18 branch cases | lossy goldens, default build |
+| The payloads taken from PNG files | 579 live cases against `cwebp_png` |
+
+### Not done, or done differently
+
+- Starting over after a partition #0 overflow is tested live only: it needs about 16 million pixels and 15 to 25
+  seconds per case.
+- `PARTITION_OVERFLOW` and the intra 4×4 header limit of method 2 have no test: they need pictures of tens of
+  millions of pixels.
+- The PNG live test leaves out the known differences of phase 5: texts of one keyword in chunks of different types,
+  whose file order the JDK's tree loses (the first run of the test hit it), a zlib window smaller than the data uses,
+  and an empty `iCCP`.
+
 ## Phase 5: ICC, EXIF and XMP metadata (2026-12-08)
 
 ### Done

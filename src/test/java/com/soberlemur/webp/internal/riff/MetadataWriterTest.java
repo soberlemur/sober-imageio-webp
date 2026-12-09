@@ -21,7 +21,13 @@ package com.soberlemur.webp.internal.riff;
 import java.util.Arrays;
 import java.util.List;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import com.soberlemur.webp.WebPEncodingException;
+import com.soberlemur.webp.internal.bits.MemoryWriter;
+import com.soberlemur.webp.internal.bits.TestWriters;
 import com.soberlemur.webp.testing.CwebpArgs;
 import com.soberlemur.webp.testing.MetadataReferences;
 import com.soberlemur.webp.testing.ReferenceEncodes;
@@ -32,6 +38,8 @@ import com.soberlemur.webp.testing.TestImages.Kind;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static com.soberlemur.webp.WebPEncodingError.BAD_WRITE;
+import static com.soberlemur.webp.WebPEncodingError.FILE_TOO_BIG;
 import static com.soberlemur.webp.internal.FormatConstants.ALPHA_FLAG;
 import static com.soberlemur.webp.internal.FormatConstants.EXIF_FLAG;
 import static com.soberlemur.webp.internal.FormatConstants.ICCP_FLAG;
@@ -52,6 +60,12 @@ class MetadataWriterTest {
 
     private static byte[] write(byte[] webp, Metadata metadata, int keep) throws Exception {
         return MetadataReferences.withMetadata(webp, WIDTH, HEIGHT, metadata, keep);
+    }
+
+    private static MemoryWriter image(byte[] webp) {
+        var image = new MemoryWriter();
+        image.write(webp, 0, webp.length);
+        return image;
     }
 
     private static List<String> fourCcs(RiffChunks riff) {
@@ -129,5 +143,32 @@ class MetadataWriterTest {
     @Test
     void anInputShorterThanTheHeadersIsRejected() {
         assertThatThrownBy(() -> write(new byte[19], PAYLOADS, METADATA_ALL)).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    @DisplayName("Metadata that takes the RIFF payload past the container limit fails with FILE_TOO_BIG, and nothing is written")
+    void theContainerLimitIsChecked() throws Exception {
+        var webp = encode(Kind.GRADIENT_RGB, "-lossless");
+        var exif = new Metadata(PAYLOADS.exif(), null, null);
+        // as cwebp counts it: the RIFF payload of the image and the EXIF chunk, without the VP8X chunk
+        long payload = webp.length - 8 + 8 + PAYLOADS.exif().length;
+        var file = new MemoryWriter();
+        assertThatThrownBy(() -> new MetadataWriter(file, payload - 1).writeWebPWithMetadata(WIDTH, HEIGHT, image(webp), exif, METADATA_ALL))
+                .isInstanceOfSatisfying(WebPEncodingException.class, e -> assertThat(e.error()).isEqualTo(FILE_TOO_BIG));
+        assertThat(file.size()).isZero();
+
+        new MetadataWriter(file, payload).writeWebPWithMetadata(WIDTH, HEIGHT, image(webp), exif, METADATA_ALL);
+        assertThat(Arrays.copyOf(file.mem(), file.size())).isEqualTo(write(webp, exif, METADATA_ALL));
+    }
+
+    @ParameterizedTest(name = "{0} bytes short")
+    @ValueSource(ints = { 1, 6, 100 })
+    @DisplayName("An output that can't take the file fails with BAD_WRITE")
+    void aFailedWriteIsABadWrite(int missing) throws Exception {
+        var webp = encode(Kind.GRADIENT_RGB, "-lossless");
+        // 1 byte short fails on the padding of the XMP chunk, 6 on its payload
+        var file = TestWriters.memoryWriter(write(webp, PAYLOADS, METADATA_ALL).length - missing);
+        assertThatThrownBy(() -> new MetadataWriter(file).writeWebPWithMetadata(WIDTH, HEIGHT, image(webp), PAYLOADS, METADATA_ALL))
+                .isInstanceOfSatisfying(WebPEncodingException.class, e -> assertThat(e.error()).isEqualTo(BAD_WRITE));
     }
 }
