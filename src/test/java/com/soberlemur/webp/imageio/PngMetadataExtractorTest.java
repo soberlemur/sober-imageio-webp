@@ -34,8 +34,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static com.soberlemur.webp.imageio.IccProfiles.RGB;
 import static com.soberlemur.webp.imageio.IccProfiles.deflate;
 import static com.soberlemur.webp.imageio.MetadataFiles.PNG_FORMAT;
@@ -47,6 +45,8 @@ import static com.soberlemur.webp.imageio.PngChunks.iccp;
 import static com.soberlemur.webp.imageio.PngChunks.ihdr;
 import static com.soberlemur.webp.imageio.PngChunks.rawProfile;
 import static com.soberlemur.webp.imageio.PngChunks.text;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class PngMetadataExtractorTest {
 

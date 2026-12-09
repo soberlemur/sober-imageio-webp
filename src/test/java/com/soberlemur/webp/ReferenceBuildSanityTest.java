@@ -18,15 +18,15 @@
  */
 package com.soberlemur.webp;
 
+import com.soberlemur.webp.testing.Harness;
+import com.soberlemur.webp.testing.TestImages;
+import com.soberlemur.webp.testing.TestImages.Kind;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import com.soberlemur.webp.testing.Harness;
-import com.soberlemur.webp.testing.TestImages;
-import com.soberlemur.webp.testing.TestImages.Kind;
 
 import java.io.IOException;
 import java.nio.file.Files;

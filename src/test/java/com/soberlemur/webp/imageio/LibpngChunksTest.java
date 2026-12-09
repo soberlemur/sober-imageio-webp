@@ -27,7 +27,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static com.soberlemur.webp.imageio.IccProfiles.GRAY;
 import static com.soberlemur.webp.imageio.IccProfiles.RGB;
 import static com.soberlemur.webp.imageio.IccProfiles.TAG_COUNT;
@@ -36,6 +35,7 @@ import static com.soberlemur.webp.imageio.IccProfiles.followedByAnInvalidBlock;
 import static com.soberlemur.webp.imageio.IccProfiles.resized;
 import static com.soberlemur.webp.imageio.IccProfiles.withInt;
 import static com.soberlemur.webp.imageio.IccProfiles.withSignature;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class LibpngChunksTest {
 

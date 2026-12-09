@@ -27,14 +27,14 @@ import java.util.Map;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.params.provider.Arguments;
 import com.soberlemur.webp.WebPEncodingException;
-import com.soberlemur.webp.internal.bits.MemoryWriter;
 import com.soberlemur.webp.internal.EncodeStats;
 import com.soberlemur.webp.internal.Progress;
+import com.soberlemur.webp.internal.bits.MemoryWriter;
 import com.soberlemur.webp.internal.encode.WebPEncoder;
 import com.soberlemur.webp.internal.picture.ArgbPicture;
 import com.soberlemur.webp.testing.TestImages.Kind;
+import org.junit.jupiter.params.provider.Arguments;
 
 import static java.util.stream.Collectors.joining;
 import static org.assertj.core.api.Assertions.assertThat;

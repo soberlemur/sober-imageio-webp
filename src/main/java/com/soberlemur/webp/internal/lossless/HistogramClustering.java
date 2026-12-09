@@ -15,8 +15,8 @@
 package com.soberlemur.webp.internal.lossless;
 
 import com.soberlemur.webp.WebPEncodingException;
-import com.soberlemur.webp.internal.Uint64;
 import com.soberlemur.webp.internal.Progress;
+import com.soberlemur.webp.internal.Uint64;
 import com.soberlemur.webp.internal.lossless.dsp.BitEntropy;
 import com.soberlemur.webp.internal.lossless.dsp.VectorOps;
 

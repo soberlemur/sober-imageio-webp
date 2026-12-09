@@ -25,20 +25,20 @@ import java.util.stream.IntStream;
 import javax.imageio.IIOException;
 import javax.imageio.ImageWriteParam;
 
+import com.soberlemur.webp.WebPConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import com.soberlemur.webp.WebPConfig;
 
+import static com.soberlemur.webp.imageio.WebPWriteParam.LOSSLESS;
+import static com.soberlemur.webp.imageio.WebPWriteParam.LOSSY;
 import static javax.imageio.ImageWriteParam.MODE_COPY_FROM_METADATA;
 import static javax.imageio.ImageWriteParam.MODE_DEFAULT;
 import static javax.imageio.ImageWriteParam.MODE_DISABLED;
 import static javax.imageio.ImageWriteParam.MODE_EXPLICIT;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static com.soberlemur.webp.imageio.WebPWriteParam.LOSSLESS;
-import static com.soberlemur.webp.imageio.WebPWriteParam.LOSSY;
 
 class WebPWriteParamTest {
 

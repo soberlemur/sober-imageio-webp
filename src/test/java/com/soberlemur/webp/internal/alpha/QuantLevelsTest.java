@@ -20,8 +20,8 @@ package com.soberlemur.webp.internal.alpha;
 
 import java.util.stream.IntStream;
 
-import org.junit.jupiter.api.Test;
 import com.soberlemur.webp.testing.SplitMix64;
+import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

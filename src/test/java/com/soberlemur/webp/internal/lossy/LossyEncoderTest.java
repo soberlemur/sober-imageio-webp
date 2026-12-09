@@ -20,10 +20,6 @@ package com.soberlemur.webp.internal.lossy;
 
 import java.util.ArrayList;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import com.soberlemur.webp.WebPConfig;
 import com.soberlemur.webp.WebPEncodingError;
 import com.soberlemur.webp.WebPEncodingException;
@@ -32,6 +28,10 @@ import com.soberlemur.webp.internal.encode.WebPEncoder;
 import com.soberlemur.webp.internal.picture.ArgbPicture;
 import com.soberlemur.webp.testing.TestImages;
 import com.soberlemur.webp.testing.TestImages.Kind;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

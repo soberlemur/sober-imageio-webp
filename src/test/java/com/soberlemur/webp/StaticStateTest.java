@@ -18,13 +18,13 @@
  */
 package com.soberlemur.webp;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import com.soberlemur.webp.internal.bits.MemoryWriter;
 import com.soberlemur.webp.internal.bits.Vp8BitWriter;
 import com.soberlemur.webp.internal.bits.Vp8lBitWriter;
 import com.soberlemur.webp.internal.riff.LossyHeaders;
 import com.soberlemur.webp.internal.riff.RiffWriter;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.lang.reflect.Array;

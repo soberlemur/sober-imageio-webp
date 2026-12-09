@@ -21,10 +21,6 @@ package com.soberlemur.webp.internal.riff;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import com.soberlemur.webp.WebPEncodingException;
 import com.soberlemur.webp.internal.bits.MemoryWriter;
 import com.soberlemur.webp.internal.bits.TestWriters;
@@ -35,9 +31,11 @@ import com.soberlemur.webp.testing.RiffChunks;
 import com.soberlemur.webp.testing.RiffChunks.Chunk;
 import com.soberlemur.webp.testing.TestImages;
 import com.soberlemur.webp.testing.TestImages.Kind;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static com.soberlemur.webp.WebPEncodingError.BAD_WRITE;
 import static com.soberlemur.webp.WebPEncodingError.FILE_TOO_BIG;
 import static com.soberlemur.webp.internal.FormatConstants.ALPHA_FLAG;
@@ -47,6 +45,8 @@ import static com.soberlemur.webp.internal.FormatConstants.XMP_FLAG;
 import static com.soberlemur.webp.internal.riff.MetadataWriter.METADATA_ALL;
 import static com.soberlemur.webp.internal.riff.MetadataWriter.METADATA_EXIF;
 import static com.soberlemur.webp.internal.riff.MetadataWriter.METADATA_ICC;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class MetadataWriterTest {
 

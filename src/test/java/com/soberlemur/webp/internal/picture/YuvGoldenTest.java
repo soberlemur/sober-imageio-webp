@@ -28,13 +28,6 @@ import java.util.List;
 import java.util.stream.Stream;
 import java.util.zip.CRC32;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import com.soberlemur.webp.internal.picture.YuvCase.Mode;
 import com.soberlemur.webp.internal.picture.YuvCase.Planes;
 import com.soberlemur.webp.internal.picture.YuvCase.Source;
@@ -42,6 +35,13 @@ import com.soberlemur.webp.testing.Golden;
 import com.soberlemur.webp.testing.Harness;
 import com.soberlemur.webp.testing.Pam;
 import com.soberlemur.webp.testing.Wdmp;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

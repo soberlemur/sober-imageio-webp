@@ -18,12 +18,6 @@
  */
 package com.soberlemur.webp.internal.riff;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 import com.soberlemur.webp.WebPEncodingException;
 import com.soberlemur.webp.internal.bits.MemoryWriter;
 import com.soberlemur.webp.internal.bits.Vp8lBitWriter;
@@ -32,6 +26,12 @@ import com.soberlemur.webp.testing.Harness;
 import com.soberlemur.webp.testing.RiffChunks;
 import com.soberlemur.webp.testing.TestImages;
 import com.soberlemur.webp.testing.TestImages.Kind;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -39,11 +39,11 @@ import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.function.Predicate;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static com.soberlemur.webp.internal.FormatConstants.CHUNK_HEADER_SIZE;
 import static com.soberlemur.webp.internal.FormatConstants.TAG_SIZE;
 import static com.soberlemur.webp.internal.FormatConstants.VP8X_CHUNK_SIZE;
 import static com.soberlemur.webp.internal.FormatConstants.VP8_FRAME_HEADER_SIZE;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Rebuilds files encoded by libwebp from their chunk payloads with {@link RiffWriter} and requires identical bytes: the

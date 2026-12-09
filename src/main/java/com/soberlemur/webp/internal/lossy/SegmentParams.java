@@ -18,8 +18,8 @@ import com.soberlemur.webp.FilterType;
 import com.soberlemur.webp.internal.lossy.dsp.Vp8Matrix;
 
 import static com.soberlemur.webp.internal.lossy.Vp8Constants.NUM_MB_SEGMENTS;
-import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.QFIX;
 import static com.soberlemur.webp.internal.lossy.Vp8Constants.bias;
+import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.QFIX;
 
 /**
  * Segment quantizers, quantization matrices, lambdas and filter strengths for a quality.

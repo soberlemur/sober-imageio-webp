@@ -24,24 +24,24 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
+import com.soberlemur.webp.internal.EncodeStats;
+import com.soberlemur.webp.testing.CwebpArgs;
+import com.soberlemur.webp.testing.Harness;
+import com.soberlemur.webp.testing.TestImages;
+import com.soberlemur.webp.testing.TestImages.Kind;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import com.soberlemur.webp.internal.EncodeStats;
-import com.soberlemur.webp.testing.CwebpArgs;
-import com.soberlemur.webp.testing.Harness;
-import com.soberlemur.webp.testing.TestImages;
-import com.soberlemur.webp.testing.TestImages.Kind;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static com.soberlemur.webp.testing.ReferenceEncodes.assertMatches;
 import static com.soberlemur.webp.testing.ReferenceEncodes.encode;
 import static com.soberlemur.webp.testing.ReferenceEncodes.randomCases;
 import static com.soberlemur.webp.testing.ReferenceEncodes.references;
 import static com.soberlemur.webp.testing.ReferenceEncodes.statsLines;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Live comparison of the lossy encoder with the libwebp harness on synthetic images of random sizes

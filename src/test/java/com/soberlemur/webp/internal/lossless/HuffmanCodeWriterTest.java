@@ -20,10 +20,10 @@ package com.soberlemur.webp.internal.lossless;
 
 import java.util.Arrays;
 
-import org.junit.jupiter.api.Test;
 import com.soberlemur.webp.internal.bits.Vp8lBitWriter;
 import com.soberlemur.webp.testing.LsbBitReader;
 import com.soberlemur.webp.testing.SplitMix64;
+import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

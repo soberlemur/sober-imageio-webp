@@ -21,15 +21,15 @@ package com.soberlemur.webp.internal.picture;
 import java.io.IOException;
 import java.nio.file.Path;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import com.soberlemur.webp.internal.picture.YuvCase.Mode;
 import com.soberlemur.webp.internal.picture.YuvCase.Planes;
 import com.soberlemur.webp.internal.picture.YuvCase.Source;
 import com.soberlemur.webp.testing.Harness;
 import com.soberlemur.webp.testing.SplitMix64;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

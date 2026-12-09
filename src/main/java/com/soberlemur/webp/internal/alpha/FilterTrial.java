@@ -14,8 +14,8 @@
  */
 package com.soberlemur.webp.internal.alpha;
 
-import com.soberlemur.webp.internal.bits.Vp8BitWriter;
 import com.soberlemur.webp.internal.EncodeStats;
+import com.soberlemur.webp.internal.bits.Vp8BitWriter;
 
 /**
  * Small struct to hold the result of a filter mode compression attempt. A new instance is in the state of an

@@ -53,6 +53,7 @@ structure, one for the tests, build and documentation. Every finding, with its d
 | No `.gitattributes`: the goldens could be altered by line-ending conversion | fixed: binary for `.webp`, `.alph`, `.gz`; LF for text |
 | The pom lacked `<url>`, `<scm>`, `<issueManagement>` and the third-party licences; builds weren't reproducible; some plugin versions came from Maven's defaults | fixed: the metadata, `project.build.outputTimestamp`, pinned plugins, and the enforcer requiring Maven 3.9 |
 | Mockito was a test dependency no test used | removed |
+| `autoPublish` was `true`: a deploy went public on Maven Central at once | fixed: `false`, so a deployment waits for a manual release in the Central Portal |
 | The coverage gate covered `internal` only | fixed: the whole bundle, 95% lines and 90% branches |
 | `KernelBenchmark` fed the kernels random coefficients, whose random signs made `quantizeBlock` look 5 times slower than C | fixed: both sides take the forward transforms of the blocks; new figures below |
 | The C times of `EncodeBenchmark` include process start and reading the PAM | measured and documented below |
@@ -100,10 +101,6 @@ The slow options barely change: 0.2 s is about 1% of the `-q 90 -m 6 -af` and lo
 
 - 2,599 tests in the default build and 4,033 in the live profile (3.7 minutes, one skipped as before), all passing
   with the output unchanged. Coverage of the whole library: 99.2% lines, 95.5% branches.
-
-### Open, for Sober Lemur to decide
-
-- `autoPublish` in the Central publishing plugin: whether a deploy publishes at once or waits for a manual release.
 
 ## Phase 7: speed (2026-12-09)
 

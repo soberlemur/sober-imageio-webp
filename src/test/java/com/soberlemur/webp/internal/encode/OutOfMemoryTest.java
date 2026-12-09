@@ -21,10 +21,6 @@ package com.soberlemur.webp.internal.encode;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import com.soberlemur.webp.WebPEncodingException;
 import com.soberlemur.webp.internal.bits.TestWriters;
 import com.soberlemur.webp.internal.picture.ArgbPicture;
@@ -35,10 +31,14 @@ import com.soberlemur.webp.testing.RiffChunks;
 import com.soberlemur.webp.testing.SplitMix64;
 import com.soberlemur.webp.testing.TestImages;
 import com.soberlemur.webp.testing.TestImages.Kind;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import static com.soberlemur.webp.WebPEncodingError.OUT_OF_MEMORY;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static com.soberlemur.webp.WebPEncodingError.OUT_OF_MEMORY;
 
 /**
  * Bit writers that can't grow, as when an allocation fails in libwebp, end the encode with OUT_OF_MEMORY before

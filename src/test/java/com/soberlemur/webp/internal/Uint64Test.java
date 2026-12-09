@@ -22,9 +22,9 @@ import java.math.BigDecimal;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
+import com.soberlemur.webp.testing.SplitMix64;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import com.soberlemur.webp.testing.SplitMix64;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

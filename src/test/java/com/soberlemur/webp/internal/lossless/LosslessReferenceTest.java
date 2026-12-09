@@ -22,14 +22,14 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 
+import com.soberlemur.webp.testing.CwebpArgs;
+import com.soberlemur.webp.testing.TestImages;
+import com.soberlemur.webp.testing.TestImages.Kind;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import com.soberlemur.webp.testing.CwebpArgs;
-import com.soberlemur.webp.testing.TestImages;
-import com.soberlemur.webp.testing.TestImages.Kind;
 
 import static com.soberlemur.webp.testing.ReferenceEncodes.assertMatches;
 import static com.soberlemur.webp.testing.ReferenceEncodes.encode;

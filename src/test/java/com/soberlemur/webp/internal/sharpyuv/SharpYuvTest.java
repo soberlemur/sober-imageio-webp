@@ -20,9 +20,9 @@ package com.soberlemur.webp.internal.sharpyuv;
 
 import java.util.Arrays;
 
+import com.soberlemur.webp.testing.Golden;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import com.soberlemur.webp.testing.Golden;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

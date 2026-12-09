@@ -22,6 +22,9 @@ import com.soberlemur.webp.internal.lossy.dsp.Vp8Matrix;
 import static com.soberlemur.webp.internal.lossy.Trellis.TYPE_CHROMA_A;
 import static com.soberlemur.webp.internal.lossy.Trellis.TYPE_I16_AC;
 import static com.soberlemur.webp.internal.lossy.Trellis.TYPE_I4_AC;
+import static com.soberlemur.webp.internal.lossy.Vp8Constants.U_OFF_ENC;
+import static com.soberlemur.webp.internal.lossy.Vp8Constants.Y_OFF_ENC;
+import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.BPS;
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.C8DC8;
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.C8HE8;
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.C8TM8;
@@ -40,10 +43,7 @@ import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.I4TM4;
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.I4VE4;
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.I4VL4;
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.I4VR4;
-import static com.soberlemur.webp.internal.lossy.Vp8Constants.U_OFF_ENC;
-import static com.soberlemur.webp.internal.lossy.Vp8Constants.Y_OFF_ENC;
 import static com.soberlemur.webp.internal.lossy.dsp.QuantizeDsp.quantDiv;
-import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.BPS;
 
 /**
  * Predictions in the cache, and the reconstruction of a block: difference, transform, quantize, back-transform, add.

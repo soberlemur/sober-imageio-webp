@@ -28,15 +28,15 @@ import java.util.stream.Stream;
 
 import javax.imageio.ImageIO;
 
+import com.soberlemur.webp.testing.CwebpArgs;
+import com.soberlemur.webp.testing.Pam;
+import com.soberlemur.webp.testing.ReferenceEncodes;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import com.soberlemur.webp.testing.CwebpArgs;
-import com.soberlemur.webp.testing.Pam;
-import com.soberlemur.webp.testing.ReferenceEncodes;
 
 /**
  * Encodes the images of a local corpus directory ({@code -Dwebp.corpus.dir}, PNG or JPEG decoded by ImageIO) with the

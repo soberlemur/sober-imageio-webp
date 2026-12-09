@@ -22,25 +22,25 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import com.soberlemur.webp.WebPEncodingException;
 import com.soberlemur.webp.testing.CwebpArgs;
 import com.soberlemur.webp.testing.Harness;
 import com.soberlemur.webp.testing.Pam;
 import com.soberlemur.webp.testing.TestImages;
 import com.soberlemur.webp.testing.TestImages.Kind;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static com.soberlemur.webp.WebPEncodingError.PARTITION0_OVERFLOW;
 import static com.soberlemur.webp.testing.ReferenceEncodes.assertMatches;
 import static com.soberlemur.webp.testing.ReferenceEncodes.encode;
 import static com.soberlemur.webp.testing.ReferenceEncodes.references;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * The limit of partition #0, which holds the prediction modes: 512 KB in the bitstream ({@code VP8_MAX_PARTITION0_SIZE}),

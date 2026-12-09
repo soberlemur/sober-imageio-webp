@@ -18,15 +18,15 @@
  */
 package com.soberlemur.webp.internal.bits;
 
+import com.soberlemur.webp.testing.Golden;
+import com.soberlemur.webp.testing.Harness;
+import com.soberlemur.webp.testing.SplitMix64;
+import com.soberlemur.webp.testing.Wdmp;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import com.soberlemur.webp.testing.Golden;
-import com.soberlemur.webp.testing.Harness;
-import com.soberlemur.webp.testing.SplitMix64;
-import com.soberlemur.webp.testing.Wdmp;
 
 import java.io.IOException;
 import java.nio.file.Path;

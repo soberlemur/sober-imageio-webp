@@ -29,12 +29,10 @@ import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.metadata.IIOMetadataNode;
 import javax.xml.parsers.DocumentBuilderFactory;
 
+import com.soberlemur.webp.imageio.MetadataFiles.Segment;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import com.soberlemur.webp.imageio.MetadataFiles.Segment;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static com.soberlemur.webp.imageio.MetadataFiles.APP1;
 import static com.soberlemur.webp.imageio.MetadataFiles.APP2;
 import static com.soberlemur.webp.imageio.MetadataFiles.ascii;
@@ -42,6 +40,8 @@ import static com.soberlemur.webp.imageio.MetadataFiles.concat;
 import static com.soberlemur.webp.imageio.MetadataFiles.iccSegment;
 import static com.soberlemur.webp.imageio.MetadataFiles.jpeg;
 import static com.soberlemur.webp.imageio.MetadataFiles.read;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class JpegMetadataExtractorTest {
 

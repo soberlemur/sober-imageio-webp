@@ -24,11 +24,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
 
+import com.soberlemur.webp.testing.Harness;
+import com.soberlemur.webp.testing.Wdmp;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import com.soberlemur.webp.testing.Harness;
-import com.soberlemur.webp.testing.Wdmp;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

@@ -25,18 +25,18 @@ import java.util.stream.Stream;
 
 import javax.imageio.ImageIO;
 
+import com.soberlemur.webp.WebPConfig;
+import com.soberlemur.webp.WebPEncodingError;
+import com.soberlemur.webp.WebPEncodingException;
+import com.soberlemur.webp.internal.EncodeStats;
+import com.soberlemur.webp.internal.bits.MemoryWriter;
+import com.soberlemur.webp.internal.encode.WebPEncoder;
+import com.soberlemur.webp.internal.picture.ArgbPicture;
+import com.soberlemur.webp.testing.SplitMix64;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import com.soberlemur.webp.WebPConfig;
-import com.soberlemur.webp.WebPEncodingError;
-import com.soberlemur.webp.WebPEncodingException;
-import com.soberlemur.webp.internal.bits.MemoryWriter;
-import com.soberlemur.webp.internal.EncodeStats;
-import com.soberlemur.webp.internal.encode.WebPEncoder;
-import com.soberlemur.webp.internal.picture.ArgbPicture;
-import com.soberlemur.webp.testing.SplitMix64;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

@@ -20,9 +20,9 @@ import java.util.List;
 import com.soberlemur.webp.WebPConfig;
 import com.soberlemur.webp.WebPEncodingError;
 import com.soberlemur.webp.WebPEncodingException;
-import com.soberlemur.webp.internal.bits.Vp8lBitWriter;
 import com.soberlemur.webp.internal.EncodeStats;
 import com.soberlemur.webp.internal.Progress;
+import com.soberlemur.webp.internal.bits.Vp8lBitWriter;
 import com.soberlemur.webp.internal.lossless.dsp.FastLog;
 import com.soberlemur.webp.internal.picture.ArgbPicture;
 

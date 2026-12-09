@@ -28,15 +28,15 @@ import java.util.List;
 import java.util.stream.Stream;
 import java.util.zip.CRC32;
 
+import com.soberlemur.webp.internal.alpha.AlphaTestImages.Kind;
+import com.soberlemur.webp.testing.Golden;
+import com.soberlemur.webp.testing.Pam;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import com.soberlemur.webp.internal.alpha.AlphaTestImages.Kind;
-import com.soberlemur.webp.testing.Golden;
-import com.soberlemur.webp.testing.Pam;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

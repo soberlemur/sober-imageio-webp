@@ -18,14 +18,14 @@
  */
 package com.soberlemur.webp.internal.riff;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import com.soberlemur.webp.WebPEncodingError;
 import com.soberlemur.webp.WebPEncodingException;
 import com.soberlemur.webp.internal.bits.MemoryWriter;
 import com.soberlemur.webp.internal.bits.TestWriters;
 import com.soberlemur.webp.internal.bits.Vp8lBitWriter;
 import com.soberlemur.webp.testing.RiffChunks;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;

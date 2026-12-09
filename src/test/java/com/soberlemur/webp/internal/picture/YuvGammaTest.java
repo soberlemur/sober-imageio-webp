@@ -21,13 +21,13 @@ package com.soberlemur.webp.internal.picture;
 import java.io.IOException;
 import java.nio.file.Path;
 
+import com.soberlemur.webp.testing.Golden;
+import com.soberlemur.webp.testing.Harness;
+import com.soberlemur.webp.testing.Wdmp;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import com.soberlemur.webp.testing.Golden;
-import com.soberlemur.webp.testing.Harness;
-import com.soberlemur.webp.testing.Wdmp;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

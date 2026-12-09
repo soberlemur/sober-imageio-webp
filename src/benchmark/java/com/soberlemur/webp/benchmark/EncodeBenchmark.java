@@ -25,6 +25,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import com.soberlemur.webp.WebPEncodingException;
+import com.soberlemur.webp.testing.CwebpArgs;
+import com.soberlemur.webp.testing.Harness;
+import com.soberlemur.webp.testing.Pam;
+import com.soberlemur.webp.testing.ReferenceEncodes;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -38,11 +43,6 @@ import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.TearDown;
 import org.openjdk.jmh.annotations.Warmup;
-import com.soberlemur.webp.WebPEncodingException;
-import com.soberlemur.webp.testing.CwebpArgs;
-import com.soberlemur.webp.testing.Harness;
-import com.soberlemur.webp.testing.Pam;
-import com.soberlemur.webp.testing.ReferenceEncodes;
 
 /**
  * Encodes the photos of the speed tables in docs/PROGRESS.md, from the decoded pixels to the WebP file: {@link #java}

@@ -26,20 +26,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 import com.soberlemur.webp.internal.alpha.AlphaTestImages.Kind;
 import com.soberlemur.webp.testing.CwebpArgs;
 import com.soberlemur.webp.testing.Harness;
 import com.soberlemur.webp.testing.Pam;
 import com.soberlemur.webp.testing.RiffChunks;
 import com.soberlemur.webp.testing.SplitMix64;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static com.soberlemur.webp.internal.bits.BufferLimits.MAX_BUFFER_SIZE;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Live comparison of the alpha encoder with libwebp on random images, sizes and alpha options

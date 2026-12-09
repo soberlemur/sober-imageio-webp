@@ -18,9 +18,9 @@ package com.soberlemur.webp.internal.picture;
 import com.soberlemur.webp.internal.sharpyuv.SharpYuv;
 import com.soberlemur.webp.internal.sharpyuv.SharpYuvConversionMatrix;
 
-import static java.util.Objects.requireNonNull;
 import static com.soberlemur.webp.internal.picture.YuvDsp.YUV_FIX;
 import static com.soberlemur.webp.internal.sharpyuv.ArgbBytes.byteAt;
+import static java.util.Objects.requireNonNull;
 
 /**
  * ARGB to YUV(A) 4:2:0 conversion of the lossy encoder, for the {@code WEBP_YUV420} colorspace {@code WebPEncode} asks

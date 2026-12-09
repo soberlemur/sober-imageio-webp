@@ -28,15 +28,15 @@ import java.util.stream.Stream;
 import javax.imageio.IIOImage;
 import javax.imageio.ImageWriteParam;
 
+import com.soberlemur.webp.testing.CwebpArgs;
+import com.soberlemur.webp.testing.Harness;
+import com.soberlemur.webp.testing.MetadataReferences;
+import com.soberlemur.webp.testing.Pam;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import com.soberlemur.webp.testing.CwebpArgs;
-import com.soberlemur.webp.testing.Harness;
-import com.soberlemur.webp.testing.MetadataReferences;
-import com.soberlemur.webp.testing.Pam;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

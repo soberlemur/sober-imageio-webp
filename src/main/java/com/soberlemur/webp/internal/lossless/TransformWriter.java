@@ -15,8 +15,8 @@
 package com.soberlemur.webp.internal.lossless;
 
 import com.soberlemur.webp.WebPEncodingException;
-import com.soberlemur.webp.internal.bits.Vp8lBitWriter;
 import com.soberlemur.webp.internal.Progress;
+import com.soberlemur.webp.internal.bits.Vp8lBitWriter;
 import com.soberlemur.webp.internal.lossless.dsp.ColorTransformDsp;
 
 import static com.soberlemur.webp.internal.FormatConstants.CROSS_COLOR_TRANSFORM;

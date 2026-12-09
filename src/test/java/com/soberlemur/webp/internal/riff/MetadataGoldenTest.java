@@ -25,20 +25,20 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
+import com.soberlemur.webp.testing.EncodeGoldens;
+import com.soberlemur.webp.testing.EncodeGoldens.Case;
+import com.soberlemur.webp.testing.Golden;
+import com.soberlemur.webp.testing.MetadataReferences;
+import com.soberlemur.webp.testing.TestImages.Kind;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import com.soberlemur.webp.testing.EncodeGoldens;
-import com.soberlemur.webp.testing.EncodeGoldens.Case;
-import com.soberlemur.webp.testing.Golden;
-import com.soberlemur.webp.testing.MetadataReferences;
-import com.soberlemur.webp.testing.TestImages.Kind;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static com.soberlemur.webp.testing.EncodeGoldens.spec;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Golden files of {@link MetadataWriter} in {@code golden/metadata/}: cwebp's output with {@code -metadata} for a carrier

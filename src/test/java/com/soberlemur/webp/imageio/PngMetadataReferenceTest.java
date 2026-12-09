@@ -35,17 +35,15 @@ import java.util.stream.Stream;
 import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.metadata.IIOMetadataNode;
 
+import com.soberlemur.webp.testing.Harness;
+import com.soberlemur.webp.testing.RiffChunks;
+import com.soberlemur.webp.testing.SplitMix64;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import com.soberlemur.webp.testing.Harness;
-import com.soberlemur.webp.testing.RiffChunks;
-import com.soberlemur.webp.testing.SplitMix64;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static com.soberlemur.webp.imageio.IccProfiles.GRAY;
 import static com.soberlemur.webp.imageio.IccProfiles.RGB;
 import static com.soberlemur.webp.imageio.IccProfiles.TAG_COUNT;
@@ -61,6 +59,8 @@ import static com.soberlemur.webp.imageio.PngChunks.exif;
 import static com.soberlemur.webp.imageio.PngChunks.iccp;
 import static com.soberlemur.webp.imageio.PngChunks.rawProfile;
 import static com.soberlemur.webp.imageio.PngChunks.text;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 /**
  * Compares the metadata the writer takes from PNG files with what cwebp built with libpng 1.6.43 writes for them. The

@@ -18,17 +18,17 @@
  */
 package com.soberlemur.webp.internal.alpha;
 
+import com.soberlemur.webp.testing.SplitMix64;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import com.soberlemur.webp.testing.SplitMix64;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static com.soberlemur.webp.internal.alpha.AlphaFilters.WEBP_FILTER_GRADIENT;
 import static com.soberlemur.webp.internal.alpha.AlphaFilters.WEBP_FILTER_HORIZONTAL;
 import static com.soberlemur.webp.internal.alpha.AlphaFilters.WEBP_FILTER_NONE;
 import static com.soberlemur.webp.internal.alpha.AlphaFilters.WEBP_FILTER_VERTICAL;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class AlphaFiltersTest {
 

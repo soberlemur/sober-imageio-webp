@@ -28,11 +28,11 @@ import javax.imageio.metadata.IIOMetadataNode;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
-import static java.util.Objects.requireNonNullElse;
 import static com.soberlemur.webp.imageio.ForeignMetadata.child;
 import static com.soberlemur.webp.imageio.ForeignMetadata.children;
 import static com.soberlemur.webp.imageio.ForeignMetadata.metadataCopy;
 import static com.soberlemur.webp.imageio.ForeignMetadata.userBytes;
+import static java.util.Objects.requireNonNullElse;
 
 /**
  * Takes the payloads of the JDK's JPEG metadata, as cwebp's JPEG reader takes them from the APP1 and APP2 markers. The

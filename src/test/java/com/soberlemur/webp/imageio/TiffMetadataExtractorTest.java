@@ -38,11 +38,11 @@ import javax.imageio.plugins.tiff.TIFFTagSet;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static com.soberlemur.webp.imageio.MetadataFiles.ascii;
 import static com.soberlemur.webp.imageio.MetadataFiles.read;
 import static com.soberlemur.webp.imageio.MetadataFiles.tiff;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TiffMetadataExtractorTest {
 

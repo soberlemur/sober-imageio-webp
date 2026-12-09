@@ -20,16 +20,16 @@ package com.soberlemur.webp.internal.lossless;
 
 import java.util.Arrays;
 
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.junit.jupiter.api.Test;
 import com.soberlemur.webp.internal.Progress;
 import com.soberlemur.webp.internal.lossless.dsp.ColorTransformDsp;
 import com.soberlemur.webp.testing.SplitMix64;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static com.soberlemur.webp.internal.lossless.HistogramClustering.subSampleSize;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Each VP8L transform, checked by inverting it as the decoder does (RFC 9649 §4): subtract green, predictor, cross

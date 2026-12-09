@@ -29,11 +29,11 @@ import com.soberlemur.webp.internal.bits.MemoryWriter;
 import com.soberlemur.webp.internal.riff.Metadata;
 import com.soberlemur.webp.internal.riff.MetadataWriter;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static com.soberlemur.webp.internal.riff.MetadataWriter.METADATA_ALL;
 import static com.soberlemur.webp.internal.riff.MetadataWriter.METADATA_EXIF;
 import static com.soberlemur.webp.internal.riff.MetadataWriter.METADATA_ICC;
 import static com.soberlemur.webp.internal.riff.MetadataWriter.METADATA_XMP;
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The cwebp reference of the metadata tests. The reference cwebp has no PNG, JPEG or TIFF library, so it reads metadata

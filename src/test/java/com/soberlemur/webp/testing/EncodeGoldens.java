@@ -29,9 +29,9 @@ import java.util.Map;
 import java.util.stream.Stream;
 import java.util.zip.CRC32;
 
-import org.junit.jupiter.params.provider.Arguments;
 import com.soberlemur.webp.internal.EncodeStats;
 import com.soberlemur.webp.testing.TestImages.Kind;
+import org.junit.jupiter.params.provider.Arguments;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

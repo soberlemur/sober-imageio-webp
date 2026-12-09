@@ -14,10 +14,10 @@
  */
 package com.soberlemur.webp.internal.lossless;
 
+import com.soberlemur.webp.internal.lossless.dsp.PrefixCodes;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import com.soberlemur.webp.internal.lossless.dsp.PrefixCodes;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

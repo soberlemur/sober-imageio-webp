@@ -20,18 +20,18 @@ package com.soberlemur.webp.internal.alpha;
 
 import java.util.Arrays;
 
-import org.junit.jupiter.api.Test;
 import com.soberlemur.webp.AlphaFiltering;
 import com.soberlemur.webp.WebPConfig;
 import com.soberlemur.webp.internal.EncodeStats;
 import com.soberlemur.webp.testing.SplitMix64;
+import org.junit.jupiter.api.Test;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static com.soberlemur.webp.internal.alpha.AlphaFilters.WEBP_FILTER_BEST;
 import static com.soberlemur.webp.internal.alpha.AlphaFilters.WEBP_FILTER_FAST;
 import static com.soberlemur.webp.internal.alpha.AlphaFilters.WEBP_FILTER_HORIZONTAL;
 import static com.soberlemur.webp.internal.alpha.AlphaFilters.WEBP_FILTER_NONE;
 import static com.soberlemur.webp.internal.bits.BufferLimits.MAX_BUFFER_SIZE;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class AlphaEncoderTest {
 

@@ -20,7 +20,6 @@ import com.soberlemur.webp.WebPEncodingException;
 import com.soberlemur.webp.internal.bits.MemoryWriter;
 import com.soberlemur.webp.internal.bits.Vp8lBitWriter;
 
-import static java.util.Objects.requireNonNull;
 import static com.soberlemur.webp.internal.FormatConstants.ALPHA_FLAG;
 import static com.soberlemur.webp.internal.FormatConstants.CHUNK_HEADER_SIZE;
 import static com.soberlemur.webp.internal.FormatConstants.RIFF_HEADER_SIZE;
@@ -33,6 +32,7 @@ import static com.soberlemur.webp.internal.FormatConstants.VP8_MAX_PARTITION0_SI
 import static com.soberlemur.webp.internal.FormatConstants.VP8_SIGNATURE;
 import static com.soberlemur.webp.internal.riff.LittleEndian.putLE24;
 import static com.soberlemur.webp.internal.riff.LittleEndian.putLE32;
+import static java.util.Objects.requireNonNull;
 
 /**
  * Writes the RIFF container: the headers and padding written by the lossy ({@code syntax_enc.c}) and lossless

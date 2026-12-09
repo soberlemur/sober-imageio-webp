@@ -22,10 +22,10 @@ import static com.soberlemur.webp.internal.lossy.Costs.bitCost;
 import static com.soberlemur.webp.internal.lossy.Costs.encBand;
 import static com.soberlemur.webp.internal.lossy.Costs.levelCost;
 import static com.soberlemur.webp.internal.lossy.Vp8Constants.MAX_COST;
-import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.MAX_LEVEL;
 import static com.soberlemur.webp.internal.lossy.Vp8Constants.bias;
-import static com.soberlemur.webp.internal.lossy.dsp.QuantizeDsp.quantDiv;
 import static com.soberlemur.webp.internal.lossy.Vp8ModeScore.RD_DISTO_MULT;
+import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.MAX_LEVEL;
+import static com.soberlemur.webp.internal.lossy.dsp.QuantizeDsp.quantDiv;
 
 /**
  * Trellis-optimized quantization. C's {@code Node nodes[16][NUM_NODES]} is three parallel arrays indexed by

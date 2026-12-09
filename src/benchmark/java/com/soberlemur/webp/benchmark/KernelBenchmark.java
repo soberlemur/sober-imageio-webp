@@ -18,6 +18,10 @@ import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.BPS;
 
 import java.util.concurrent.TimeUnit;
 
+import com.soberlemur.webp.internal.lossy.dsp.Distortion;
+import com.soberlemur.webp.internal.lossy.dsp.QuantizeDsp;
+import com.soberlemur.webp.internal.lossy.dsp.Transforms;
+import com.soberlemur.webp.internal.lossy.dsp.Vp8Matrix;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
 import org.openjdk.jmh.annotations.Fork;
@@ -27,10 +31,6 @@ import org.openjdk.jmh.annotations.OutputTimeUnit;
 import org.openjdk.jmh.annotations.Scope;
 import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.Warmup;
-import com.soberlemur.webp.internal.lossy.dsp.Vp8Matrix;
-import com.soberlemur.webp.internal.lossy.dsp.Distortion;
-import com.soberlemur.webp.internal.lossy.dsp.QuantizeDsp;
-import com.soberlemur.webp.internal.lossy.dsp.Transforms;
 
 /**
  * The hot lossy kernels on {@link #BLOCKS} 4x4 blocks of pseudo-random samples, for comparison with the same loops on
