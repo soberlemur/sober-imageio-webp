@@ -20,7 +20,7 @@ package com.soberlemur.webp.internal.lossless;
  *
  * @libwebp src/utils/huffman_encode_utils.h HuffmanTreeToken
  */
-public final class HuffmanTreeTokens {
+final class HuffmanTreeTokens {
 
     private final int[] code;  // value (0..15) or escape code (16,17,18)
     private final int[] extraBits;  // extra bits for escape codes

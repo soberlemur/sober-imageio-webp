@@ -71,14 +71,14 @@ public final class Ssim {
      *
      * @libwebp src/dsp/ssim.c VP8SSIMFromStats
      */
-    public static double ssimFromStats(DistoStats stats) {
+    static double ssimFromStats(DistoStats stats) {
         return ssimCalculation(stats, K_WEIGHT_SUM);
     }
 
     /**
      * @libwebp src/dsp/ssim.c VP8SSIMFromStatsClipped
      */
-    public static double ssimFromStatsClipped(DistoStats stats) {
+    static double ssimFromStatsClipped(DistoStats stats) {
         return ssimCalculation(stats, stats.w());
     }
 
@@ -118,7 +118,7 @@ public final class Ssim {
      *
      * @libwebp src/dsp/ssim.c SSIMGet_C
      */
-    public static double ssimGet(byte[] src1, int off1, int stride1, byte[] src2, int off2, int stride2) {
+    static double ssimGet(byte[] src1, int off1, int stride1, byte[] src2, int off2, int stride2) {
         final var stats = new DistoStats();
         int pos1 = off1;
         int pos2 = off2;

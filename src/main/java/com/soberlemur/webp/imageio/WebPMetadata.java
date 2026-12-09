@@ -31,8 +31,8 @@ import org.w3c.dom.Node;
  * payloads it reads from its input file: the EXIF payload is TIFF data (starting with {@code II} or {@code MM}), the XMP
  * payload is the UTF-8 XMP packet.
  * <p>
- * In the native format, {@value #NATIVE_FORMAT_NAME}, the root element has the optional children {@code ICCP},
- * {@code EXIF} and {@code XMP}, each an {@link IIOMetadataNode} with the payload as a {@code byte[]} user object. The
+ * In the native format, {@value #NATIVE_FORMAT_NAME}, the root element has the optional children {@value #ICCP},
+ * {@value #EXIF} and {@value #XMP}, each an {@link IIOMetadataNode} with the payload as a {@code byte[]} user object. The
  * standard format is not supported.
  */
 public final class WebPMetadata extends IIOMetadata {
@@ -42,9 +42,12 @@ public final class WebPMetadata extends IIOMetadata {
      */
     public static final String NATIVE_FORMAT_NAME = "com_soberlemur_webp_image_1.0";
 
-    static final String ICCP = "ICCP";
-    static final String EXIF = "EXIF";
-    static final String XMP = "XMP";
+    /** The name of the native element holding the ICC profile. */
+    public static final String ICCP = "ICCP";
+    /** The name of the native element holding the EXIF payload. */
+    public static final String EXIF = "EXIF";
+    /** The name of the native element holding the XMP payload. */
+    public static final String XMP = "XMP";
 
     private byte[] icc;
     private byte[] exif;

@@ -18,19 +18,40 @@
  */
 package com.soberlemur.webp.internal.picture;
 
+import java.io.IOException;
+import java.nio.file.Path;
+
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import com.soberlemur.webp.testing.Golden;
+import com.soberlemur.webp.testing.Harness;
+import com.soberlemur.webp.testing.Wdmp;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * The gamma tables libwebp builds at runtime with libm {@code pow()}, which {@link StrictMath#pow} reproduces exactly
+ * (docs/DESIGN.md §3.6).
+ */
 class YuvGammaTest {
+
+    private static final String TABLES = "tables/libwebp-tables.wdmp.gz";
 
     @Test
     @DisplayName("WebPInitGammaTables builds libwebp's tables")
     void tablesMatchLibwebp() {
-        var dump = Golden.wdmp("tables/libwebp-tables.wdmp.gz");
+        var dump = Golden.wdmp(TABLES);
         assertThat(YuvGamma.K_GAMMA_TO_LINEAR_TAB).isEqualTo(dump.ints("yuv.kGammaToLinearTab"));
         assertThat(YuvGamma.K_LINEAR_TO_GAMMA_TAB).isEqualTo(dump.ints("yuv.kLinearToGammaTab"));
+    }
+
+    @Tag("regenerate")
+    @Test
+    void regenerateGolden(@TempDir Path tmp) throws IOException, InterruptedException {
+        var out = tmp.resolve("tables.wdmp");
+        Harness.require().run("webp_harness_patched", "tables", out.toString());
+        Wdmp.read(out).write(Golden.source(TABLES));
     }
 }

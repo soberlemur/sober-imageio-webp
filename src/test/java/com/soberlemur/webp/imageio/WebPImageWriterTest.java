@@ -18,6 +18,7 @@
  */
 package com.soberlemur.webp.imageio;
 
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.Transparency;
 import java.awt.color.ColorSpace;
@@ -44,6 +45,7 @@ import javax.imageio.event.IIOWriteProgressListener;
 import javax.imageio.metadata.IIOMetadataNode;
 import javax.imageio.stream.MemoryCacheImageOutputStream;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -72,6 +74,12 @@ class WebPImageWriterTest {
     private static final WebPMetadata METADATA = metadata();
 
     private final WebPImageWriter writer = new WebPImageWriter(new WebPImageWriterSpi());
+    private final List<String> warnings = new ArrayList<>();
+
+    @BeforeEach
+    void collectWarnings() {
+        writer.addIIOWriteWarningListener((source, imageIndex, warning) -> warnings.add(warning));
+    }
 
     private static WebPMetadata metadata() {
         var metadata = new WebPMetadata();
@@ -299,6 +307,49 @@ class WebPImageWriterTest {
     }
 
     @Test
+    void aWebPWriteParamInDisabledModeIsRejected() {
+        var param = new WebPWriteParam();
+        param.setCompressionMode(ImageWriteParam.MODE_DISABLED);
+        assertThatThrownBy(() -> write(ImageKind.INT_RGB.create(2, 2, 1), param)).isInstanceOf(IIOException.class)
+                .hasMessage("WebP images are always compressed, MODE_DISABLED is not supported");
+    }
+
+    @Test
+    @DisplayName("Inputs WebP has no place for are reported as warnings, and the file is the same")
+    void ignoredInputsAreReported() throws IOException {
+        var image = ImageKind.INT_RGB.create(WIDTH, HEIGHT, 3);
+        var param = param(LOSSLESS);
+        param.setDestinationType(RGB);
+        param.setDestinationOffset(new Point(1, 2));
+        param.setSourceBands(new int[] { 2, 1, 0 });
+        var out = new ByteArrayOutputStream();
+        try (var stream = new MemoryCacheImageOutputStream(out)) {
+            writer.setOutput(stream);
+            writer.write(METADATA, new IIOImage(image, List.of(new BufferedImage(1, 1, BufferedImage.TYPE_INT_RGB)), null), param);
+        }
+        assertThat(warnings).containsExactly("Stream metadata ignored: WebP has none", "Thumbnails ignored: WebP has none", "Destination type ignored",
+                "Destination offset ignored", "Source bands ignored: they apply to Raster input only");
+        assertThat(out.toByteArray()).isEqualTo(write(image, param(LOSSLESS)));
+    }
+
+    @Test
+    @DisplayName("Lossy-only options give cwebp's warnings in lossless mode")
+    void lossyOnlyOptionsAreReportedInLosslessMode() throws IOException {
+        write(ImageKind.INT_RGB.create(WIDTH, HEIGHT, 3), param(LOSSLESS.toBuilder().targetSize(1000).partitionLimit(10).build()));
+        assertThat(warnings).containsExactly(
+                "Encoding for specified size or PSNR is not supported for lossless encoding. Ignoring such option(s)!",
+                "Partition limit option is not required for lossless encoding. Ignoring this option!");
+    }
+
+    @Test
+    void anOutputThatIsNotAStreamIsRejected() {
+        var withoutProvider = new WebPImageWriter(null);
+        withoutProvider.setOutput("file.webp");
+        assertThatThrownBy(() -> withoutProvider.write(null, new IIOImage(ImageKind.INT_RGB.create(2, 2, 1), null, null), param(LOSSLESS)))
+                .isInstanceOf(IllegalStateException.class).hasMessage("Output is not an ImageOutputStream: file.webp");
+    }
+
+    @Test
     void outputAndImageAreRequired() {
         var image = new IIOImage(ImageKind.INT_RGB.create(2, 2, 1), null, null);
         assertThatThrownBy(() -> writer.write(null, image, param(LOSSLESS))).isInstanceOf(IllegalStateException.class);
@@ -355,6 +406,7 @@ class WebPImageWriterTest {
         assertThat(RiffChunks.parse(plain).chunks()).extracting(RiffChunks.Chunk::fourCc).containsExactly("VP8L");
         var gif = ImageIO.getImageWritersByFormatName("gif").next().getDefaultImageMetadata(RGB, null);
         assertThat(write(writer, new IIOImage(image, null, gif), param(LOSSLESS))).isEqualTo(plain);
+        assertThat(warnings).containsExactly("Image metadata ignored: none of its formats is supported");
         assertThat(write(writer, new IIOImage(image, null, new WebPMetadata()), param(LOSSLESS))).isEqualTo(plain);
     }
 

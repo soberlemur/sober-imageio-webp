@@ -17,6 +17,7 @@ package com.soberlemur.webp.imageio;
 import java.math.BigDecimal;
 import java.util.Locale;
 
+import javax.imageio.IIOException;
 import javax.imageio.ImageWriteParam;
 
 import com.soberlemur.webp.WebPConfig;
@@ -33,8 +34,15 @@ import static java.util.Objects.requireNonNull;
  * <li>in {@link #MODE_DEFAULT} and {@link #MODE_COPY_FROM_METADATA}, the initial mode, the base config is used as it
  * is.</li>
  * </ul>
- * {@link #MODE_DISABLED} is not supported: WebP has no uncompressed form. Like cwebp, a target size or PSNR with a
- * single pass uses 6 passes.
+ * {@link #MODE_DISABLED} can be set, as {@link ImageWriteParam} requires of a param that can write compressed, but the
+ * writer then fails with an {@link javax.imageio.IIOException}: WebP has no uncompressed form. Like cwebp, a target size
+ * or PSNR with a single pass uses 6 passes.
+ * <p>
+ * The compression type and quality override a base configuration set with {@link #config(WebPConfig)} only in
+ * {@link #MODE_EXPLICIT}. For example, after {@code config(WebPConfig.defaults().withLosslessPreset(9))}, a param left in
+ * its initial mode encodes with that preset (lossless, method 6, quality 100), while one switched to
+ * {@link #MODE_EXPLICIT} with the {@link #LOSSLESS} type and the default compression quality of 0.75 encodes with method
+ * 6 and quality 75.
  */
 public final class WebPWriteParam extends ImageWriteParam {
 
@@ -68,15 +76,14 @@ public final class WebPWriteParam extends ImageWriteParam {
     /**
      * @return the given param if it is a {@link WebPWriteParam}, otherwise a new one with its source region, subsampling,
      * source bands and compression settings
-     * @throws IllegalArgumentException      if the param sets a compression type other than {@link #LOSSY} and
-     *                                       {@link #LOSSLESS}
-     * @throws UnsupportedOperationException if the param is in {@link #MODE_DISABLED}
+     * @throws IIOException if the param is in {@link #MODE_EXPLICIT} with a compression type other than {@link #LOSSY} and
+     *                      {@link #LOSSLESS}
      */
-    public static WebPWriteParam from(ImageWriteParam param) {
+    static WebPWriteParam from(ImageWriteParam param) throws IIOException {
         return param instanceof WebPWriteParam webp ? webp : copyOf(param);
     }
 
-    private static WebPWriteParam copyOf(ImageWriteParam param) {
+    private static WebPWriteParam copyOf(ImageWriteParam param) throws IIOException {
         var result = new WebPWriteParam(param.getLocale());
         result.setSourceRegion(param.getSourceRegion());
         result.setSourceSubsampling(param.getSourceXSubsampling(), param.getSourceYSubsampling(), param.getSubsamplingXOffset(),
@@ -92,14 +99,21 @@ public final class WebPWriteParam extends ImageWriteParam {
      * A param without compression types keeps the default type; one with types but no type set has no readable quality,
      * so it keeps the default type and quality.
      */
-    private void copyCompression(ImageWriteParam param) {
+    private void copyCompression(ImageWriteParam param) throws IIOException {
         setCompressionMode(param.getCompressionMode());
         if (param.getCompressionMode() == MODE_EXPLICIT) {
             var type = param.getCompressionTypes() == null ? compressionType : param.getCompressionType();
             if (type != null) {
+                requireCompressionType(type);
                 setCompressionType(type);
                 setCompressionQuality(param.getCompressionQuality());
             }
+        }
+    }
+
+    private static void requireCompressionType(String type) throws IIOException {
+        if (!LOSSY.equals(type) && !LOSSLESS.equals(type)) {
+            throw new IIOException("Unsupported compression type '%s', WebP has '%s' and '%s'".formatted(type, LOSSY, LOSSLESS));
         }
     }
 
@@ -149,17 +163,6 @@ public final class WebPWriteParam extends ImageWriteParam {
      */
     private static float toWebPQuality(float compressionQuality) {
         return (float) new BigDecimal(Float.toString(compressionQuality)).movePointRight(2).doubleValue();
-    }
-
-    /**
-     * @throws UnsupportedOperationException for {@link #MODE_DISABLED}, since WebP has no uncompressed form
-     */
-    @Override
-    public void setCompressionMode(int mode) {
-        if (mode == MODE_DISABLED) {
-            throw new UnsupportedOperationException("WebP images are always compressed");
-        }
-        super.setCompressionMode(mode);
     }
 
     /**

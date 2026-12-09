@@ -21,7 +21,9 @@ package com.soberlemur.webp.imageio;
 import java.awt.color.ColorSpace;
 import java.awt.color.ICC_Profile;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.metadata.IIOMetadataNode;
@@ -43,6 +45,8 @@ import static com.soberlemur.webp.imageio.MetadataFiles.read;
 
 class JpegMetadataExtractorTest {
 
+    private final List<String> warnings = new ArrayList<>();
+
     private static final byte[] EXIF = ascii("MM\0*\0\0\0\10\0\0");
     private static final byte[] XMP = ascii("<x:xmpmeta xmlns:x='adobe:ns:meta/'/>");
     private static final byte[] ICC = ICC_Profile.getInstance(ColorSpace.CS_LINEAR_RGB).getData();
@@ -57,7 +61,7 @@ class JpegMetadataExtractorTest {
     /**
      * @return the native tree the JDK builds for a file without JFIF marker, which keeps the segments as unknown markers
      */
-    private static WebPMetadata extract(Segment... segments) {
+    private WebPMetadata extract(Segment... segments) {
         var root = new IIOMetadataNode(JpegMetadataExtractor.FORMAT_NAME);
         root.appendChild(new IIOMetadataNode("JPEGvariety"));
         var sequence = new IIOMetadataNode("markerSequence");
@@ -68,7 +72,7 @@ class JpegMetadataExtractorTest {
             sequence.appendChild(unknown);
         }
         root.appendChild(sequence);
-        return JpegMetadataExtractor.extractMetadataFromJpeg(root);
+        return JpegMetadataExtractor.extractMetadataFromJpeg(root, warnings::add);
     }
 
     private static byte[] part(int from, int to) {
@@ -99,6 +103,13 @@ class JpegMetadataExtractorTest {
     }
 
     @Test
+    void anAdditionalMarkerIsIgnoredWithCwebpsWarning() {
+        var second = new Segment(APP1, concat(ascii("Exif\0\0"), ascii("II*\0")));
+        assertThat(extract(EXIF_SEGMENT, second).exif()).isEqualTo(EXIF);
+        assertThat(warnings).containsExactly("Ignoring additional 'Exif' marker");
+    }
+
+    @Test
     void markersWithoutPayloadOrOfAnotherKindAreIgnored() {
         var metadata = extract(new Segment(APP1, ascii("Exif\0\0")), new Segment(APP2, concat(ascii("Exif\0\0"), EXIF)),
                 new Segment(0xed, concat(ascii("http://ns.adobe.com/xap/1.0/\0"), XMP)), new Segment(APP2, ascii("ICC_PROFILE\0\1\1")));
@@ -117,7 +128,7 @@ class JpegMetadataExtractorTest {
         root.appendChild(document.createElement("markerSequence")).appendChild(unknown);
         var icc = document.createElement("app2ICC");
         root.appendChild(document.createElement("JPEGvariety")).appendChild(document.createElement("app0JFIF")).appendChild(icc);
-        var metadata = JpegMetadataExtractor.extractMetadataFromJpeg(root);
+        var metadata = JpegMetadataExtractor.extractMetadataFromJpeg(root, warnings::add);
         assertThat(metadata.exif()).isNull();
         assertThat(metadata.icc()).isNull();
     }

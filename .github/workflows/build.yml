@@ -1,17 +1,26 @@
 name: build
 
-on: [push]
+on:
+  push:
+  pull_request:
+  # the live comparison against the libwebp reference, weekly and on demand
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # the pure Java build, whose goldens must match on every platform
+    if: github.event_name != 'schedule'
     strategy:
+      fail-fast: false
       matrix:
-        java: [ '25' ]
-    name: JDK ${{ matrix.java }}
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
+    runs-on: ${{ matrix.os }}
+    name: JDK 25 on ${{ matrix.os }}
 
     steps:
     - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
@@ -20,8 +29,30 @@ jobs:
     - name: Set up JDK
       uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a # v5
       with:
-        java-version: ${{ matrix.java }}
+        java-version: '25'
         distribution: 'liberica'
         cache: 'maven'
     - name: Build with Maven
       run: mvn --batch-mode --update-snapshots verify
+    - name: Build the Javadoc and sources jars of a release
+      if: matrix.os == 'ubuntu-latest'
+      run: mvn --batch-mode -Prelease -Dgpg.skip -DskipTests -Djacoco.skip=true package
+
+  live:
+    # builds the pinned libwebp reference and compares the encoder with it (docs/DESIGN.md §8)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    name: Live comparison with libwebp
+
+    steps:
+    - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+      with:
+        persist-credentials: false
+    - name: Set up JDK
+      uses: actions/setup-java@0f481fcb613427c0f801b606911222b5b6f3083a # v5
+      with:
+        java-version: '25'
+        distribution: 'liberica'
+        cache: 'maven'
+    - name: Build the reference and run the live tests
+      run: mvn --batch-mode -Plibwebp-live test -Djacoco.skip=true

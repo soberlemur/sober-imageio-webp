@@ -49,7 +49,7 @@ public final class Histograms {
      * @param distribution the {@code MAX_COEFF_THRESH + 1} bins
      * @libwebp src/dsp/enc.c VP8SetHistogramData
      */
-    public static void setHistogramData(int[] distribution, Vp8Histogram histo) {
+    static void setHistogramData(int[] distribution, Vp8Histogram histo) {
         int maxValue = 0;
         int lastNonZero = 1;
         for (int k = 0; k <= MAX_COEFF_THRESH; ++k) {

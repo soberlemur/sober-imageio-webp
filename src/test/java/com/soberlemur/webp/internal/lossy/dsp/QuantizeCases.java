@@ -18,7 +18,7 @@
  */
 package com.soberlemur.webp.internal.lossy.dsp;
 
-import com.soberlemur.webp.internal.lossy.Vp8Matrix;
+import com.soberlemur.webp.internal.lossy.dsp.Vp8Matrix;
 import com.soberlemur.webp.testing.SplitMix64;
 import com.soberlemur.webp.testing.Wdmp;
 

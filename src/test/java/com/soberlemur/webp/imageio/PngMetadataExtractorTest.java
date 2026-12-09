@@ -20,7 +20,9 @@ package com.soberlemur.webp.imageio;
 
 import java.awt.image.BufferedImage;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.metadata.IIOMetadataNode;
@@ -48,13 +50,15 @@ import static com.soberlemur.webp.imageio.PngChunks.text;
 
 class PngMetadataExtractorTest {
 
+    private final List<String> warnings = new ArrayList<>();
+
     private static final byte[] EXIF = ascii("MM\0*\0\0\0\10\0\0");
     private static final String XMP = "<x:xmpmeta xmlns:x='adobe:ns:meta/'>è</x:xmpmeta>";
 
     /**
      * @return the payloads of a tree with these chunks, and an RGB IHDR chunk unless they have one
      */
-    private static WebPMetadata extract(IIOMetadataNode... chunks) {
+    private WebPMetadata extract(IIOMetadataNode... chunks) {
         var root = new IIOMetadataNode(PNG_FORMAT);
         if (Arrays.stream(chunks).noneMatch(chunk -> chunk.getNodeName().equals("IHDR"))) {
             root.appendChild(ihdr("RGB"));
@@ -62,7 +66,7 @@ class PngMetadataExtractorTest {
         for (var chunk : chunks) {
             root.appendChild(chunk);
         }
-        return PngMetadataExtractor.extractMetadataFromPng(root);
+        return PngMetadataExtractor.extractMetadataFromPng(root, warnings::add);
     }
 
     @Test
@@ -85,7 +89,7 @@ class PngMetadataExtractorTest {
             root.appendChild(text("tEXt", "Raw profile type exif", rawProfile("exif", RGB)));
             root.appendChild(text("zTXt", "Raw profile type xmp", rawProfile("xmp", EXIF)));
         });
-        var metadata = PngMetadataExtractor.extractMetadataFromPng(read(file).getAsTree(PNG_FORMAT));
+        var metadata = PngMetadataExtractor.extractMetadataFromPng(read(file).getAsTree(PNG_FORMAT), warnings::add);
         assertThat(metadata.exif()).isEqualTo(RGB);
         assertThat(metadata.xmp()).isEqualTo(EXIF);
     }
@@ -98,10 +102,13 @@ class PngMetadataExtractorTest {
 
     @Test
     void theExifChunkIsPreferredAndTheFirstTextWins() {
-        var metadata = extract(exif(EXIF), text("iTXt", "XML:com.adobe.xmp", "first"), text("tEXt", "Raw profile type exif", rawProfile("exif", RGB)),
-                text("tEXt", "XML:com.adobe.xmp", "second"));
+        // the JDK tree has one tEXt node with an entry per chunk
+        var tEXt = text("tEXt", "Raw profile type exif", rawProfile("exif", RGB));
+        tEXt.appendChild(text("tEXt", "XML:com.adobe.xmp", "second").getFirstChild());
+        var metadata = extract(exif(EXIF), text("iTXt", "XML:com.adobe.xmp", "first"), tEXt);
         assertThat(metadata.exif()).isEqualTo(EXIF);
         assertThat(metadata.xmp()).isEqualTo(ascii("first"));
+        assertThat(warnings).containsExactly("Ignoring additional 'Raw profile type exif'", "Ignoring additional 'XML:com.adobe.xmp'");
     }
 
     @Test
@@ -115,6 +122,7 @@ class PngMetadataExtractorTest {
     void aCorruptIccProfileIsIgnored() {
         assertThat(extract(iccp(new byte[] { 1, 2, 3 })).icc()).isNull();
         assertThat(extract(iccp(Arrays.copyOf(deflate(RGB), 20))).icc()).isNull();
+        assertThat(warnings).containsOnly("Ignoring the ICC profile of the iCCP chunk, which libpng rejects").hasSize(2);
     }
 
     @ParameterizedTest
@@ -128,7 +136,7 @@ class PngMetadataExtractorTest {
     void theProfileNeedsTheIhdrChunk() {
         var root = new IIOMetadataNode(PNG_FORMAT);
         root.appendChild(iccp(deflate(RGB)));
-        assertThat(PngMetadataExtractor.extractMetadataFromPng(root).icc()).isNull();
+        assertThat(PngMetadataExtractor.extractMetadataFromPng(root, warnings::add).icc()).isNull();
     }
 
     @Test
@@ -137,7 +145,10 @@ class PngMetadataExtractorTest {
         assertThat(extract(exif(new byte[0])).exif()).isNull();
         var chunks = exif(ascii("XX\0*"));
         chunks.appendChild(exif(EXIF).getFirstChild());
+        chunks.appendChild(exif(EXIF).getFirstChild());
         assertThat(extract(chunks).exif()).isEqualTo(EXIF);
+        assertThat(warnings).containsExactly("Ignoring invalid eXIf chunk, which libpng rejects", "Ignoring invalid eXIf chunk, which libpng rejects",
+                "Ignoring additional eXIf");
     }
 
     @Test
@@ -161,7 +172,7 @@ class PngMetadataExtractorTest {
         var chunk = document.createElement("UnknownChunk");
         chunk.setAttribute("type", "eXIf");
         root.appendChild(document.createElement("UnknownChunks")).appendChild(chunk);
-        var metadata = PngMetadataExtractor.extractMetadataFromPng(root);
+        var metadata = PngMetadataExtractor.extractMetadataFromPng(root, warnings::add);
         assertThat(metadata.icc()).isNull();
         assertThat(metadata.exif()).isNull();
     }

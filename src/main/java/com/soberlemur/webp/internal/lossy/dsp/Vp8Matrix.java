@@ -12,7 +12,7 @@
  * Ported from libwebp src/enc/vp8i_enc.h. In this repository libwebp's COPYING, PATENTS and AUTHORS files are in
  * licenses/libwebp/; Sober Lemur's contributions are licensed under the BSD-3-Clause license in LICENSE.
  */
-package com.soberlemur.webp.internal.lossy;
+package com.soberlemur.webp.internal.lossy.dsp;
 
 /**
  * A quantization matrix. The C {@code uint16_t} and {@code uint32_t} arrays are {@code int[16]}; every value fits in

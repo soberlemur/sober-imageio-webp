@@ -411,6 +411,8 @@ final class FrameLoop {
 
     /**
      * Single pass using Token Buffer.
+     * <p>
+     * Kept whole to mirror VP8EncTokenLoop(): its steps share most of its locals.
      *
      * @throws WebPEncodingException with OUT_OF_MEMORY or USER_ABORT
      * @libwebp src/enc/frame_enc.c VP8EncTokenLoop

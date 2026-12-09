@@ -19,7 +19,7 @@ package com.soberlemur.webp.internal.lossy.dsp;
  *
  * @libwebp src/dsp/dsp.h VP8DistoStats
  */
-public final class DistoStats {
+final class DistoStats {
 
     private int w;  // sum(w_i) : sum of weights
     private int xm;  // sum(w_i * x_i)

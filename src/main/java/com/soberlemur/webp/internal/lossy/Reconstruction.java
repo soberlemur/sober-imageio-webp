@@ -17,6 +17,7 @@ package com.soberlemur.webp.internal.lossy;
 import com.soberlemur.webp.internal.lossy.dsp.IntraPredictions;
 import com.soberlemur.webp.internal.lossy.dsp.QuantizeDsp;
 import com.soberlemur.webp.internal.lossy.dsp.Transforms;
+import com.soberlemur.webp.internal.lossy.dsp.Vp8Matrix;
 
 import static com.soberlemur.webp.internal.lossy.Trellis.TYPE_CHROMA_A;
 import static com.soberlemur.webp.internal.lossy.Trellis.TYPE_I16_AC;

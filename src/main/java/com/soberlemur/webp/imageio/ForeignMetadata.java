@@ -18,10 +18,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
+import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import javax.imageio.metadata.IIOMetadata;
+import javax.imageio.metadata.IIOMetadataNode;
 
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -32,7 +34,7 @@ import org.w3c.dom.Node;
  */
 final class ForeignMetadata {
 
-    private static final Map<String, Function<Node, WebPMetadata>> EXTRACTORS = Map.of( //
+    private static final Map<String, BiFunction<Node, Consumer<String>, WebPMetadata>> EXTRACTORS = Map.of( //
             JpegMetadataExtractor.FORMAT_NAME, JpegMetadataExtractor::extractMetadataFromJpeg, //
             PngMetadataExtractor.FORMAT_NAME, PngMetadataExtractor::extractMetadataFromPng, //
             TiffMetadataExtractor.FORMAT_NAME, TiffMetadataExtractor::extractMetadataFromTiff);
@@ -42,18 +44,19 @@ final class ForeignMetadata {
     }
 
     /**
+     * @param warnings receives what cwebp warns about while reading the metadata
      * @return the payloads of {@code metadata}, from the first of its formats that is supported, or null if none is
      * @throws IllegalArgumentException where cwebp fails to read the metadata of the file
      */
-    static WebPMetadata convert(IIOMetadata metadata) {
-        return metadata instanceof WebPMetadata webp ? webp.copy() : extract(metadata);
+    static WebPMetadata convert(IIOMetadata metadata, Consumer<String> warnings) {
+        return metadata instanceof WebPMetadata webp ? webp.copy() : extract(metadata, warnings);
     }
 
-    private static WebPMetadata extract(IIOMetadata metadata) {
+    private static WebPMetadata extract(IIOMetadata metadata, Consumer<String> warnings) {
         var formats = Stream.concat(Stream.ofNullable(metadata.getNativeMetadataFormatName()),
                 Stream.ofNullable(metadata.getExtraMetadataFormatNames()).flatMap(Arrays::stream));
-        return formats.filter(EXTRACTORS::containsKey).findFirst().map(format -> EXTRACTORS.get(format).apply(metadata.getAsTree(format)))
-                .orElse(null);
+        return formats.filter(EXTRACTORS::containsKey).findFirst()
+                .map(format -> EXTRACTORS.get(format).apply(metadata.getAsTree(format), warnings)).orElse(null);
     }
 
     /**
@@ -74,6 +77,13 @@ final class ForeignMetadata {
     static List<Element> children(Node parent, String name) {
         return Stream.iterate(parent.getFirstChild(), node -> node != null, Node::getNextSibling).filter(Element.class::isInstance)
                 .map(Element.class::cast).filter(e -> e.getNodeName().equals(name)).toList();
+    }
+
+    /**
+     * @return the {@code byte[]} user object of {@code element}, or null if it has none
+     */
+    static byte[] userBytes(Element element) {
+        return element instanceof IIOMetadataNode node && node.getUserObject() instanceof byte[] bytes ? bytes : null;
     }
 
     /**

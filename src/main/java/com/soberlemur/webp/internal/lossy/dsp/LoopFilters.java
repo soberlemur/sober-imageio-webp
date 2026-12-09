@@ -118,7 +118,7 @@ public final class LoopFilters {
      *
      * @libwebp src/dsp/dec.c SimpleVFilter16_C
      */
-    public static void simpleVFilter16(byte[] p, int off, int stride, int thresh) {
+    static void simpleVFilter16(byte[] p, int off, int stride, int thresh) {
         final int thresh2 = 2 * thresh + 1;
         for (int i = 0; i < 16; ++i) {
             if (needsFilter(p, off + i, stride, thresh2)) {
@@ -132,7 +132,7 @@ public final class LoopFilters {
      *
      * @libwebp src/dsp/dec.c SimpleHFilter16_C
      */
-    public static void simpleHFilter16(byte[] p, int off, int stride, int thresh) {
+    static void simpleHFilter16(byte[] p, int off, int stride, int thresh) {
         final int thresh2 = 2 * thresh + 1;
         for (int i = 0; i < 16; ++i) {
             if (needsFilter(p, off + i * stride, 1, thresh2)) {

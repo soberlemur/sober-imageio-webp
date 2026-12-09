@@ -101,13 +101,50 @@ sealed interface PixelFormat {
     }
 
     /**
+     * @param colorModel the image colour model, or null for a raster on its own
+     * @return why {@link #of(ColorModel, SampleModel)} finds no format for the image, for an error message
+     */
+    static String unsupportedReason(ColorModel colorModel, SampleModel sampleModel) {
+        var bySampleModel = colorModel == null || colorModel instanceof IndexColorModel;
+        var bits = bySampleModel ? sampleModel.getSampleSize() : colorModel.getComponentSize();
+        String reason;
+        if (!isUnsignedInteger(sampleModel)) {
+            reason = "samples of data type %d, only unsigned integer samples are supported".formatted(sampleModel.getDataType());
+        } else if (IntStream.of(bits).anyMatch(b -> b <= 0 || b > MAX_SAMPLE_BITS)) {
+            reason = "samples of %s bits, at most %d are supported".formatted(Arrays.toString(bits), MAX_SAMPLE_BITS);
+        } else {
+            reason = unsupportedLayout(colorModel, sampleModel);
+        }
+        return reason;
+    }
+
+    private static String unsupportedLayout(ColorModel colorModel, SampleModel sampleModel) {
+        var bands = sampleModel.getNumBands();
+        String reason;
+        if (colorModel == null) {
+            reason = "%d bands, at most 4 are supported".formatted(bands);
+        } else if (colorModel instanceof IndexColorModel) {
+            reason = "%d bands with an indexed colour model, which needs 1".formatted(bands);
+        } else {
+            var type = colorModel.getColorSpace().getType();
+            var colour = type == ColorSpace.TYPE_RGB || type == ColorSpace.TYPE_GRAY;
+            reason = colour ? "%d colour model components for %d bands".formatted(colorModel.getNumComponents(), bands)
+                    : "a colour space that is neither RGB nor gray (ColorSpace type %d)".formatted(type);
+        }
+        return reason;
+    }
+
+    private static boolean isUnsignedInteger(SampleModel sampleModel) {
+        var type = sampleModel.getDataType();
+        return type == DataBuffer.TYPE_BYTE || type == DataBuffer.TYPE_USHORT || type == DataBuffer.TYPE_INT;
+    }
+
+    /**
      * @param bits the meaningful size of each band, which a colour model may set below the size of the data type
      * @return true if the samples are unsigned integers of 1 to 16 bits
      */
     private static boolean hasSupportedSamples(SampleModel sampleModel, int[] bits) {
-        var type = sampleModel.getDataType();
-        var integer = type == DataBuffer.TYPE_BYTE || type == DataBuffer.TYPE_USHORT || type == DataBuffer.TYPE_INT;
-        return integer && IntStream.of(bits).allMatch(b -> b > 0 && b <= MAX_SAMPLE_BITS);
+        return isUnsignedInteger(sampleModel) && IntStream.of(bits).allMatch(b -> b > 0 && b <= MAX_SAMPLE_BITS);
     }
 
     /**

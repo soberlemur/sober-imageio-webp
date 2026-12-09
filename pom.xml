@@ -20,11 +20,40 @@
 			<name>BSD-3-Clause</name>
 			<url>https://opensource.org/license/bsd-3-clause</url>
 			<distribution>repo</distribution>
+			<comments>Sober Lemur's code (LICENSE)</comments>
+		</license>
+		<license>
+			<name>BSD-3-Clause</name>
+			<url>https://chromium.googlesource.com/webm/libwebp/+/940c869211dd8d93ab593df546db75f47dfb86b3/COPYING</url>
+			<distribution>repo</distribution>
+			<comments>the code ported from libwebp, Copyright Google Inc., with libwebp's additional patent grant
+				(licenses/libwebp/COPYING and PATENTS)</comments>
+		</license>
+		<license>
+			<name>libpng-2.0</name>
+			<url>https://github.com/pnggroup/libpng/blob/v1.6.43/LICENSE</url>
+			<distribution>repo</distribution>
+			<comments>the code adapted from libpng 1.6.43, under its LICENSE, which also holds the earlier libpng license
+				(licenses/libpng/LICENSE)</comments>
 		</license>
 	</licenses>
 
+	<scm>
+		<url>https://github.com/soberlemur/imageio-webp</url>
+		<connection>scm:git:https://github.com/soberlemur/imageio-webp.git</connection>
+		<developerConnection>scm:git:git@github.com:soberlemur/imageio-webp.git</developerConnection>
+		<tag>HEAD</tag>
+	</scm>
+
+	<issueManagement>
+		<system>GitHub</system>
+		<url>https://github.com/soberlemur/imageio-webp/issues</url>
+	</issueManagement>
+
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<!-- the entry dates in the jars, for reproducible builds; the release plugin updates it -->
+		<project.build.outputTimestamp>2026-12-09T00:00:00Z</project.build.outputTimestamp>
 		<!-- libwebp commit this port is verified against, see docs/DESIGN.md -->
 		<libwebp.commit>940c869211dd8d93ab593df546db75f47dfb86b3</libwebp.commit>
 		<jacoco.version>0.8.16</jacoco.version>
@@ -122,6 +151,7 @@
 				<skipTests>true</skipTests>
 				<jacoco.skip>true</jacoco.skip>
 				<jmh.version>1.37</jmh.version>
+				<!-- where the Linux Mint wallpapers package installs the photos of the speed tables -->
 				<webp.corpus.dir>/usr/share/backgrounds/linuxmint-wallpapers</webp.corpus.dir>
 				<benchmark.main>org.openjdk.jmh.Main</benchmark.main>
 				<benchmark.args></benchmark.args>
@@ -220,6 +250,7 @@
 						<configuration>
 							<tagNameFormat>v@{project.version}</tagNameFormat>
 							<preparationGoals>clean install</preparationGoals>
+							<releaseProfiles>release</releaseProfiles>
 						</configuration>
 					</plugin>
 					<plugin>
@@ -256,6 +287,11 @@
 			<resource>
 				<directory>src/main/resources</directory>
 			</resource>
+			<!-- the project version, which the service provider reports -->
+			<resource>
+				<directory>src/main/resources-filtered</directory>
+				<filtering>true</filtering>
+			</resource>
 			<!-- our license and libwebp's notices travel inside the jar, see docs/LICENSING.md -->
 			<resource>
 				<directory>${project.basedir}</directory>
@@ -280,9 +316,50 @@
 					<artifactId>maven-resources-plugin</artifactId>
 					<version>3.5.0</version>
 				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-clean-plugin</artifactId>
+					<version>3.5.0</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-install-plugin</artifactId>
+					<version>3.2.0</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-deploy-plugin</artifactId>
+					<version>3.2.0</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-site-plugin</artifactId>
+					<version>3.22.0</version>
+				</plugin>
 			</plugins>
 		</pluginManagement>
 		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-enforcer-plugin</artifactId>
+				<version>3.7.0</version>
+				<executions>
+					<execution>
+						<!-- JDK 25 comes from the toolchain profile, or from the JDK running Maven when CI=true -->
+						<id>enforce-build-tools</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<requireMavenVersion>
+									<version>[3.9,)</version>
+								</requireMavenVersion>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-javadoc-plugin</artifactId>
@@ -365,10 +442,7 @@
 							<goal>check</goal>
 						</goals>
 						<configuration>
-							<!-- coverage gate on the encoder packages, see task.md -->
-							<includes>
-								<include>com/soberlemur/webp/internal/**</include>
-							</includes>
+							<!-- coverage gate on the whole library, close to its coverage at the first release -->
 							<rules>
 								<rule>
 									<element>BUNDLE</element>
@@ -376,12 +450,12 @@
 										<limit>
 											<counter>LINE</counter>
 											<value>COVEREDRATIO</value>
-											<minimum>0.80</minimum>
+											<minimum>0.95</minimum>
 										</limit>
 										<limit>
 											<counter>BRANCH</counter>
 											<value>COVEREDRATIO</value>
-											<minimum>0.70</minimum>
+											<minimum>0.90</minimum>
 										</limit>
 									</limits>
 								</rule>
@@ -403,12 +477,6 @@
 			<groupId>org.assertj</groupId>
 			<artifactId>assertj-core</artifactId>
 			<version>3.27.7</version>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.mockito</groupId>
-			<artifactId>mockito-core</artifactId>
-			<version>5.24.0</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>

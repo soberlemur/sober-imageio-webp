@@ -16,7 +16,7 @@
 package com.soberlemur.webp.internal.lossless;
 
 import com.soberlemur.webp.WebPEncodingException;
-import com.soberlemur.webp.internal.encode.Progress;
+import com.soberlemur.webp.internal.Progress;
 import com.soberlemur.webp.internal.lossless.dsp.Entropy;
 import com.soberlemur.webp.internal.lossless.dsp.Predictors;
 import com.soberlemur.webp.internal.lossless.dsp.VectorOps;
@@ -37,7 +37,7 @@ import static com.soberlemur.webp.internal.lossless.dsp.FastLog.divRound;
  * The scratch memory {@code argb_scratch} of C holds two rows of {@code width + 1} pixels followed by the max_diffs
  * bytes; here they are the {@link Scratch} rows and byte arrays. Nothing reads across them (docs/DESIGN.md §3.3).
  */
-public final class PredictorTransform {
+final class PredictorTransform {
 
     /** maximum value of 'transform_bits' in VP8LEncoder. */
     public static final int MAX_TRANSFORM_BITS = MIN_TRANSFORM_BITS + (1 << NUM_TRANSFORM_BITS) - 1;

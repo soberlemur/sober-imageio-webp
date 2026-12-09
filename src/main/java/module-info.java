@@ -21,7 +21,8 @@
  * A pure Java WebP encoder ported from libwebp.
  */
 module com.soberlemur.webp {
-    requires java.desktop;
+    // the exported writer classes extend java.desktop's ImageIO classes
+    requires transitive java.desktop;
     exports com.soberlemur.webp;
     exports com.soberlemur.webp.imageio;
     provides javax.imageio.spi.ImageWriterSpi with com.soberlemur.webp.imageio.WebPImageWriterSpi;

@@ -36,34 +36,49 @@ import com.soberlemur.webp.internal.picture.ArgbPicture;
 record ImageSource(Raster raster, PixelFormat format) {
 
     /**
+     * @param region the pixels to read: an image that isn't a {@link BufferedImage} is copied, and only these pixels are
      * @throws IIOException when the image colour or sample model isn't supported
      */
-    static ImageSource of(RenderedImage image) throws IIOException {
+    static ImageSource of(RenderedImage image, SourceRegion region) throws IIOException {
+        var format = PixelFormat.of(image.getColorModel(), image.getSampleModel()).orElseThrow(
+                () -> new IIOException("Unsupported image: " + PixelFormat.unsupportedReason(image.getColorModel(), image.getSampleModel())));
         // a BufferedImage gives its raster without copy; the data buffer itself is never accessed, which would stop Java2D
         // from accelerating the caller's image
-        var raster = image instanceof BufferedImage buffered ? buffered.getRaster() : image.getData();
-        var format = PixelFormat.of(image.getColorModel(), image.getSampleModel())
-                .orElseThrow(() -> new IIOException("Unsupported image: " + image.getColorModel() + ", " + image.getSampleModel()));
+        var raster = image instanceof BufferedImage buffered ? buffered.getRaster() : image.getData(region.sourceBounds());
         return new ImageSource(raster, format);
     }
 
     /**
      * @param bands the bands to write, or null for all of them
-     * @throws IIOException when the raster, after the band selection, isn't supported
+     * @throws IllegalArgumentException when a band index is not a band of the raster
+     * @throws IIOException             when the raster, after the band selection, isn't supported
      */
     static ImageSource of(Raster raster, int[] bands) throws IIOException {
         var selected = raster;
         if (bands != null) {
+            requireBands(raster, bands);
             selected = raster.createChild(raster.getMinX(), raster.getMinY(), raster.getWidth(), raster.getHeight(), raster.getMinX(),
                     raster.getMinY(), bands);
         }
-        var format = PixelFormat.of(selected.getSampleModel())
-                .orElseThrow(() -> new IIOException("Unsupported raster: " + raster.getSampleModel()));
+        var sampleModel = selected.getSampleModel();
+        var format = PixelFormat.of(sampleModel)
+                .orElseThrow(() -> new IIOException("Unsupported raster: " + PixelFormat.unsupportedReason(null, sampleModel)));
         return new ImageSource(selected, format);
     }
 
-    Rectangle bounds() {
-        return raster.getBounds();
+    private static void requireBands(Raster raster, int[] bands) {
+        for (int band : bands) {
+            if (band >= raster.getNumBands()) {
+                throw new IllegalArgumentException("Source band %d is out of range, the raster has %d bands".formatted(band, raster.getNumBands()));
+            }
+        }
+    }
+
+    /**
+     * @return the bounds of {@code image}
+     */
+    static Rectangle bounds(RenderedImage image) {
+        return new Rectangle(image.getMinX(), image.getMinY(), image.getWidth(), image.getHeight());
     }
 
     /**

@@ -16,6 +16,8 @@ package com.soberlemur.webp.internal.lossy;
 
 import java.util.Arrays;
 
+import com.soberlemur.webp.internal.lossy.dsp.Vp8Matrix;
+
 import static com.soberlemur.webp.internal.lossy.Costs.bitCost;
 import static com.soberlemur.webp.internal.lossy.Costs.encBand;
 import static com.soberlemur.webp.internal.lossy.Costs.levelCost;

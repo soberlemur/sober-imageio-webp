@@ -21,7 +21,7 @@ package com.soberlemur.webp.internal.lossless;
  *
  * @libwebp src/enc/backward_references_enc.h PixOrCopy
  */
-public final class PixOrCopy {
+final class PixOrCopy {
 
     // enum Mode
     static final int K_LITERAL = 0;

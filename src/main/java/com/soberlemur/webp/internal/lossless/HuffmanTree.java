@@ -21,7 +21,7 @@ package com.soberlemur.webp.internal.lossless;
  *
  * @libwebp src/utils/huffman_encode_utils.h HuffmanTree
  */
-public final class HuffmanTree {
+final class HuffmanTree {
 
     final int[] totalCount;  // Symbol frequency (uint32_t).
     final int[] value;  // Symbol value.

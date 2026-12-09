@@ -15,6 +15,7 @@
 package com.soberlemur.webp.internal.lossy;
 
 import com.soberlemur.webp.FilterType;
+import com.soberlemur.webp.internal.lossy.dsp.Vp8Matrix;
 
 import static com.soberlemur.webp.internal.lossy.Vp8Constants.NUM_MB_SEGMENTS;
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.QFIX;

@@ -20,7 +20,7 @@ package com.soberlemur.webp.internal.lossless;
  *
  * @libwebp src/utils/color_cache_utils.h VP8LColorCache
  */
-public final class ColorCache {
+final class ColorCache {
 
     private static final int K_HASH_MUL = 0x1e35a7bd;
 
@@ -44,10 +44,6 @@ public final class ColorCache {
      */
     public static int hashPix(int argb, int shift) {
         return (argb * K_HASH_MUL) >>> shift;
-    }
-
-    public int hashBits() {
-        return hashBits;
     }
 
     /**

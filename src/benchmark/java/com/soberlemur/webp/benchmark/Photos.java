@@ -53,10 +53,15 @@ final class Photos {
     }
 
     /**
-     * @return the file of a photo of the corpus directory
+     * @return the file of a photo of the corpus directory, which the benchmark profile passes as a system property
      */
     static Path file(String photo) {
-        return Path.of(System.getProperty(CORPUS_DIR_PROPERTY, "/usr/share/backgrounds/linuxmint-wallpapers")).resolve(photo);
+        var directory = System.getProperty(CORPUS_DIR_PROPERTY, "");
+        if (directory.isBlank()) {
+            throw new IllegalStateException("No corpus directory: set -D%s to the directory of the Linux Mint wallpapers %s and %s".formatted(
+                    CORPUS_DIR_PROPERTY, SMALL, LARGE));
+        }
+        return Path.of(directory).resolve(photo);
     }
 
     /**

@@ -20,11 +20,22 @@ package com.soberlemur.webp.imageio;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 
+import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.metadata.IIOMetadataNode;
+import javax.imageio.plugins.tiff.ExifParentTIFFTagSet;
+import javax.imageio.plugins.tiff.ExifTIFFTagSet;
+import javax.imageio.plugins.tiff.TIFFDirectory;
+import javax.imageio.plugins.tiff.TIFFField;
+import javax.imageio.plugins.tiff.TIFFTag;
+import javax.imageio.plugins.tiff.TIFFTagSet;
 
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -35,12 +46,14 @@ import static com.soberlemur.webp.imageio.MetadataFiles.tiff;
 
 class TiffMetadataExtractorTest {
 
+    private final List<String> warnings = new ArrayList<>();
+
     private static final byte[] ICC = { 0, 0, 1, (byte) 200, 'l', 'c', 'm', 's' };
     private static final byte[] XMP = ascii("<x:xmpmeta/>");
 
     @Test
     void takesTheIccProfileAndTheXmpPacketReadAsAnUnknownTag() throws Exception {
-        var metadata = ForeignMetadata.convert(read(tiff(ICC, XMP), true));
+        var metadata = ForeignMetadata.convert(read(tiff(ICC, XMP), true), warnings::add);
         assertThat(metadata.icc()).isEqualTo(ICC);
         assertThat(metadata.xmp()).isEqualTo(XMP);
         assertThat(metadata.exif()).isNull();
@@ -48,7 +61,7 @@ class TiffMetadataExtractorTest {
 
     @Test
     void theJdkDropsTheXmpPacketUnlessUnknownTagsAreRead() throws Exception {
-        var metadata = ForeignMetadata.convert(read(tiff(ICC, XMP), false));
+        var metadata = ForeignMetadata.convert(read(tiff(ICC, XMP), false), warnings::add);
         assertThat(metadata.icc()).isEqualTo(ICC);
         assertThat(metadata.xmp()).isNull();
     }
@@ -64,6 +77,26 @@ class TiffMetadataExtractorTest {
     }
 
     @Test
+    @DisplayName("An EXIF IFD gives cwebp's warning: EXIF extraction from TIFF is unsupported")
+    void anExifIfdIsReportedAsUnsupported() throws Exception {
+        var image = new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB);
+        var writer = ImageIO.getImageWritersByFormatName("tiff").next();
+        var directory = TIFFDirectory.createFromMetadata(writer.getDefaultImageMetadata(new ImageTypeSpecifier(image), writer.getDefaultWriteParam()));
+        var exifPointer = ExifParentTIFFTagSet.getInstance().getTag(ExifParentTIFFTagSet.TAG_EXIF_IFD_POINTER);
+        var exif = new TIFFDirectory(new TIFFTagSet[] { ExifTIFFTagSet.getInstance() }, exifPointer);
+        exif.addTIFFField(new TIFFField(ExifTIFFTagSet.getInstance().getTag(ExifTIFFTagSet.TAG_EXIF_VERSION), TIFFTag.TIFF_UNDEFINED, 4,
+                (Object) ExifTIFFTagSet.EXIF_VERSION_2_2.getBytes(StandardCharsets.US_ASCII)));
+        directory.addTIFFField(new TIFFField(exifPointer, TIFFTag.TIFF_LONG, 1L, exif));
+        var out = new ByteArrayOutputStream();
+        try (var stream = ImageIO.createImageOutputStream(out)) {
+            writer.setOutput(stream);
+            writer.write(new IIOImage(image, null, directory.getAsMetadata()));
+        }
+        assertThat(ForeignMetadata.convert(read(out.toByteArray(), false), warnings::add).exif()).isNull();
+        assertThat(warnings).containsExactly("EXIF extraction from TIFF is unsupported");
+    }
+
+    @Test
     void anEmptyTagIsRejected() {
         var root = new IIOMetadataNode(TiffMetadataExtractor.FORMAT_NAME);
         var ifd = new IIOMetadataNode("TIFFIFD");
@@ -74,6 +107,6 @@ class TiffMetadataExtractorTest {
         field.appendChild(undefined);
         ifd.appendChild(field);
         root.appendChild(ifd);
-        assertThatThrownBy(() -> TiffMetadataExtractor.extractMetadataFromTiff(root)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> TiffMetadataExtractor.extractMetadataFromTiff(root, warnings::add)).isInstanceOf(IllegalArgumentException.class);
     }
 }

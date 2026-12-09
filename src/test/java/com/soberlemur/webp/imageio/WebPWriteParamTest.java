@@ -22,6 +22,7 @@ import java.awt.Rectangle;
 import java.util.Locale;
 import java.util.stream.IntStream;
 
+import javax.imageio.IIOException;
 import javax.imageio.ImageWriteParam;
 
 import org.junit.jupiter.api.DisplayName;
@@ -107,8 +108,11 @@ class WebPWriteParamTest {
     }
 
     @Test
-    void disabledModeIsRejected() {
-        assertThatThrownBy(() -> new WebPWriteParam().setCompressionMode(MODE_DISABLED)).isInstanceOf(UnsupportedOperationException.class);
+    @DisplayName("MODE_DISABLED can be set, as ImageWriteParam requires; the writer rejects it")
+    void disabledModeCanBeSet() {
+        var param = new WebPWriteParam();
+        param.setCompressionMode(MODE_DISABLED);
+        assertThat(param.getCompressionMode()).isEqualTo(MODE_DISABLED);
     }
 
     @Test
@@ -138,13 +142,13 @@ class WebPWriteParamTest {
     }
 
     @Test
-    void fromKeepsAWebPWriteParam() {
+    void fromKeepsAWebPWriteParam() throws IIOException {
         var param = new WebPWriteParam();
         assertThat(WebPWriteParam.from(param)).isSameAs(param);
     }
 
     @Test
-    void fromCopiesRegionSubsamplingAndBands() {
+    void fromCopiesRegionSubsamplingAndBands() throws IIOException {
         var param = new ImageWriteParam(Locale.ITALY);
         param.setSourceRegion(new Rectangle(1, 2, 30, 40));
         param.setSourceSubsampling(3, 2, 1, 1);
@@ -161,7 +165,7 @@ class WebPWriteParamTest {
     }
 
     @Test
-    void fromCopiesTheCompressionSettings() {
+    void fromCopiesTheCompressionSettings() throws IIOException {
         var param = compressingParam(LOSSLESS, "Other");
         param.setCompressionMode(MODE_EXPLICIT);
         param.setCompressionType(LOSSLESS);
@@ -171,7 +175,7 @@ class WebPWriteParamTest {
     }
 
     @Test
-    void fromCopiesTheQualityOfAParamWithoutTypes() {
+    void fromCopiesTheQualityOfAParamWithoutTypes() throws IIOException {
         var param = compressingParam((String[]) null);
         param.setCompressionMode(MODE_EXPLICIT);
         param.setCompressionQuality(0.6f);
@@ -179,7 +183,7 @@ class WebPWriteParamTest {
     }
 
     @Test
-    void fromKeepsTheDefaultsWhenNoTypeIsSet() {
+    void fromKeepsTheDefaultsWhenNoTypeIsSet() throws IIOException {
         var param = compressingParam(LOSSLESS);
         param.setCompressionMode(MODE_EXPLICIT);
         var copy = WebPWriteParam.from(param);
@@ -192,7 +196,8 @@ class WebPWriteParamTest {
         var param = compressingParam("Other");
         param.setCompressionMode(MODE_EXPLICIT);
         param.setCompressionType("Other");
-        assertThatThrownBy(() -> WebPWriteParam.from(param)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> WebPWriteParam.from(param)).isInstanceOf(IIOException.class)
+                .hasMessage("Unsupported compression type 'Other', WebP has 'Lossy' and 'Lossless'");
     }
 
     /**

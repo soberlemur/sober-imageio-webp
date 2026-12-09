@@ -19,7 +19,7 @@ import java.util.Arrays;
 import com.soberlemur.webp.WebPEncodingError;
 import com.soberlemur.webp.WebPEncodingException;
 import com.soberlemur.webp.internal.bits.Vp8lBitWriter;
-import com.soberlemur.webp.internal.encode.Progress;
+import com.soberlemur.webp.internal.Progress;
 import com.soberlemur.webp.internal.lossless.dsp.PrefixCodes;
 
 import static com.soberlemur.webp.internal.FormatConstants.CODE_LENGTH_CODES;

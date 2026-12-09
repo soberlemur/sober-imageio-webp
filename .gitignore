@@ -5,8 +5,10 @@
 .launch
 .settings/
 target/
-tools/
 CLAUDE.md
+task.md
+# private notes
+docs/private/
 .externalToolBuilders/
 .idea
 *.iml

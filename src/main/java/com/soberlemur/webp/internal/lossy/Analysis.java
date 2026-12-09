@@ -167,6 +167,8 @@ final class Analysis {
 
     /**
      * Simplified k-Means, to assign Nb segments based on alpha-histogram.
+     * <p>
+     * Kept whole to mirror AssignSegments(): its steps share most of its locals.
      *
      * @libwebp src/enc/analysis_enc.c AssignSegments
      */

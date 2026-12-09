@@ -57,7 +57,6 @@ class ColorCacheTest {
     @Test
     void insertLookupContains() {
         var cache = new ColorCache(4);
-        assertThat(cache.hashBits()).isEqualTo(4);
         int color = 0x80402010;
         int key = cache.index(color);
         assertThat(key).isEqualTo(specHash(color, 4));

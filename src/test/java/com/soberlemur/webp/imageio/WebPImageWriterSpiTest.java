@@ -69,6 +69,12 @@ class WebPImageWriterSpiTest {
     }
 
     @Test
+    void theVersionIsTheProjectVersion() {
+        var moduleVersion = WebPImageWriterSpi.class.getModule().getDescriptor().rawVersion().orElseThrow();
+        assertThat(new WebPImageWriterSpi().getVersion()).isEqualTo(moduleVersion).doesNotContain("${");
+    }
+
+    @Test
     void theServiceFileNamesTheProvider() throws IOException {
         var services = Path.of("src", "main", "resources", "META-INF", "services", ImageWriterSpi.class.getName());
         assertThat(Files.readString(services).strip()).isEqualTo(WebPImageWriterSpi.class.getName());

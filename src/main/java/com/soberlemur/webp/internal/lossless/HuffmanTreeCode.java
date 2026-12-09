@@ -21,7 +21,7 @@ package com.soberlemur.webp.internal.lossless;
  *
  * @libwebp src/utils/huffman_encode_utils.h HuffmanTreeCode
  */
-public final class HuffmanTreeCode {
+final class HuffmanTreeCode {
 
     private final int numSymbols;  // Number of symbols.
     private final int[] codeLengths;  // Code lengths of the symbols (uint8_t).

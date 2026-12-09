@@ -35,7 +35,7 @@ public final class FastLog {
     // LOG_2_RECIPROCAL * (1 << LOG_2_PRECISION_BITS)
     private static final double LOG_2_RECIPROCAL_FIXED_DOUBLE = 12102203.161561485379934310913085937500;
     private static final long LOG_2_RECIPROCAL_FIXED = 12102203L;
-    public static final int LOG_LOOKUP_IDX_MAX = 256;
+    static final int LOG_LOOKUP_IDX_MAX = 256;
 
     // lookup table for small values of log2(int) * (1 << LOG_2_PRECISION_BITS).
     private static final int[] K_LOG2_TABLE = { //
@@ -153,7 +153,7 @@ public final class FastLog {
      * @return v * log2(v) * (1 << {@value #LOG_2_PRECISION_BITS}), an unsigned 64-bit value
      * @libwebp src/dsp/lossless_common.h VP8LFastSLog2
      */
-    public static long fastSLog2(int v) {
+    static long fastSLog2(int v) {
         return Integer.compareUnsigned(v, LOG_LOOKUP_IDX_MAX) < 0 ? K_SLOG2_TABLE[v] : fastSLog2Slow(v);
     }
 
@@ -201,14 +201,6 @@ public final class FastLog {
             log2 = (int) (long) (LOG_2_RECIPROCAL_FIXED_DOUBLE * log((double) origV) + .5);
         }
         return log2;
-    }
-
-    /**
-     * @param v an unsigned 64-bit value
-     * @libwebp src/dsp/lossless_common.h RightShiftRound
-     */
-    public static long rightShiftRound(long v, int shift) {
-        return (v + (1L << shift >> 1)) >>> shift;
     }
 
     /**

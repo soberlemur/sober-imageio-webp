@@ -4,6 +4,107 @@ Reference: libwebp `940c869211dd8d93ab593df546db75f47dfb86b3`, built by `tools/r
 `-DWEBP_ENABLE_SIMD=OFF -O2 -ffp-contract=off` (gcc 13.3, glibc 2.39, cmake 3.31.6), run with glibc's portable libm
 variant (`GLIBC_TUNABLES=glibc.cpu.hwcaps=-AVX2,-FMA`).
 
+## Phase 8: architect review (2026-12-09)
+
+Three reviewers read the library before the first release: one for the public API and errors, one for the
+structure, one for the tests, build and documentation. Every finding, with its decision:
+
+### Public API
+
+| Finding | Decision |
+|---|---|
+| `WebPConfig` was a public record: adding a component, as libwebp's `WebPConfig` keeps doing, changes its public constructor | fixed: a final class with the same accessors, builder and factories, over a private record |
+| `setCompressionMode(MODE_DISABLED)` threw `UnsupportedOperationException`, which `ImageWriteParam` allows only when `canWriteCompressed()` is false | fixed: the mode can be set and the write fails with `IIOException`, as with the JDK's JPEG writer |
+| `WebPWriteParam.from` was public and threw `IllegalArgumentException` for a foreign compression type | fixed: package-private, `IIOException` naming the two types |
+| A source band out of range failed deep in the conversion with `ArrayIndexOutOfBoundsException` | fixed: `IllegalArgumentException` naming the band |
+| The rejection of an unsupported image didn't say why | fixed: the message names the colour space, sample type, sample size or band count |
+| `module-info` required `java.desktop` without `transitive`, though the exported classes extend ImageIO's | fixed |
+| The chunk names of `WebPMetadata`'s native format were literals | fixed: public constants `ICCP`, `EXIF`, `XMP` |
+| The service provider's version was a literal | fixed: the build writes it from the project version |
+| 21 internal classes and a dozen members were public without need | fixed: package-private |
+| Nothing said what 1.0 keeps compatible | fixed: package Javadoc and README (the two exported packages; the output for a given libwebp commit) |
+
+### Structure
+
+| Finding | Decision |
+|---|---|
+| Package cycles: `internal.encode` with `lossless` and `lossy` through `Progress` and `EncodeStats`; `lossy` with `lossy.dsp` through `Vp8Matrix` | fixed: `Progress` and `EncodeStats` moved to `internal`, `Vp8Matrix` to `lossy.dsp` |
+| Dead code: 16 unused constants of `FormatConstants`, `FastLog.rightShiftRound`, `ColorCache.hashBits`, `Progress.none` | removed |
+| `PngMetadataExtractor` also held the raw-profile parser of pngdec.c | fixed: `RawProfile` |
+| `VP8EncTokenLoop`, `AssignSegments`, `PickBestIntra4`, `RefineUsingDistortion` are 86 to 90 lines | kept whole with a note (DESIGN §3.8): their steps share most of their locals |
+| `subSampleSize` (lossless_common.h) lives in `HistogramClustering`; `ArgbBytes` in `sharpyuv`; `PredictorTransform` is 710 lines | kept: lossless_common.h is already spread over the classes that use it, `ArgbBytes` makes no cycle, and `PredictorTransform` follows predictor_enc.c's sections |
+| `LibmTablesSpikeTest` checked formulas copied into the test, two of them for SharpYuv's sRGB tables, which aren't ported | removed; `YuvGammaTest` checks the production tables and regenerates the dump |
+
+### Errors, logging and warnings
+
+| Finding | Decision |
+|---|---|
+| `WebPEncodingException` messages were the bare error names | fixed: each `WebPEncodingError` has cwebp's message, adapted to the port (for example, "an encoder buffer would exceed its maximum size of 2 GB"); the exception says "WebP encoding failed, OUT_OF_MEMORY: ..." |
+| A write without output, or with an output that isn't an `ImageOutputStream`, failed with an unclear message | fixed |
+| cwebp's warnings were dropped | fixed: the writer reports them to the `IIOWriteWarningListener`s, with cwebp's wording where it has one: an additional JPEG marker, PNG `eXIf` chunk or text; an `eXIf` chunk or ICC profile libpng rejects; an EXIF IFD in a TIFF; the lossy-only options in lossless mode. It also reports what it ignores: stream metadata, thumbnails, the destination type and offset, source bands on a `RenderedImage`, image metadata of an unsupported format |
+| Logging | decided: no logger (DESIGN §11). SLF4J would be a runtime dependency, and `System.Logger` prints to stderr by default without saying which file a warning is about |
+
+### Tests, build and documentation
+
+| Finding | Decision |
+|---|---|
+| `tools/` was gitignored, so nobody else could rebuild the reference, run the live tests or regenerate the goldens | fixed: committed, with headers and licence notes |
+| CI ran on push only, on Linux | fixed: pull requests too, Linux, Windows and macOS, a check that the release profile builds the Javadoc and sources jars, and a weekly live job. Not run yet |
+| No `.gitattributes`: the goldens could be altered by line-ending conversion | fixed: binary for `.webp`, `.alph`, `.gz`; LF for text |
+| The pom lacked `<url>`, `<scm>`, `<issueManagement>` and the third-party licences; builds weren't reproducible; some plugin versions came from Maven's defaults | fixed: the metadata, `project.build.outputTimestamp`, pinned plugins, and the enforcer requiring Maven 3.9 |
+| Mockito was a test dependency no test used | removed |
+| The coverage gate covered `internal` only | fixed: the whole bundle, 95% lines and 90% branches |
+| `KernelBenchmark` fed the kernels random coefficients, whose random signs made `quantizeBlock` look 5 times slower than C | fixed: both sides take the forward transforms of the blocks; new figures below |
+| The C times of `EncodeBenchmark` include process start and reading the PAM | measured and documented below |
+| Long test names | deferred: renaming hundreds of tests gains little |
+| README, DESIGN and PROGRESS had drifted, and named local paths and files outside the repository | fixed; README rewritten for 1.0, `CHANGELOG.md` added. DESIGN §10 and §12 stay as the record of how the port was built |
+
+### Memory
+
+`BackwardRefs` now keeps libwebp's blocks, rounded up to a power of two, in place of a doubling `long[]` (DESIGN
+§3.3). Smallest heap for the lossless encode of the 9600×6000 photo (`-q 75 -m 4`, decoding with ImageIO included,
+steps of 32 MB): 1,888 MB before, 1,568 MB after; cwebp's peak is 1,148 MB. The time is unchanged (2560×1600
+lossless `-q 75 -m 4`, best of 8, twice: 1.725 and 1.747 s before, 1.749 and 1.739 s after) and so is the output.
+Most of the rest is the decoded `BufferedImage` (about 173 MB, which cwebp doesn't hold next to its own copy) and
+transient copies; going further would mean departing from libwebp's allocation, so it is left as is.
+
+### Speed
+
+Kernels with the new data, best of 2 runs for C, JMH for Java (µs per pass over 4,096 blocks):
+
+| Kernel | C | Java | Java / C |
+|---|---|---|---|
+| `tDisto4x4` | 104.8 | 179.8 | 1.72 |
+| `fTransform` | 81.4 | 121.0 | 1.49 |
+| `quantizeBlock` | 115.7 | 108.4 | 0.94 |
+| `iTransform` | 131.6 | 107.1 | 0.81 |
+| `sse4x4` | 33.1 | 32.6 | 0.98 |
+
+The C side of `EncodeBenchmark` is the harness process, which also starts and reads the PAM. `cwebp -v` on the same
+files gives the encode alone: about 0.02 s less on the 2560×1600 photo and 0.2 s less on the 9600×5400 one. Against
+the encode alone, Java's phase 7 times give:
+
+| Image | Options | C encode | Java | Java / C |
+|---|---|---|---|---|
+| 2560×1600 photo | `-q 75 -m 4` | 0.47 s | 0.70 s | 1.48 |
+| 2560×1600 photo | `-q 0 -m 0` | 0.064 s | 0.15 s | 2.3 |
+| 2560×1600 photo | lossless `-q 75 -m 4` | 1.49 s | 1.73 s | 1.16 |
+| 2560×1600 photo | lossless `-q 0 -m 0` | 0.153 s | 0.17 s | 1.11 |
+| 9600×5400 photo | `-q 75 -m 4` | 5.97 s | 8.65 s | 1.45 |
+| 9600×5400 photo | `-q 0 -m 0` | 0.81 s | 1.63 s | 2.0 |
+| 9600×5400 photo | lossless `-q 0 -m 0` | 2.35 s | 2.80 s | 1.19 |
+
+The slow options barely change: 0.2 s is about 1% of the `-q 90 -m 6 -af` and lossless `-q 75 -m 4` times.
+
+### Results
+
+- 2,599 tests in the default build and 4,033 in the live profile (3.7 minutes, one skipped as before), all passing
+  with the output unchanged. Coverage of the whole library: 99.2% lines, 95.5% branches.
+
+### Open, for Sober Lemur to decide
+
+- `autoPublish` in the Central publishing plugin: whether a deploy publishes at once or waits for a manual release.
+
 ## Phase 7: speed (2026-12-09)
 
 ### Done
@@ -171,11 +272,11 @@ The 2560×1600 rows vary by up to ±15% between shots; the A/B measurements abov
     `ForeignMetadata`, the metadata rules of cwebp's readers (`ExtractMetadataFromJPEG`, `StoreICCP`,
     `ExtractMetadataFromPNG`, `ProcessRawProfile`, `HexStringToBytes`, `ExtractMetadataFromTIFF`, `MetadataCopy`),
     applied to the metadata trees of the JDK's readers.
-- Adapted from libpng 1.6.43 (cloned read-only to `/home/torakiki/repos/libpng`): `LibpngChunks`, the checks that
+- Adapted from libpng 1.6.43: `LibpngChunks`, the checks that
   decide which `iCCP` and `eXIf` chunks libpng hands to cwebp (`png_icc_check_length`, `png_icc_check_header`,
   `png_icc_check_tag_table`, and the relevant parts of `png_handle_iCCP`, `png_inflate_read`, `png_handle_eXIf`). The
   profile is decompressed in libpng's three steps, so it is as long as its header says and the rest of the stream,
-  checksum included, is never checked. libpng's licence ships in `licenses/libpng/` and the jar (LICENSING.md §3.8).
+  checksum included, is never checked. libpng's licence ships in `licenses/libpng/` and the jar (LICENSING.md §3).
 - Public API: `WebPMetadata` (ICC, EXIF and XMP payloads; native format `com_soberlemur_webp_image_1.0`) and
   `WebPMetadataFormat`. `WebPImageWriter` writes the metadata of the `IIOImage` as cwebp writes it with
   `-metadata all`; `convertImageMetadata` converts `WebPMetadata` and the JDK's JPEG, PNG and TIFF metadata;
@@ -494,7 +595,7 @@ Java (JDK 25, single encode in a warm JVM) against the reference C build (SIMD o
 | VP8 boolean coder: `PutBit`, `PutBitUniform`, `PutBits`, `PutSignedBits`, `Finish`, `Append` | the same, with `VP8BitWriterPos` and the return value after every op |
 | Container: RIFF size, chunk headers, VP8X flags and 24-bit sizes, ALPH and VP8L padding (odd and even), VP8 frame header | 12 libwebp-encoded files (lossless, lossy, lossy with compressed and raw alpha) rebuilt chunk by chunk by `RiffWriter` |
 | Reference build | harness = patched harness = `-O0` harness = cwebp on 21 image/option combinations |
-| `pow()`-built tables (`WebPInitGammaTables`, `SharpYuvInitGammaTables` sRGB) computed with `StrictMath.pow` | every entry (`LibmTablesSpikeTest`) |
+| `pow()`-built tables (`WebPInitGammaTables`) computed with `StrictMath.pow` | every entry (`YuvGammaTest`) |
 
 ### Doesn't match, or not decided yet
 

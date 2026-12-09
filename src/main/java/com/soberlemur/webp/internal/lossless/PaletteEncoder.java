@@ -19,7 +19,7 @@ import java.util.function.IntUnaryOperator;
 
 import com.soberlemur.webp.WebPEncodingException;
 import com.soberlemur.webp.internal.bits.Vp8lBitWriter;
-import com.soberlemur.webp.internal.encode.Progress;
+import com.soberlemur.webp.internal.Progress;
 import com.soberlemur.webp.internal.lossless.dsp.Predictors;
 import com.soberlemur.webp.internal.lossless.dsp.VectorOps;
 import com.soberlemur.webp.internal.picture.ArgbPicture;

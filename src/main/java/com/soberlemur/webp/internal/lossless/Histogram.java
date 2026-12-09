@@ -32,7 +32,7 @@ import static com.soberlemur.webp.internal.lossless.dsp.FastLog.LOG_2_PRECISION_
  *
  * @libwebp src/enc/histogram_enc.h VP8LHistogram
  */
-public final class Histogram {
+final class Histogram {
 
     // Enum to meaningfully access the elements of the Histogram arrays (HistogramIndex).
     public static final int LITERAL = 0;

@@ -22,7 +22,7 @@ import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.QFIX;
  * Constants of the VP8 encoder: prediction modes, probability table sizes, rate-distortion levels and the layout of
  * the iterator's sample and prediction caches.
  */
-public final class Vp8Constants {
+final class Vp8Constants {
 
     // intra prediction modes
     public static final int B_DC_PRED = 0;  // 4x4 modes

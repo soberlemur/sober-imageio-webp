@@ -63,4 +63,11 @@ record SourceRegion(int x, int y, int width, int height, int xPeriod, int yPerio
     int sourceSpan() {
         return (width - 1) * xPeriod + 1;
     }
+
+    /**
+     * @return the source pixels the region reads, from the first selected pixel to the last
+     */
+    Rectangle sourceBounds() {
+        return new Rectangle(x, y, sourceSpan(), (height - 1) * yPeriod + 1);
+    }
 }

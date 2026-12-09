@@ -23,7 +23,7 @@ import static com.soberlemur.webp.internal.FormatConstants.MAX_PALETTE_SIZE;
  * Palette reordering for smaller sum of deltas (and for smaller storage), and the modified Zeng and MinLA reorderings
  * for smaller compressed index images. Sums of co-occurrences are uint32 and compared as unsigned.
  */
-public final class PaletteSorter {
+final class PaletteSorter {
 
     // enum PaletteSorting
     public static final int K_SORTED_DEFAULT = 0;

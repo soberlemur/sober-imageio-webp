@@ -18,12 +18,17 @@
  */
 package com.soberlemur.webp.imageio;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Locale;
+import java.util.Properties;
 
 import javax.imageio.ImageTypeSpecifier;
 import javax.imageio.ImageWriter;
 import javax.imageio.spi.ImageWriterSpi;
 import javax.imageio.stream.ImageOutputStream;
+
+import static java.util.Objects.requireNonNull;
 
 /**
  * Service provider of {@link WebPImageWriter}, registered for the format names {@code webp}, {@code WebP} and
@@ -33,7 +38,7 @@ import javax.imageio.stream.ImageOutputStream;
 public final class WebPImageWriterSpi extends ImageWriterSpi {
 
     private static final String VENDOR = "Sober Lemur S.r.l.";
-    private static final String VERSION = "1.0";
+    private static final String VERSION = version();
     private static final String[] NAMES = { "webp", "WebP", "WEBP" };
     private static final String[] SUFFIXES = { "webp" };
     private static final String[] MIME_TYPES = { "image/webp" };
@@ -59,5 +64,18 @@ public final class WebPImageWriterSpi extends ImageWriterSpi {
     @Override
     public String getDescription(Locale locale) {
         return "WebP image writer";
+    }
+
+    /**
+     * @return the project version, which the build writes in {@code version.properties}
+     */
+    private static String version() {
+        var properties = new Properties();
+        try (var in = WebPImageWriterSpi.class.getResourceAsStream("version.properties")) {
+            properties.load(requireNonNull(in, "version.properties"));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+        return properties.getProperty("version");
     }
 }

@@ -41,14 +41,14 @@ public final class ColorTransformDsp {
      * @param color     an int8_t
      * @libwebp src/dsp/lossless_enc.c ColorTransformDelta
      */
-    public static int colorTransformDelta(int colorPred, int color) {
+    static int colorTransformDelta(int colorPred, int color) {
         return (colorPred * color) >> 5;
     }
 
     /**
      * @libwebp src/dsp/lossless_enc.c U32ToS8
      */
-    public static int u32ToS8(int v) {
+    static int u32ToS8(int v) {
         return (byte) v;
     }
 

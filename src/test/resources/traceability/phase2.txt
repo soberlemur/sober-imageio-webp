@@ -5,7 +5,7 @@
 # Families dispatched through one Java switch are listed by their table: VP8LPredictors (VP8LPredictor0_C to
 # VP8LPredictor13_C), VP8LPredictorsSub (PredictorSub0_C to PredictorSub13_C, GENERATE_PREDICTOR_SUB).
 # Not ported on purpose: the SIMD variants, threading (the thread_level > 0 split of VP8LEncodeStream, WebPWorker),
-# the 16-bit VP8L writer variant, the refs block free list and cursor (replaced by BackwardRefs, DESIGN.md §3.3),
+# the 16-bit VP8L writer variant, the refs free list and cursor (blocks past the size and an index in BackwardRefs),
 # VP8LNearLosslessStub (only built without WEBP_NEAR_LOSSLESS).
 
 src/dsp/alpha_processing.c AlphaReplace_C
@@ -28,7 +28,6 @@ src/dsp/lossless.h VP8LMultipliers
 src/dsp/lossless.h VP8LStreaks
 
 src/dsp/lossless_common.h DivRound
-src/dsp/lossless_common.h RightShiftRound
 src/dsp/lossless_common.h VP8LAddPixels
 src/dsp/lossless_common.h VP8LFastLog2
 src/dsp/lossless_common.h VP8LFastSLog2
@@ -105,6 +104,7 @@ src/enc/backward_references_enc.c MaxFindCopyLength
 src/enc/backward_references_enc.c VP8LBackwardRefsCursorAdd
 src/enc/backward_references_enc.c VP8LBackwardRefsInit
 src/enc/backward_references_enc.c VP8LClearBackwardRefs
+src/enc/backward_references_enc.c BackwardRefsNewBlock
 src/enc/backward_references_enc.c VP8LDistanceToPlaneCode
 src/enc/backward_references_enc.c VP8LGetBackwardReferences
 src/enc/backward_references_enc.c VP8LHashChainFill

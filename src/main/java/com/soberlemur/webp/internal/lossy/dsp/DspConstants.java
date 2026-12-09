@@ -23,7 +23,7 @@ public final class DspConstants {
     /** this is the common stride for enc/dec */
     public static final int BPS = 32;
     /** size of histogram used by CollectHistogram. */
-    public static final int MAX_COEFF_THRESH = 31;
+    static final int MAX_COEFF_THRESH = 31;
     /** total size of the kernel: 2 * VP8_SSIM_KERNEL + 1 */
     public static final int VP8_SSIM_KERNEL = 3;
 

@@ -16,8 +16,8 @@ package com.soberlemur.webp.internal.lossy;
 
 import com.soberlemur.webp.WebPConfig;
 import com.soberlemur.webp.WebPEncodingException;
-import com.soberlemur.webp.internal.encode.EncodeStats;
-import com.soberlemur.webp.internal.encode.Progress;
+import com.soberlemur.webp.internal.EncodeStats;
+import com.soberlemur.webp.internal.Progress;
 import com.soberlemur.webp.internal.picture.ArgbPicture;
 import com.soberlemur.webp.internal.picture.YuvConversion;
 import com.soberlemur.webp.internal.picture.YuvPicture;

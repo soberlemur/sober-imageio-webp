@@ -156,7 +156,10 @@ final class ModeDecision {
     }
 
     /**
+     * Kept whole to mirror PickBestIntra4(): its steps share most of its locals.
+     *
      * @return true to select intra4x4 over intra16x16
+     *
      * @libwebp src/enc/quant_enc.c PickBestIntra4
      */
     private static boolean pickBestIntra4(Vp8EncIterator it, Vp8ModeScore rd) {
@@ -323,6 +326,8 @@ final class ModeDecision {
 
     /**
      * Refine intra16/intra4 sub-modes based on distortion only (not rate).
+     * <p>
+     * Kept whole to mirror RefineUsingDistortion(): its steps share most of its locals.
      *
      * @libwebp src/enc/quant_enc.c RefineUsingDistortion
      */

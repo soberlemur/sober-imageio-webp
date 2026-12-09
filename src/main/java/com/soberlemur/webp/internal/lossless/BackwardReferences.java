@@ -16,7 +16,7 @@
 package com.soberlemur.webp.internal.lossless;
 
 import com.soberlemur.webp.WebPEncodingException;
-import com.soberlemur.webp.internal.encode.Progress;
+import com.soberlemur.webp.internal.Progress;
 import com.soberlemur.webp.internal.lossless.dsp.PrefixCodes;
 
 import static com.soberlemur.webp.internal.FormatConstants.MAX_LENGTH;
@@ -26,7 +26,7 @@ import static com.soberlemur.webp.internal.FormatConstants.NUM_LITERAL_CODES;
 /**
  * Evaluates the best backward references (LZ77, RLE, box LZ77, cost-based) and the best color cache size.
  */
-public final class BackwardReferences {
+final class BackwardReferences {
 
     /** The maximum allowed limit is 11. */
     public static final int MAX_COLOR_CACHE_BITS = 10;

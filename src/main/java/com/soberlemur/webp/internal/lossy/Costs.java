@@ -21,7 +21,7 @@ import static com.soberlemur.webp.internal.lossy.Vp8Constants.NUM_BMODES;
 /**
  * Bit-cost tables and the cost of coding one bit or one level.
  */
-public final class Costs {
+final class Costs {
 
     /**
      * Boolean-cost cost table: the 8bit fixed-point cost -log2(p) of each probability.

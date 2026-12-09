@@ -15,7 +15,7 @@
  */
 package com.soberlemur.webp.internal.lossy.dsp;
 
-import com.soberlemur.webp.internal.lossy.Vp8Matrix;
+import com.soberlemur.webp.internal.lossy.dsp.Vp8Matrix;
 
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.BPS;
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.MAX_LEVEL;

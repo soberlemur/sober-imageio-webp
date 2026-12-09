@@ -22,7 +22,7 @@ package com.soberlemur.webp.internal.lossless;
  *
  * @libwebp src/enc/histogram_enc.h VP8LHistogramSet
  */
-public final class HistogramSet {
+final class HistogramSet {
 
     private final Histogram[] slots;
     private final Histogram[] histograms;

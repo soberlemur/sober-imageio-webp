@@ -16,7 +16,7 @@
 package com.soberlemur.webp.internal.lossless;
 
 import com.soberlemur.webp.WebPEncodingException;
-import com.soberlemur.webp.internal.encode.Progress;
+import com.soberlemur.webp.internal.Progress;
 import com.soberlemur.webp.internal.lossless.dsp.VectorOps;
 
 import java.util.Arrays;
@@ -33,7 +33,7 @@ import static com.soberlemur.webp.internal.FormatConstants.MAX_LENGTH_BITS;
  *
  * @libwebp src/enc/backward_references_enc.h VP8LHashChain
  */
-public final class HashChain {
+final class HashChain {
 
     private static final int HASH_BITS = 18;
     private static final int HASH_SIZE = 1 << HASH_BITS;

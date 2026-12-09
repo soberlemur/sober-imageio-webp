@@ -15,29 +15,50 @@
 package com.soberlemur.webp;
 
 /**
- * Encoding error conditions, mirroring libwebp's {@code WebPEncodingError} ({@code VP8_ENC_ERROR_*}).
+ * Encoding error conditions, mirroring libwebp's {@code WebPEncodingError} ({@code VP8_ENC_ERROR_*}). The messages are
+ * cwebp's ({@code kErrorMessages}), with the Java names of the options they mention.
+ * <p>
+ * A {@link WebPEncodingException} from the writer carries {@link #OUT_OF_MEMORY}, {@link #BAD_DIMENSION},
+ * {@link #PARTITION0_OVERFLOW}, {@link #PARTITION_OVERFLOW}, {@link #BAD_WRITE} or {@link #FILE_TOO_BIG}. The Java
+ * encoder never reports {@link #BITSTREAM_OUT_OF_MEMORY} or {@link #INVALID_CONFIGURATION}, since a
+ * {@link WebPConfig} is always valid, nor {@link #NULL_PARAMETER}; an abort ({@link #USER_ABORT}) ends the write
+ * normally, as ImageIO expects.
  *
  * @libwebp src/webp/encode.h WebPEncodingError
  */
 public enum WebPEncodingError {
-    /** memory error allocating objects ({@code VP8_ENC_ERROR_OUT_OF_MEMORY}) */
-    OUT_OF_MEMORY,
+    /** memory error allocating objects ({@code VP8_ENC_ERROR_OUT_OF_MEMORY}): here, a buffer would exceed its 2 GB limit */
+    OUT_OF_MEMORY("Out of memory allocating objects: an encoder buffer would exceed its maximum size of 2 GB"),
     /** memory error while flushing bits ({@code VP8_ENC_ERROR_BITSTREAM_OUT_OF_MEMORY}) */
-    BITSTREAM_OUT_OF_MEMORY,
+    BITSTREAM_OUT_OF_MEMORY("Out of memory re-allocating byte buffer"),
     /** a pointer parameter is NULL ({@code VP8_ENC_ERROR_NULL_PARAMETER}) */
-    NULL_PARAMETER,
+    NULL_PARAMETER("NULL parameter passed to function"),
     /** configuration is invalid ({@code VP8_ENC_ERROR_INVALID_CONFIGURATION}) */
-    INVALID_CONFIGURATION,
+    INVALID_CONFIGURATION("configuration is invalid"),
     /** picture has invalid width/height ({@code VP8_ENC_ERROR_BAD_DIMENSION}) */
-    BAD_DIMENSION,
+    BAD_DIMENSION("Bad picture dimension. Maximum width and height allowed is 16383 pixels."),
     /** partition is bigger than 512k ({@code VP8_ENC_ERROR_PARTITION0_OVERFLOW}) */
-    PARTITION0_OVERFLOW,
+    PARTITION0_OVERFLOW("Partition #0 is too big to fit 512k. To reduce the size of this partition, try using less segments with the "
+            + "WebPConfig segments option, and eventually reduce the number of header bits using partitionLimit."),
     /** partition is bigger than 16M ({@code VP8_ENC_ERROR_PARTITION_OVERFLOW}) */
-    PARTITION_OVERFLOW,
-    /** error while flushing bytes ({@code VP8_ENC_ERROR_BAD_WRITE}) */
-    BAD_WRITE,
+    PARTITION_OVERFLOW("Partition is too big to fit 16M"),
+    /** error while flushing bytes ({@code VP8_ENC_ERROR_BAD_WRITE}): here, the output would exceed its 2 GB limit */
+    BAD_WRITE("Picture writer returned an error: the encoded image would exceed the maximum output buffer size of 2 GB"),
     /** file is bigger than 4G ({@code VP8_ENC_ERROR_FILE_TOO_BIG}) */
-    FILE_TOO_BIG,
+    FILE_TOO_BIG("File would be too big to fit in 4G"),
     /** abort request by user ({@code VP8_ENC_ERROR_USER_ABORT}) */
-    USER_ABORT
+    USER_ABORT("encoding abort requested by user");
+
+    private final String message;
+
+    WebPEncodingError(String message) {
+        this.message = message;
+    }
+
+    /**
+     * @return what the error means, as cwebp prints it after the error name
+     */
+    public String message() {
+        return message;
+    }
 }

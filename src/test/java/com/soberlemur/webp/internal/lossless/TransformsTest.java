@@ -24,7 +24,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.junit.jupiter.api.Test;
-import com.soberlemur.webp.internal.encode.Progress;
+import com.soberlemur.webp.internal.Progress;
 import com.soberlemur.webp.internal.lossless.dsp.ColorTransformDsp;
 import com.soberlemur.webp.testing.SplitMix64;
 
@@ -79,7 +79,7 @@ class TransformsTest {
         var argb = original.clone();
         var image = new int[subSampleSize(width, 2) * subSampleSize(height, 2)];
         int bits = PredictorTransform.residualImage(width, height, minBits, maxBits, lowEffort, argb, new PredictorTransform.Scratch(width),
-                image, 100, true, false, Progress.none(), 0);
+                image, 100, true, false, new Progress(null), 0);
         // VP8LOptimizeSampling may raise the bits up to MAX_TRANSFORM_BITS when the predictor image is uniform
         assertThat(bits).isBetween(minBits, PredictorTransform.MAX_TRANSFORM_BITS);
         assertThat(inversePredictor(argb, width, height, bits, image)).containsExactly(original);
@@ -93,7 +93,7 @@ class TransformsTest {
         var argb = original.clone();
         var image = new int[subSampleSize(width, 2) * subSampleSize(height, 2)];
         int bits = PredictorTransform.residualImage(width, height, 2, 4, false, argb, new PredictorTransform.Scratch(width), image, 100,
-                false, false, Progress.none(), 0);
+                false, false, new Progress(null), 0);
         var decoded = inversePredictor(argb, width, height, bits, image);
         for (int i = 0; i < original.length; i++) {
             if ((original[i] >>> 24) != 0) {
@@ -203,7 +203,7 @@ class TransformsTest {
         var original = smoothImage(width, height, bits * 1000L + quality, false);
         var argb = original.clone();
         var image = new int[subSampleSize(width, 2) * subSampleSize(height, 2)];
-        int bestBits = CrossColorTransform.colorSpaceTransform(width, height, bits, quality, argb, image, Progress.none(), 0);
+        int bestBits = CrossColorTransform.colorSpaceTransform(width, height, bits, quality, argb, image, new Progress(null), 0);
         int tilesPerRow = subSampleSize(width, bestBits);
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {

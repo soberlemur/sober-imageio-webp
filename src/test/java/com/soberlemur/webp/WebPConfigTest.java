@@ -115,6 +115,30 @@ class WebPConfigTest {
         assertThatThrownBy(() -> WebPConfig.builder().imageHint(null).build()).isInstanceOf(NullPointerException.class);
     }
 
+    @Test
+    void validationChecksBothEndsOfEachRange() {
+        assertThatThrownBy(() -> WebPConfig.builder().quality(-0.1f).build()).hasMessageContaining("quality");
+        assertThatThrownBy(() -> WebPConfig.builder().method(-1).build()).hasMessageContaining("method");
+        assertThatThrownBy(() -> WebPConfig.builder().segments(5).build()).hasMessageContaining("segments");
+        assertThatThrownBy(() -> WebPConfig.builder().snsStrength(-1).build()).hasMessageContaining("snsStrength");
+        assertThatThrownBy(() -> WebPConfig.builder().filterStrength(101).build()).hasMessageContaining("filterStrength");
+        assertThatThrownBy(() -> WebPConfig.builder().filterSharpness(-1).build()).hasMessageContaining("filterSharpness");
+        assertThatThrownBy(() -> WebPConfig.builder().pass(0).build()).hasMessageContaining("pass");
+        assertThatThrownBy(() -> WebPConfig.builder().preprocessing(-1).build()).hasMessageContaining("preprocessing");
+        assertThatThrownBy(() -> WebPConfig.builder().partitions(-1).build()).hasMessageContaining("partitions");
+        assertThatThrownBy(() -> WebPConfig.builder().partitionLimit(-1).build()).hasMessageContaining("partitionLimit");
+        assertThatThrownBy(() -> WebPConfig.builder().alphaQuality(-1).build()).hasMessageContaining("alphaQuality");
+        assertThatThrownBy(() -> WebPConfig.builder().nearLossless(101).build()).hasMessageContaining("nearLossless");
+    }
+
+    @Test
+    void equalityAndTextFollowTheValues() {
+        var config = WebPConfig.defaults().toBuilder().quality(60).build();
+        assertThat(config).isEqualTo(WebPConfig.defaults().toBuilder().quality(60).build()).hasSameHashCodeAs(WebPConfig.builder().quality(60).build())
+                .isNotEqualTo(WebPConfig.defaults()).isNotEqualTo("WebPConfig");
+        assertThat(config.toString()).startsWith("WebPConfig[lossless=false, quality=60.0, ").endsWith("]");
+    }
+
     @ParameterizedTest
     @EnumSource(WebPImageHint.class)
     void toBuilderRoundTrips(WebPImageHint hint) {

@@ -21,7 +21,7 @@ import static com.soberlemur.webp.internal.FormatConstants.MAX_PALETTE_SIZE;
 /**
  * Palette extraction and the mapping of colors to palette indices. Colors are uint32 values compared as unsigned.
  */
-public final class Palette {
+final class Palette {
 
     private static final int COLOR_HASH_SIZE = MAX_PALETTE_SIZE * 4;
     private static final int COLOR_HASH_RIGHT_SHIFT = 22;  // 32 - log2(COLOR_HASH_SIZE).

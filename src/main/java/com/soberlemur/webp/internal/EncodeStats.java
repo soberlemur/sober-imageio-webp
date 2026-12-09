@@ -12,7 +12,7 @@
  * Ported from libwebp src/webp/encode.h. In this repository libwebp's COPYING, PATENTS and AUTHORS files are in
  * licenses/libwebp/; Sober Lemur's contributions are licensed under the BSD-3-Clause license in LICENSE.
  */
-package com.soberlemur.webp.internal.encode;
+package com.soberlemur.webp.internal;
 
 import java.util.Arrays;
 

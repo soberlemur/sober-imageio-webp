@@ -3,16 +3,17 @@
 Status: Phase 0 approved 2026-11-25 (review answers in §12). Phases 1 and 2 done (docs/PROGRESS.md), phase 2 with
 `StrictMath.log` (§3.6).
 
-Companion document: [ENCODER_MAP.md](ENCODER_MAP.md) (which libwebp files and functions are ported).
+Companion documents: [LICENSING.md](LICENSING.md) (third-party code and notices) and [ENCODER_MAP.md](ENCODER_MAP.md) (which
+libwebp files and functions are ported).
 
 ## 1. Fixed inputs
 
 | Item | Value |
 |---|---|
-| Reference | libwebp `git@github.com:webmproject/libwebp.git`, commit **`940c869211dd8d93ab593df546db75f47dfb86b3`** (encoder 1.6.0). The checkout `/home/torakiki/repos/libwebp` is read-only, and every build happens outside it |
-| Project | `/home/torakiki/repos/webp`, Maven, **Java 25**, JPMS module |
+| Reference | libwebp `https://github.com/webmproject/libwebp.git`, commit **`940c869211dd8d93ab593df546db75f47dfb86b3`** (encoder 1.6.0). A local libwebp checkout is only read: every build happens outside it |
+| Project | Maven, **Java 25**, JPMS module |
 | Coordinates (approved) | groupId `com.soberlemur`, artifactId `sober-imageio-webp` (not `imageio-webp`, which TwelveMonkeys uses), module and base package **`com.soberlemur.webp`** |
-| Licence | BSD-3-Clause, Sober Lemur S.r.l.; libwebp notices kept (LICENSING.md §3.5) |
+| Licence | BSD-3-Clause, Sober Lemur S.r.l.; libwebp notices kept (LICENSING.md §2) |
 | Style reference | `sejda-io`: pom layout (toolchains and release profiles, central publishing), `module-info.java`, the GitHub workflow, JUnit Jupiter |
 | Runtime dependencies | none (`java.desktop` only) |
 | Test dependencies | JUnit Jupiter 6.1.3 (same as sejda-io), AssertJ 3.27.7, Mockito 5.24.0 (only where useful), TwelveMonkeys `imageio-webp` 3.15.3 (decoding back) |
@@ -30,7 +31,7 @@ Goals:
 Non-goals: decoding, animation, mux/demux, threading inside one encode, SIMD, cwebp's crop/resize/blend options.
 
 How the design was reached: I prepared the source research (encoder map, libm and qsort audit, the cwebp flow), then
-asked the `senior-java-architect` agent for a proposal on every topic in task.md §3. This document is the result.
+asked the `senior-java-architect` agent for a proposal on every topic of the project brief. This document is the result.
 Where I overruled or changed the architect's proposal, §11 says so and explains why.
 
 ## 3. C to Java mapping
@@ -92,7 +93,9 @@ change a computed value (§3.8).
   - Per-symbol objects (Huffman tree nodes, at most about 2,600) and per-tile records are fine.
 - **Representation changes that are allowed**, because order is kept and no algorithm reads across the boundary:
   1. the paged `VP8TBuffer` becomes one growable array;
-  2. the block-linked `VP8LBackwardRefs` becomes a growable `long[]`;
+  2. the block-linked `VP8LBackwardRefs` keeps its blocks, rounded up to a power of two so that an index finds its
+     block with a shift; its free list becomes the blocks past the size (phase 8, which measured the earlier growable
+     `long[]` at 320 MB more heap);
   3. the `CostManager` free list becomes index-based;
   4. growable byte buffers follow libwebp's growth policy, but their capacity is capped at the largest Java array.
      Only capacity changes, never content or size.
@@ -188,7 +191,7 @@ libm call sites:
   lossless up to `-z 9`; lossy), the FMA and portable variants gave identical files. So did the `-O0` and `-O2` builds.
 - **Gamma tables:** `StrictMath.pow` reproduces every entry of the `pow()`-built tables (`WebPInitGammaTables`, the
   sRGB and BT.709 tables of `SharpYuvInitGammaTables`). glibc gives the same tables with and without FMA. Plan
-  confirmed: `StrictMath.pow` at class init (`LibmTablesSpikeTest`).
+  confirmed: `StrictMath.pow` at class init (`YuvGammaTest`; the sRGB tables of SharpYuv aren't ported, §4).
 
 **Decision (2026-11-25): option 2, `StrictMath.log`.** We measure the implications first and can switch to an Arm port
 later. To keep the switch cheap and the measurement clean:
@@ -213,8 +216,8 @@ The proposal this replaced:
    `GLIBC_TUNABLES=glibc.cpu.hwcaps=-AVX2,-FMA` for every reference run (already done in phase 1), which makes the
    reference reproducible on any x86-64 CPU.
 2. Java's `FastSLog2Slow`/`FastLog2Slow` call a port of **Arm optimized-routines `log`** (main path only; the inputs
-   are integers ≥ 65536). That code is "MIT OR Apache-2.0 WITH LLVM-exception", so it needs an extra notice
-   (LICENSING.md §3.6). glibc's copy is LGPL, so we port from Arm's upstream.
+   are integers ≥ 65536). That code is "MIT OR Apache-2.0 WITH LLVM-exception", so it needs an extra notice.
+   glibc's copy is LGPL, so we port from Arm's upstream.
 
 The alternative is `StrictMath.log` with no third-party code. It would rely on the ties that 1-ulp cost differences
 can flip being rare: the FMA experiment suggests they are, but byte identity would no longer be guaranteed on large
@@ -229,17 +232,17 @@ directory.
   order. Mind the unsigned palette sort above.
 - `MyRand` (histogram clustering), `VP8InitRandom`/`VP8RandomBits` (dithering) are deterministic and ported exactly.
 
-### 3.8 Reconciling CLAUDE.md with a faithful port
+### 3.8 Reconciling the project's coding rules with a faithful port
 
-| CLAUDE.md rule | How it applies |
+| Coding rule | How it applies |
 |---|---|
-| Header on every file | Sober Lemur header; ported files get one combined header with both copyright lines, Google's per-file sentences verbatim and a paragraph pointing to `licenses/libwebp/` and `LICENSE` (LICENSING.md §3.5) |
-| Prefer instance methods; static only for pure functions | Struct-first C functions become instance methods. Array-in/array-out kernels (predictors, transforms, costs, Huffman construction, DSP) are pure static functions, as task.md allows. No `*Utils` classes over our own types |
-| Small classes, short methods | Split C files along their own `//----` sections. 150–400 lines per class. Long C functions (`EncodeImageInternal`, `TrellisQuantizeBlock`, `PickBestIntra4`) are split along their comment blocks in order. Kernels may stay up to about 80 lines with a "kept whole to mirror X()" note |
+| Header on every file | Sober Lemur header; ported files get one combined header with both copyright lines, Google's per-file sentences verbatim and a paragraph pointing to `licenses/libwebp/` and `LICENSE` (LICENSING.md §2) |
+| Prefer instance methods; static only for pure functions | Struct-first C functions become instance methods. Array-in/array-out kernels (predictors, transforms, costs, Huffman construction, DSP) are pure static functions, as the project brief allows. No `*Utils` classes over our own types |
+| Small classes, short methods | Split C files along their own `//----` sections. 150–400 lines per class. Long C functions are split along their comment blocks in order. A function whose steps share most of its locals may stay whole, up to about 90 lines, with a "Kept whole to mirror X()" note (`VP8EncTokenLoop`, `AssignSegments`, `PickBestIntra4`, `RefineUsingDistortion`) |
 | No `continue`; at most 3 branches per `if`; prefer a single return; no `return;` | `continue` is removed mechanically (`if/else`). If-ladders become `switch` expressions or nested ifs of at most 3 branches. Guard returns are allowed in ported kernels where inverting them would nest deeper than 2 levels |
 | Stream API | Only in non-hot code (plugin, config, tests). Never in kernels or FP accumulation |
 | Record-style accessors | Everywhere, internal per-encode state included (review decision). Inherited `ImageWriteParam` JavaBean methods stay. C `x->f += d` becomes `x.f(x.f() + d)`. In hot loops, an array field is read once into a local before the loop |
-| SLF4J logging | No logging: the library has no runtime dependencies. If ever needed, `System.Logger` |
+| SLF4J logging | No logger: the library has no runtime dependencies. What cwebp prints as a warning, and what the writer ignores, goes to ImageIO's `IIOWriteWarningListener`s (phase 8, §11) |
 | JUnit 5 / latest Jupiter | JUnit Jupiter 6.1.3, the same Jupiter API and the version sejda-io uses (approved) |
 
 ### 3.9 Traceability
@@ -259,17 +262,18 @@ protects the internals.
 
 | Package | Main classes (libwebp source) |
 |---|---|
-| `com.soberlemur.webp` (exported) | `WebPConfig` record + `Builder` (encode.h, config_enc.c); `WebPPreset`, `WebPImageHint`, `FilterType`, `AlphaFiltering`; `WebPEncodingException extends IOException`, `WebPEncodingError` |
-| `com.soberlemur.webp.imageio` (exported) | `WebPImageWriterSpi`, `WebPImageWriter`, `WebPWriteParam` (the `-size`/`-psnr` pass rule of examples/cwebp.c), `WebPMetadata` and `WebPMetadataFormat` (the native image metadata format, §5.3). Package-private: `ImageSource` (raster and format, read row by row), `SourceRegion` (region and subsampling), `PixelFormat` with `Indexed`, `PackedArgb` and `Components` (§6), `PremultipliedAlpha` (imageio/tiffdec.c), `ForeignMetadata` (imageio/metadata.c `MetadataCopy`), `JpegMetadataExtractor`, `PngMetadataExtractor`, `TiffMetadataExtractor` (the metadata rules of imageio/jpegdec.c, pngdec.c, tiffdec.c), `LibpngChunks` (libpng 1.6.43's checks of `iCCP` and `eXIf` chunks, §5.3) |
-| `…internal.encode` | `WebPEncoder` (webp_enc.c `WebPEncode`), `Progress`/`ProgressHook` (`WebPReportProgress` + `percent_store`), `EncodeStats` (`WebPAuxStats` subset) |
+| `com.soberlemur.webp` (exported) | `WebPConfig` final class + `Builder` (encode.h, config_enc.c); `WebPPreset`, `WebPImageHint`, `FilterType`, `AlphaFiltering`; `WebPEncodingException extends IOException`, `WebPEncodingError` |
+| `com.soberlemur.webp.imageio` (exported) | `WebPImageWriterSpi`, `WebPImageWriter`, `WebPWriteParam` (the `-size`/`-psnr` pass rule of examples/cwebp.c), `WebPMetadata` and `WebPMetadataFormat` (the native image metadata format, §5.3). Package-private: `ImageSource` (raster and format, read row by row), `SourceRegion` (region and subsampling), `PixelFormat` with `Indexed`, `PackedArgb` and `Components` (§6), `PremultipliedAlpha` (imageio/tiffdec.c), `ForeignMetadata` (imageio/metadata.c `MetadataCopy`), `JpegMetadataExtractor`, `PngMetadataExtractor`, `TiffMetadataExtractor` (the metadata rules of imageio/jpegdec.c, pngdec.c, tiffdec.c), `RawProfile` (pngdec.c's raw-profile parser), `LibpngChunks` (libpng 1.6.43's checks of `iCCP` and `eXIf` chunks, §5.3) |
+| `…internal` | `Progress` (`WebPReportProgress` + `percent_store`), `EncodeStats` (`WebPAuxStats` subset), `FormatConstants` (format_constants.h, mux_types.h), `Uint64` (C's `uint64_t` to `double`): shared by the encoders |
+| `…internal.encode` | `WebPEncoder` (webp_enc.c `WebPEncode`) |
 | `…internal.picture` | `ArgbPicture`, `YuvPicture` (`WebPPicture`; two types in place of the `use_argb` flag, since our input is always ARGB; `YuvPicture.cleanupTransparentArea` is picture_tools_enc.c); `YuvConversion`, `RgbAccumulation` (picture_csp_enc.c); `YuvDsp`, `YuvGamma` (dsp/yuv.c, yuv.h); `Vp8Random` (random_utils); `AlphaProcessing` (dsp/alpha_processing.c) |
 | `…internal.sharpyuv` | `SharpYuv`, `SharpYuvDsp`, `SharpYuvGamma`, `SharpYuvConversionMatrix`, `ArgbBytes` (sharpyuv/*.c, BT.709 transfer function and WebP-matrix paths only) |
 | `…internal.bits` | `Vp8lBitWriter`, `Vp8BitWriter` (bit_writer_utils), `MemoryWriter` (`WebPMemoryWriter`) |
 | `…internal.riff` | `RiffWriter` (syntax_enc.c container functions; vp8l_enc.c `WriteRiffHeader`/`WriteImage`), `MetadataWriter` (examples/cwebp.c `WriteWebPWithMetadata`), `Metadata` (imageio/metadata.h), `FormatConstants` |
 | `…internal.lossless` | `LosslessEncoder`, `CrunchLoop`, `Vp8lEncoder`, `EncoderAnalysis`, `CrunchConfig`, `ImageEncoder`, `HuffmanCodeWriter`, `TransformWriter`, `PaletteEncoder` (vp8l_enc.c); `Palette`, `PaletteSorter` (palette.c); `HuffmanEncoder` (huffman_encode_utils.c); `ColorCache`; `HashChain`, `BackwardRefs`, `PixOrCopy`, `Lz77`, `BackwardReferences` (backward_references_enc.c); `CostModel`, `CostManager`, `TraceBackwards` (backward_references_cost_enc.c); `Histogram`, `HistogramSet`, `HistogramCost`, `HistogramClustering`, `HistoQueue` (histogram_enc.c); `PredictorTransform`, `NearLosslessResidual`, `CrossColorTransform` (predictor_enc.c); `NearLossless` (near_lossless_enc.c) |
 | `…internal.lossless.dsp` | `Predictors`, `FastLog`, `Entropy`, `ColorTransformDsp`, `PrefixCodes`, `VectorOps` (dsp/lossless.c, dsp/lossless_enc.c, lossless_common.h) |
-| `…internal.lossy` | `LossyEncoder` (the lossy branch of `WebPEncode`); `Vp8Encoder` (vp8i_enc.h `VP8Encoder`, webp_enc.c, the alpha glue of alpha_enc.c), `Vp8EncIterator` (iterator_enc.c), `Vp8SegmentInfo`, `Vp8Matrix`, `Vp8ModeScore`, `Vp8Constants`; `Analysis` (analysis_enc.c); `SegmentParams`, `Reconstruction`, `Trellis`, `ModeDecision` (quant_enc.c); `Costs`, `ModeCosts`, `Vp8Residual`, `Vp8EncProba` (cost_enc.c, dsp/cost.c); `TokenBuffer` (token_enc.c); `Tree` (tree_enc.c); `CoeffCoding`, `FrameProbas`, `FrameLoop` (frame_enc.c); `FilterStrength` (filter_enc.c); `Syntax` (syntax_enc.c) |
-| `…internal.lossy.dsp` | `Transforms`, `IntraPredictions`, `Intra4Predictions`, `Distortion`, `BlockCopy`, `QuantizeDsp`, `Histograms`, `EncClipTables` (dsp/enc.c, quant.h), `LoopFilters`, `DecClipTables` (dsp/dec.c + dec_clip_tables.c), `Ssim` (dsp/ssim.c), `DspConstants`, `DistoStats`, `Vp8Histogram` (dsp.h) |
+| `…internal.lossy` | `LossyEncoder` (the lossy branch of `WebPEncode`); `Vp8Encoder` (vp8i_enc.h `VP8Encoder`, webp_enc.c, the alpha glue of alpha_enc.c), `Vp8EncIterator` (iterator_enc.c), `Vp8SegmentInfo`, `Vp8ModeScore`, `Vp8Constants`; `Analysis` (analysis_enc.c); `SegmentParams`, `Reconstruction`, `Trellis`, `ModeDecision` (quant_enc.c); `Costs`, `ModeCosts`, `Vp8Residual`, `Vp8EncProba` (cost_enc.c, dsp/cost.c); `TokenBuffer` (token_enc.c); `Tree` (tree_enc.c); `CoeffCoding`, `FrameProbas`, `FrameLoop` (frame_enc.c); `FilterStrength` (filter_enc.c); `Syntax` (syntax_enc.c) |
+| `…internal.lossy.dsp` | `Transforms`, `IntraPredictions`, `Intra4Predictions`, `Distortion`, `BlockCopy`, `QuantizeDsp`, `Histograms`, `EncClipTables` (dsp/enc.c, quant.h), `LoopFilters`, `DecClipTables` (dsp/dec.c + dec_clip_tables.c), `Ssim` (dsp/ssim.c), `DspConstants`, `DistoStats`, `Vp8Histogram` (dsp.h), `Vp8Matrix` (vp8i_enc.h) |
 | `…internal.alpha` | `AlphaEncoder` (alpha_enc.c), `AlphaFilters` (dsp/filters.c, filters_utils.c), `QuantLevels` (quant_levels_utils.c) |
 
 (`…internal` = `com.soberlemur.webp.internal`.) The class list is indicative. The rule is to split a C file along its own
@@ -279,7 +283,8 @@ sections and never through the middle of a function.
 
 ```java
 module com.soberlemur.webp {
-    requires java.desktop;
+    // the exported writer classes extend java.desktop's ImageIO classes
+    requires transitive java.desktop;
     exports com.soberlemur.webp;
     exports com.soberlemur.webp.imageio;
     provides javax.imageio.spi.ImageWriterSpi with com.soberlemur.webp.imageio.WebPImageWriterSpi;
@@ -292,7 +297,7 @@ The same SPI is also registered in `META-INF/services/javax.imageio.spi.ImageWri
 
 ### 5.1 `WebPConfig`
 
-An immutable record that mirrors every `WebPConfig` field affecting the bitstream:
+An immutable final class that mirrors every `WebPConfig` field affecting the bitstream:
 
 - `lossless`, `quality`, `method`, `imageHint`
 - `targetSize`, `targetPsnr`, `segments`, `snsStrength`
@@ -328,8 +333,9 @@ Left out, with reasons:
   - `MODE_EXPLICIT` overrides `lossless` from the compression type and `quality` from `compressionQuality`.
   - In lossless mode, quality is libwebp's effort and `method` comes from the base config, so the result equals
     `cwebp -lossless -q X -m Y`.
-- `setCompressionMode(MODE_DISABLED)` is **rejected immediately** with `UnsupportedOperationException`. WebP has no
-  uncompressed form. A foreign `ImageWriteParam` in `MODE_DISABLED` fails at write time with `IIOException`.
+- `MODE_DISABLED` can be set, as `ImageWriteParam` requires of a param whose `canWriteCompressed()` is true, and the
+  write fails with `IIOException`: WebP has no uncompressed form. A foreign `ImageWriteParam` in `MODE_DISABLED` fails
+  the same way.
 - **Quality mapping goes through decimal text:**
   `quality = (float) new BigDecimal(Float.toString(cq)).movePointRight(2).doubleValue()`. That is what `cwebp -q`
   gets from `strtod` plus a cast to float. The naive `cq * 100f` is wrong for 7 of the 101 integer qualities (15, 27,
@@ -441,7 +447,7 @@ path, for every BufferedImage type.
 
 ## 7. Encoding flow (mirrors `WebPEncode`)
 
-1. Validate the config (already done by the record) and the dimensions.
+1. Validate the config (already done when it is built) and the dimensions.
 2. **Lossless:**
    - if `!exact`, `WebPReplaceTransparentPixels(pic, 0)`;
    - `VP8LEncodeImage`: analysis, then the crunch configurations tried in order in one thread, then the smallest
@@ -572,7 +578,7 @@ directory. Each golden test names the cases it covers. Golden files are regenera
 
 ### 8.5 Test layers
 
-- **Unit tests,** the list in task.md:
+- **Unit tests,** the list in the project brief:
   - bit writer;
   - Huffman: 15-bit limit, canonical codes, code-length code, one- and two-symbol cases;
   - each transform;
@@ -767,12 +773,12 @@ plugin.
 *Exit:* the PROGRESS speed tables re-measured before and after, every change justified by a measurement, all tests green
 and the output unchanged.
 
-**Phase 8: architect review.** A review of the whole library before the first release, by a reviewer who didn't write
+**Phase 8: architect review.** Done on 2026-12-09; findings and decisions in docs/PROGRESS.md. A review of the whole library before the first release, by a reviewer who didn't write
 the code, as in the design reviews of §11.
 
 1. Public API: what `module-info` exports, the names and Javadoc of `WebPImageWriter`, `WebPWriteParam`,
    `WebPMetadata` and `WebPConfig`, what should be package-private, and what 1.0 promises to keep compatible.
-2. Structure: package boundaries, class and method sizes, duplicated or dead code, and whether each CLAUDE.md
+2. Structure: package boundaries, class and method sizes, duplicated or dead code, and whether each coding-rule
    deviation in §3.8 still holds.
 3. Errors: the exception types and messages across the plugin (`IIOException`, `IllegalArgumentException`,
    `WebPEncodingException`) and their consistency.
@@ -783,7 +789,7 @@ the code, as in the design reviews of §11.
      the standard way an ImageIO plugin reports warnings;
    - `System.Logger` (in `java.base`, no dependency; applications on SLF4J route it there with
      `slf4j-jdk-platform-logging`);
-   - SLF4J, the CLAUDE.md default: as a normal dependency it breaks "no runtime dependencies" (task.md, README); as an
+   - SLF4J, the coding rules' default: as a normal dependency it breaks "no runtime dependencies" (README); as an
      optional one (`requires static org.slf4j`) the code must never touch it when it is absent.
    The decision replaces the "Logging" row of §11.
 5. Tests and build: test structure and naming, the size of the goldens in the repository, the live and regenerate
@@ -800,26 +806,26 @@ green and the output unchanged, and the logging decision recorded in §11.
 
 | Topic | Decision | Rejected alternatives and why |
 |---|---|---|
-| Stage granularity | Java method = C function (§3.1) | Idiomatic redesign: can't be verified stage by stage |
+| Stage granularity | Java method = C function (§3.1) | Idiomatic redesign: can't be verified stage by stage against libwebp |
 | DSP pointer tables | direct static calls; `switch` for mode tables | arrays of lambdas (megamorphic call sites, no inlining); 14 hand-specialised loops (duplication) |
 | Allocation layout | one C allocation = one Java array, pointers become offsets | separate arrays per logical buffer: breaks adjacency-dependent reads (`GetResidual`) |
 | Picture type | two classes, `ArgbPicture` and `YuvaPicture` | one class with a `use_argb` flag like C: our input is always ARGB, so the flag only adds states that can't happen |
-| `PixOrCopy` | packed `long` in a growable `long[]` | one object per reference: millions of objects, against "no objects per pixel" |
+| `PixOrCopy` | packed `long` in blocks of `long[]`, as libwebp's blocks | one object per reference: millions of objects, against "no objects per pixel" |
 | Out-parameters | return values, separate pure functions, records, or fields on the owning object | `int[1]` out-arrays: unclear and allocation-heavy |
 | Errors | exceptions; `OutOfMemoryError` is not caught | C-style status codes threaded through every call: noise, and easy to drop |
 | libm `log` | `StrictMath` + **exhaustive check over the whole uint32 domain** with block hashes + a generated exception table | `Math.log`: intrinsic, can differ between JVMs. *Architect's version:* stream every double for [2¹⁶, 2²⁸] (2.1 GB). **I changed this:** the predictor cost functions add a tile histogram onto an accumulated one, so sums can go past the pixel count and the 2²⁸ bound isn't guaranteed. Block hashes make the full domain cheaper than the narrower stream. Porting glibc's `log` to Java: large, and would have to track glibc versions |
 | Gamma tables | `StrictMath.pow` at class init, checked against a C dump; literal table if any entry differs | always-literal tables: lose traceability to the ported code without a demonstrated need |
 | Output | buffer in memory, one write, no seeking | streaming with RIFF size fix-ups: needs a seekable stream, and abort/errors would leave partial files |
 | Quality mapping | decimal-text mapping (§5.2) | `cq * 100f`: wrong for 7 integer qualities (checked) |
-| `MODE_DISABLED` | reject in `setCompressionMode` (fail fast); `IIOException` at write time for foreign params | *Architect:* only throw at write time. **I changed this:** failing at the call that's wrong is clearer. Silently mapping to lossless: surprising |
+| `MODE_DISABLED` | accepted by `setCompressionMode`, `IIOException` at write time, as the JDK's JPEG writer does (phase 8) | failing in `setCompressionMode`: `ImageWriteParam` allows `UnsupportedOperationException` there only when `canWriteCompressed()` is false. Silently mapping to lossless: surprising |
 | Gray input | raw replication, as every cwebp reader does | `BufferedImage.getRGB`: applies a linear-to-sRGB gamma to CS_GRAY |
 | Premultiplied input | cwebp's `tiffdec.c` `MultARGBRow` (libwebp's un-premultiply plus a clamp) | `ColorModel.coerceData`: float rounding, JDK-defined, can't be traced to C. dsp `WebPMultARGBRow_C`: no clamp, so invalid input overflows into the next channel |
 | Non-sRGB input | pass samples through for RGB and gray colour spaces; reject the rest | `ColorConvertOp` to sRGB (my first proposal): no C counterpart and results depend on the JDK; overruled in the review by "do what the C side does" |
-| Internal state | record-style accessors (review decision) | package-private fields (the architect's proposal and mine): closer to the C text, but against CLAUDE.md |
+| Internal state | record-style accessors (review decision) | package-private fields (the architect's proposal and mine): closer to the C text, but against the coding rules |
 | Dump hooks | small patch on an exported copy, verified to produce identical output | unity build that `#include`s `.c` files (fragile linking); a maintained fork (drift); public API only (stages can't be isolated) |
 | Golden inputs | spec + SplitMix64 + CRC32, committed | committed raw noise images (don't compress, bloat the repository); `SplittableRandom` (not stable across JDKs) |
-| Logging | none (to be reviewed in phase 8) | SLF4J (CLAUDE.md default): would add a runtime dependency, which task.md forbids |
-| Config surface | record mirroring `WebPConfig` plus a builder; param holds a base config | one setter per knob on `WebPWriteParam`: about 25 duplicate methods and two sources of truth |
+| Logging | no logger; warnings go to the `IIOWriteWarningListener`s, with cwebp's wording where it has one (phase 8) | SLF4J (the coding rules' default): a runtime dependency, which the project brief forbids, or an optional one the code must never touch when absent, and a library logging per-image warnings unasked. `System.Logger`: no dependency, but prints to stderr by default and loses which file the warning is about |
+| Config surface | final class mirroring `WebPConfig` plus a builder; param holds a base config. A record until phase 8: adding a component changes a record's public constructor, and libwebp's `WebPConfig` keeps growing | one setter per knob on `WebPWriteParam`: about 25 duplicate methods and two sources of truth |
 | Threading | none | porting libwebp's worker threads: no output difference and much more surface |
 
 ## 12. Review answers and the remaining question
@@ -852,4 +858,4 @@ Before phase 5 (2026-12-08):
   (§5.3).
 - **libpng's chunk checks:** adapted from libpng 1.6.43, the version the system cwebp uses, so that a PNG's `iCCP` and
   `eXIf` chunks reach the WebP exactly when cwebp would write them. The libpng code comes with its license notice
-  (LICENSING.md §3.8).
+  (LICENSING.md §3).

@@ -23,7 +23,7 @@ import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 import com.soberlemur.webp.AlphaFiltering;
 import com.soberlemur.webp.WebPConfig;
-import com.soberlemur.webp.internal.encode.EncodeStats;
+import com.soberlemur.webp.internal.EncodeStats;
 import com.soberlemur.webp.testing.SplitMix64;
 
 import static org.assertj.core.api.Assertions.assertThat;

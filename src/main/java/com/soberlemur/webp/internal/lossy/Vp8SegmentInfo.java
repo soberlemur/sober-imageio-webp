@@ -14,6 +14,8 @@
  */
 package com.soberlemur.webp.internal.lossy;
 
+import com.soberlemur.webp.internal.lossy.dsp.Vp8Matrix;
+
 /**
  * Segment features: quantization matrices, susceptibilities, filter strength and the lambdas of the rate-distortion
  * scores.

@@ -16,7 +16,7 @@ package com.soberlemur.webp.internal.lossless;
 
 import com.soberlemur.webp.WebPEncodingException;
 import com.soberlemur.webp.internal.Uint64;
-import com.soberlemur.webp.internal.encode.Progress;
+import com.soberlemur.webp.internal.Progress;
 import com.soberlemur.webp.internal.lossless.dsp.BitEntropy;
 import com.soberlemur.webp.internal.lossless.dsp.VectorOps;
 
@@ -33,7 +33,7 @@ import static com.soberlemur.webp.internal.lossless.dsp.FastLog.divRound;
  * Builds the histogram image: the histograms of the image tiles, clustered into the entropy codes of the meta Huffman
  * image.
  */
-public final class HistogramClustering {
+final class HistogramClustering {
 
     // Number of partitions for the three dominant (literal, red and blue) symbol costs.
     private static final int NUM_PARTITIONS = 4;

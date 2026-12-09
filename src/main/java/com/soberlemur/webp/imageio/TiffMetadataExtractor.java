@@ -18,6 +18,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
@@ -37,6 +39,7 @@ final class TiffMetadataExtractor {
 
     private static final int TIFFTAG_XMLPACKET = 700;
     private static final int TIFFTAG_ICCPROFILE = 34675;
+    private static final int TIFFTAG_EXIFIFD = 34665;
 
     /**
      * A tag holding metadata.
@@ -52,19 +55,31 @@ final class TiffMetadataExtractor {
     }
 
     /**
-     * @param root the tree of the {@value #FORMAT_NAME} format
+     * @param root     the tree of the {@value #FORMAT_NAME} format
+     * @param warnings receives the warning C prints when the image has an EXIF IFD
      * @throws IllegalArgumentException if a payload is empty
      * @libwebp imageio/tiffdec.c ExtractMetadataFromTIFF
      */
-    static WebPMetadata extractMetadataFromTiff(Node root) {
+    static WebPMetadata extractMetadataFromTiff(Node root, Consumer<String> warnings) {
         var metadata = new WebPMetadata();
         var fields = child(root, "TIFFIFD").map(ifd -> children(ifd, "TIFFField")).orElse(List.of());
         for (var entry : TIFF_METADATA_MAP) {
             fields.stream().filter(field -> field.getAttribute("number").equals(Integer.toString(entry.tag()))).findFirst()
                     .flatMap(TiffMetadataExtractor::bytes).ifPresent(data -> entry.store().accept(metadata, metadataCopy(data)));
         }
-        // EXIF extraction from TIFF is unsupported, with a warning in C.
+        if (hasExifIfd(root)) {
+            warnings.accept("EXIF extraction from TIFF is unsupported");
+        }
         return metadata;
+    }
+
+    /**
+     * @return true if the IFD points to an EXIF IFD: a field with the pointer, or the IFD the JDK reader read from it
+     */
+    private static boolean hasExifIfd(Node root) {
+        var tag = Integer.toString(TIFFTAG_EXIFIFD);
+        return child(root, "TIFFIFD").stream().flatMap(ifd -> Stream.concat(children(ifd, "TIFFField").stream().map(f -> f.getAttribute("number")),
+                children(ifd, "TIFFIFD").stream().map(sub -> sub.getAttribute("parentTagNumber")))).anyMatch(tag::equals);
     }
 
     /**

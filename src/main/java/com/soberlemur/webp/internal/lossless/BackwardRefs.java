@@ -18,30 +18,36 @@ package com.soberlemur.webp.internal.lossless;
 import java.util.Arrays;
 
 /**
- * The sequence of backward references. libwebp stores them in a chain of fixed-size blocks with a free list; here they
- * are one growable {@code long[]} of packed {@link PixOrCopy} (docs/DESIGN.md §3.3). Blocks only change memory use, no
- * algorithm reads across them, so the order and content are the same. The {@code VP8LRefsCursor} iteration becomes an
- * index loop over {@link #size()} and {@link #get(int)}.
+ * The sequence of backward references, packed {@link PixOrCopy} values. Like libwebp, it stores them in blocks of a
+ * common size, allocated as the sequence grows and kept when it is cleared, as C keeps them in its free list: memory
+ * grows by one block at a time, without the copies and the up to twice the needed capacity of a growing array. The
+ * block size is the C one rounded up to a power of two, so an index finds its block with a shift. Blocks only change
+ * memory use: no algorithm reads across them, so the order and content are the same. The {@code VP8LRefsCursor}
+ * iteration becomes an index loop over {@link #size()} and {@link #get(int)}.
  *
  * @libwebp src/enc/backward_references_enc.h VP8LBackwardRefs
  */
-public final class BackwardRefs {
+final class BackwardRefs {
 
     private static final int MIN_BLOCK_SIZE = 256;  // minimum block size for backward references
 
-    private long[] refs;
+    private final int blockBits;
+    private final int blockMask;
+    private long[][] blocks = new long[0][];
     private int size;
 
     /**
-     * @param blockSize the common block size (typically, width * height / MAX_REFS_BLOCK_PER_IMAGE), here the initial
-     *                  capacity
+     * @param blockSize the common block size (typically, width * height / MAX_REFS_BLOCK_PER_IMAGE)
      * @libwebp src/enc/backward_references_enc.c VP8LBackwardRefsInit
      */
-    public BackwardRefs(int blockSize) {
-        this.refs = new long[Math.max(blockSize, MIN_BLOCK_SIZE)];
+    BackwardRefs(int blockSize) {
+        this.blockBits = 32 - Integer.numberOfLeadingZeros(Math.max(blockSize, MIN_BLOCK_SIZE) - 1);
+        this.blockMask = (1 << blockBits) - 1;
     }
 
     /**
+     * Empties the sequence, keeping its blocks.
+     *
      * @libwebp src/enc/backward_references_enc.c VP8LClearBackwardRefs
      */
     public void clear() {
@@ -52,22 +58,38 @@ public final class BackwardRefs {
      * @libwebp src/enc/backward_references_enc.c VP8LBackwardRefsCursorAdd
      */
     public void add(long v) {
-        if (size == refs.length) {
-            refs = Arrays.copyOf(refs, refs.length * 2);
+        final int block = size >>> blockBits;
+        if (block == blocks.length) {
+            newBlock();
         }
-        refs[size++] = v;
+        blocks[block][size & blockMask] = v;
+        ++size;
     }
 
     /**
-     * Copies the references of {@code from} into this.
+     * Create a new block, either from the free list or allocated. Here the blocks past the size are the free list, so a
+     * new one is always allocated.
+     *
+     * @libwebp src/enc/backward_references_enc.c BackwardRefsNewBlock
+     */
+    private void newBlock() {
+        blocks = Arrays.copyOf(blocks, blocks.length + 1);
+        blocks[blocks.length - 1] = new long[blockMask + 1];
+    }
+
+    /**
+     * Copies the references of {@code from} into this, block by block.
      *
      * @libwebp src/enc/backward_references_enc.c BackwardRefsClone
      */
     public void cloneFrom(BackwardRefs from) {
-        if (refs.length < from.size) {
-            refs = new long[from.refs.length];
+        final int usedBlocks = (from.size + blockMask) >>> blockBits;
+        while (blocks.length < usedBlocks) {
+            newBlock();
         }
-        System.arraycopy(from.refs, 0, refs, 0, from.size);
+        for (int b = 0; b < usedBlocks; ++b) {
+            System.arraycopy(from.blocks[b], 0, blocks[b], 0, Math.min(blockMask + 1, from.size - (b << blockBits)));
+        }
         size = from.size;
     }
 
@@ -77,11 +99,11 @@ public final class BackwardRefs {
      * @libwebp src/enc/backward_references_enc.c BackwardRefsSwap
      */
     public void swap(BackwardRefs other) {
-        final long[] tmpRefs = refs;
+        final long[][] tmpBlocks = blocks;
         final int tmpSize = size;
-        refs = other.refs;
+        blocks = other.blocks;
         size = other.size;
-        other.refs = tmpRefs;
+        other.blocks = tmpBlocks;
         other.size = tmpSize;
     }
 
@@ -90,10 +112,10 @@ public final class BackwardRefs {
     }
 
     public long get(int index) {
-        return refs[index];
+        return blocks[index >>> blockBits][index & blockMask];
     }
 
     void set(int index, long v) {
-        refs[index] = v;
+        blocks[index >>> blockBits][index & blockMask] = v;
     }
 }

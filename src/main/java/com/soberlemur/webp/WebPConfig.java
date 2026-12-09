@@ -19,50 +19,15 @@ import static java.util.Objects.requireNonNull;
 
 /**
  * Compression parameters, libwebp's {@code WebPConfig} without the fields that cannot change the bitstream
- * ({@code thread_level}, {@code show_compressed}, the reserved {@code use_delta_palette}). The constructor validates
- * the values as {@code WebPValidateConfig} does.
+ * ({@code thread_level}, {@code show_compressed}, the reserved {@code use_delta_palette}). A {@link Builder} creates it
+ * and validates the values as {@code WebPValidateConfig} does.
  *
- * @param lossless         lossless encoding (false = lossy)
- * @param quality          between 0 and 100. For lossy, 0 gives the smallest size and 100 the largest. For lossless,
- *                         this parameter is the amount of effort put into the compression: 0 is the fastest but gives
- *                         larger files compared to the slowest, but best, 100.
- * @param method           quality/speed trade-off (0=fast, 6=slower-better)
- * @param imageHint        hint for image type (lossless only for now)
- * @param targetSize       if non-zero, set the desired target size in bytes. Takes precedence over the 'compression'
- *                         parameter.
- * @param targetPsnr       if non-zero, specifies the minimal distortion to try to achieve. Takes precedence over
- *                         target_size.
- * @param segments         maximum number of segments to use, in [1..4]
- * @param snsStrength      Spatial Noise Shaping. 0=off, 100=maximum.
- * @param filterStrength   range: [0 = off .. 100 = strongest]
- * @param filterSharpness  range: [0 = off .. 7 = least sharp]
- * @param filterType       filtering type (only used if filter_strength &gt; 0 or autofilter &gt; 0)
- * @param autofilter       auto adjust filter's strength
- * @param alphaCompression whether the alpha plane is compressed with WebP lossless
- * @param alphaFiltering   predictive filtering method for alpha plane
- * @param alphaQuality     between 0 (smallest size) and 100 (lossless)
- * @param pass             number of entropy-analysis passes (in [1..10])
- * @param preprocessing    preprocessing filter bitmask: 1=segment-smooth, 2=pseudo-random dithering, 4=sharp YUV
- * @param partitions       log2(number of token partitions) in [0..3]
- * @param partitionLimit   quality degradation allowed to fit the 512k limit on prediction modes coding (0: no
- *                         degradation, 100: maximum possible degradation)
- * @param emulateJpegSize  if true, compression parameters will be remapped to better match the expected output size
- *                         from JPEG compression. Generally, the output size will be similar but the degradation will be
- *                         lower.
- * @param lowMemory        if set, reduce memory usage (but increase CPU use)
- * @param nearLossless     near lossless encoding [0 = max loss .. 100 = off]
- * @param exact            if true, preserve the exact RGB values under transparent area. Otherwise, discard this
- *                         invisible RGB information for better compression.
- * @param useSharpYuv      if needed, use sharp (and slow) RGB-&gt;YUV conversion
- * @param qmin             minimum permissible quality factor
- * @param qmax             maximum permissible quality factor
+ * <p>Instances are immutable. Further libwebp fields may be added in later 1.x releases, each with a default that
+ * keeps the current output.
+ *
  * @libwebp src/webp/encode.h WebPConfig
  */
-public record WebPConfig(boolean lossless, float quality, int method, WebPImageHint imageHint, int targetSize, float targetPsnr,
-                         int segments, int snsStrength, int filterStrength, int filterSharpness, FilterType filterType,
-                         boolean autofilter, boolean alphaCompression, AlphaFiltering alphaFiltering, int alphaQuality, int pass,
-                         int preprocessing, int partitions, int partitionLimit, boolean emulateJpegSize, boolean lowMemory,
-                         int nearLossless, boolean exact, boolean useSharpYuv, int qmin, int qmax) {
+public final class WebPConfig {
 
     private static final int MAX_LEVEL = 9;
 
@@ -70,33 +35,45 @@ public record WebPConfig(boolean lossless, float quality, int method, WebPImageH
     private static final int[] K_LOSSLESS_PRESET_METHOD = { 0, 1, 2, 3, 3, 4, 4, 4, 5, 6 };
     private static final int[] K_LOSSLESS_PRESET_QUALITY = { 0, 20, 25, 30, 50, 50, 75, 90, 90, 100 };
 
+    private final Values values;
+
+    private WebPConfig(Values values) {
+        this.values = values;
+    }
+
     /**
-     * Validates the parameters. Written as negated conditions so that NaN is rejected too.
+     * The values of a configuration. The constructor validates them, with negated conditions so that NaN is rejected
+     * too.
      *
      * @throws IllegalArgumentException naming the first invalid field
      * @libwebp src/enc/config_enc.c WebPValidateConfig
      */
-    public WebPConfig {
-        requireNonNull(imageHint, "imageHint");
-        requireNonNull(filterType, "filterType");
-        requireNonNull(alphaFiltering, "alphaFiltering");
-        require(quality >= 0 && quality <= 100, "quality", quality);
-        require(targetSize >= 0, "targetSize", targetSize);
-        require(targetPsnr >= 0, "targetPsnr", targetPsnr);
-        require(method >= 0 && method <= 6, "method", method);
-        require(segments >= 1 && segments <= 4, "segments", segments);
-        require(snsStrength >= 0 && snsStrength <= 100, "snsStrength", snsStrength);
-        require(filterStrength >= 0 && filterStrength <= 100, "filterStrength", filterStrength);
-        require(filterSharpness >= 0 && filterSharpness <= 7, "filterSharpness", filterSharpness);
-        require(pass >= 1 && pass <= 10, "pass", pass);
-        require(qmin >= 0, "qmin", qmin);
-        require(qmax <= 100, "qmax", qmax);
-        require(qmin <= qmax, "qmin", qmin);
-        require(preprocessing >= 0 && preprocessing <= 7, "preprocessing", preprocessing);
-        require(partitions >= 0 && partitions <= 3, "partitions", partitions);
-        require(partitionLimit >= 0 && partitionLimit <= 100, "partitionLimit", partitionLimit);
-        require(alphaQuality >= 0 && alphaQuality <= 100, "alphaQuality", alphaQuality);
-        require(nearLossless >= 0 && nearLossless <= 100, "nearLossless", nearLossless);
+    private record Values(boolean lossless, float quality, int method, WebPImageHint imageHint, int targetSize, float targetPsnr, int segments,
+                          int snsStrength, int filterStrength, int filterSharpness, FilterType filterType, boolean autofilter, boolean alphaCompression,
+                          AlphaFiltering alphaFiltering, int alphaQuality, int pass, int preprocessing, int partitions, int partitionLimit,
+                          boolean emulateJpegSize, boolean lowMemory, int nearLossless, boolean exact, boolean useSharpYuv, int qmin, int qmax) {
+        Values {
+            requireNonNull(imageHint, "imageHint");
+            requireNonNull(filterType, "filterType");
+            requireNonNull(alphaFiltering, "alphaFiltering");
+            require(quality >= 0 && quality <= 100, "quality", quality);
+            require(targetSize >= 0, "targetSize", targetSize);
+            require(targetPsnr >= 0, "targetPsnr", targetPsnr);
+            require(method >= 0 && method <= 6, "method", method);
+            require(segments >= 1 && segments <= 4, "segments", segments);
+            require(snsStrength >= 0 && snsStrength <= 100, "snsStrength", snsStrength);
+            require(filterStrength >= 0 && filterStrength <= 100, "filterStrength", filterStrength);
+            require(filterSharpness >= 0 && filterSharpness <= 7, "filterSharpness", filterSharpness);
+            require(pass >= 1 && pass <= 10, "pass", pass);
+            require(qmin >= 0, "qmin", qmin);
+            require(qmax <= 100, "qmax", qmax);
+            require(qmin <= qmax, "qmin", qmin);
+            require(preprocessing >= 0 && preprocessing <= 7, "preprocessing", preprocessing);
+            require(partitions >= 0 && partitions <= 3, "partitions", partitions);
+            require(partitionLimit >= 0 && partitionLimit <= 100, "partitionLimit", partitionLimit);
+            require(alphaQuality >= 0 && alphaQuality <= 100, "alphaQuality", alphaQuality);
+            require(nearLossless >= 0 && nearLossless <= 100, "nearLossless", nearLossless);
+        }
     }
 
     private static void require(boolean valid, String field, Object value) {
@@ -166,12 +143,219 @@ public record WebPConfig(boolean lossless, float quality, int method, WebPImageH
      * @return a builder initialized with the values of this configuration
      */
     public Builder toBuilder() {
-        return new Builder().lossless(lossless).quality(quality).method(method).imageHint(imageHint).targetSize(targetSize)
-                .targetPsnr(targetPsnr).segments(segments).snsStrength(snsStrength).filterStrength(filterStrength)
-                .filterSharpness(filterSharpness).filterType(filterType).autofilter(autofilter).alphaCompression(alphaCompression)
-                .alphaFiltering(alphaFiltering).alphaQuality(alphaQuality).pass(pass).preprocessing(preprocessing).partitions(partitions)
-                .partitionLimit(partitionLimit).emulateJpegSize(emulateJpegSize).lowMemory(lowMemory).nearLossless(nearLossless)
-                .exact(exact).useSharpYuv(useSharpYuv).qmin(qmin).qmax(qmax);
+        final var v = values;
+        return new Builder().lossless(v.lossless()).quality(v.quality()).method(v.method()).imageHint(v.imageHint())
+                .targetSize(v.targetSize()).targetPsnr(v.targetPsnr()).segments(v.segments()).snsStrength(v.snsStrength())
+                .filterStrength(v.filterStrength()).filterSharpness(v.filterSharpness()).filterType(v.filterType())
+                .autofilter(v.autofilter()).alphaCompression(v.alphaCompression()).alphaFiltering(v.alphaFiltering())
+                .alphaQuality(v.alphaQuality()).pass(v.pass()).preprocessing(v.preprocessing()).partitions(v.partitions())
+                .partitionLimit(v.partitionLimit()).emulateJpegSize(v.emulateJpegSize()).lowMemory(v.lowMemory())
+                .nearLossless(v.nearLossless()).exact(v.exact()).useSharpYuv(v.useSharpYuv()).qmin(v.qmin()).qmax(v.qmax());
+    }
+
+    /**
+     * @return lossless encoding (false = lossy)
+     */
+    public boolean lossless() {
+        return values.lossless();
+    }
+
+    /**
+     * @return between 0 and 100. For lossy, 0 gives the smallest size and 100 the largest. For lossless, this parameter
+     * is the amount of effort put into the compression: 0 is the fastest but gives larger files compared to the
+     * slowest, but best, 100.
+     */
+    public float quality() {
+        return values.quality();
+    }
+
+    /**
+     * @return quality/speed trade-off (0=fast, 6=slower-better)
+     */
+    public int method() {
+        return values.method();
+    }
+
+    /**
+     * @return hint for image type (lossless only for now)
+     */
+    public WebPImageHint imageHint() {
+        return values.imageHint();
+    }
+
+    /**
+     * @return if non-zero, set the desired target size in bytes. Takes precedence over the 'compression' parameter.
+     */
+    public int targetSize() {
+        return values.targetSize();
+    }
+
+    /**
+     * @return if non-zero, specifies the minimal distortion to try to achieve. Takes precedence over target_size.
+     */
+    public float targetPsnr() {
+        return values.targetPsnr();
+    }
+
+    /**
+     * @return maximum number of segments to use, in [1..4]
+     */
+    public int segments() {
+        return values.segments();
+    }
+
+    /**
+     * @return Spatial Noise Shaping. 0=off, 100=maximum.
+     */
+    public int snsStrength() {
+        return values.snsStrength();
+    }
+
+    /**
+     * @return range: [0 = off .. 100 = strongest]
+     */
+    public int filterStrength() {
+        return values.filterStrength();
+    }
+
+    /**
+     * @return range: [0 = off .. 7 = least sharp]
+     */
+    public int filterSharpness() {
+        return values.filterSharpness();
+    }
+
+    /**
+     * @return filtering type (only used if filter_strength &gt; 0 or autofilter &gt; 0)
+     */
+    public FilterType filterType() {
+        return values.filterType();
+    }
+
+    /**
+     * @return auto adjust filter's strength
+     */
+    public boolean autofilter() {
+        return values.autofilter();
+    }
+
+    /**
+     * @return whether the alpha plane is compressed with WebP lossless
+     */
+    public boolean alphaCompression() {
+        return values.alphaCompression();
+    }
+
+    /**
+     * @return predictive filtering method for alpha plane
+     */
+    public AlphaFiltering alphaFiltering() {
+        return values.alphaFiltering();
+    }
+
+    /**
+     * @return between 0 (smallest size) and 100 (lossless)
+     */
+    public int alphaQuality() {
+        return values.alphaQuality();
+    }
+
+    /**
+     * @return number of entropy-analysis passes (in [1..10])
+     */
+    public int pass() {
+        return values.pass();
+    }
+
+    /**
+     * @return preprocessing filter bitmask: 1=segment-smooth, 2=pseudo-random dithering, 4=sharp YUV
+     */
+    public int preprocessing() {
+        return values.preprocessing();
+    }
+
+    /**
+     * @return log2(number of token partitions) in [0..3]
+     */
+    public int partitions() {
+        return values.partitions();
+    }
+
+    /**
+     * @return quality degradation allowed to fit the 512k limit on prediction modes coding (0: no degradation, 100:
+     * maximum possible degradation)
+     */
+    public int partitionLimit() {
+        return values.partitionLimit();
+    }
+
+    /**
+     * @return if true, compression parameters will be remapped to better match the expected output size from JPEG
+     * compression. Generally, the output size will be similar but the degradation will be lower.
+     */
+    public boolean emulateJpegSize() {
+        return values.emulateJpegSize();
+    }
+
+    /**
+     * @return if set, reduce memory usage (but increase CPU use)
+     */
+    public boolean lowMemory() {
+        return values.lowMemory();
+    }
+
+    /**
+     * @return near lossless encoding [0 = max loss .. 100 = off]
+     */
+    public int nearLossless() {
+        return values.nearLossless();
+    }
+
+    /**
+     * @return if true, preserve the exact RGB values under transparent area. Otherwise, discard this invisible RGB
+     * information for better compression.
+     */
+    public boolean exact() {
+        return values.exact();
+    }
+
+    /**
+     * @return if needed, use sharp (and slow) RGB-&gt;YUV conversion
+     */
+    public boolean useSharpYuv() {
+        return values.useSharpYuv();
+    }
+
+    /**
+     * @return minimum permissible quality factor
+     */
+    public int qmin() {
+        return values.qmin();
+    }
+
+    /**
+     * @return maximum permissible quality factor
+     */
+    public int qmax() {
+        return values.qmax();
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof WebPConfig config && values.equals(config.values);
+    }
+
+    @Override
+    public int hashCode() {
+        return values.hashCode();
+    }
+
+    /**
+     * @return the values, as a record would print them
+     */
+    @Override
+    public String toString() {
+        return getClass().getSimpleName() + values.toString().substring(Values.class.getSimpleName().length());
     }
 
     /**
@@ -214,9 +398,9 @@ public record WebPConfig(boolean lossless, float quality, int method, WebPImageH
          * @throws IllegalArgumentException naming the first invalid field
          */
         public WebPConfig build() {
-            return new WebPConfig(lossless, quality, method, imageHint, targetSize, targetPsnr, segments, snsStrength, filterStrength,
+            return new WebPConfig(new Values(lossless, quality, method, imageHint, targetSize, targetPsnr, segments, snsStrength, filterStrength,
                     filterSharpness, filterType, autofilter, alphaCompression, alphaFiltering, alphaQuality, pass, preprocessing, partitions,
-                    partitionLimit, emulateJpegSize, lowMemory, nearLossless, exact, useSharpYuv, qmin, qmax);
+                    partitionLimit, emulateJpegSize, lowMemory, nearLossless, exact, useSharpYuv, qmin, qmax));
         }
 
         /** @return this builder, see {@link WebPConfig#lossless()} */

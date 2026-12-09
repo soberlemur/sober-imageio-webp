@@ -30,7 +30,7 @@ public class WebPEncodingException extends IOException {
     private final WebPEncodingError error;
 
     public WebPEncodingException(WebPEncodingError error) {
-        super("WebP encoding failed: " + requireNonNull(error));
+        super("WebP encoding failed, %s: %s".formatted(requireNonNull(error).name(), error.message()));
         this.error = error;
     }
 

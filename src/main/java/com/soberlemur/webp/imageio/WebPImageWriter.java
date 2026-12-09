@@ -49,6 +49,9 @@ import static com.soberlemur.webp.internal.encode.WebPEncoder.WEBP_MAX_DIMENSION
  * to 16 bits, indexed or not, with or without (premultiplied) alpha. Samples are not colour managed.</li>
  * <li>The source region and subsampling are applied. Source bands are applied to {@code Raster} input only. The
  * destination offset and type are ignored.</li>
+ * <li>What the writer ignores, and what cwebp warns about (an additional metadata marker, a profile libpng rejects,
+ * options lossless encoding ignores), is reported to the {@link javax.imageio.event.IIOWriteWarningListener}s, with
+ * cwebp's wording where it has one.</li>
  * <li>Image metadata: the ICC profile, EXIF and XMP payloads of a {@link WebPMetadata}, or of the metadata of the JDK's
  * JPEG, PNG and TIFF readers (see {@link #convertImageMetadata}), are written as cwebp writes them with
  * {@code -metadata all}. Without metadata, no metadata chunk is written, as with cwebp's default
@@ -111,7 +114,7 @@ public final class WebPImageWriter extends ImageWriter {
         if (inData == null || imageType == null) {
             throw new IllegalArgumentException("inData and imageType are required");
         }
-        return ForeignMetadata.convert(inData);
+        return ForeignMetadata.convert(inData, this::warning);
     }
 
     @Override
@@ -128,14 +131,19 @@ public final class WebPImageWriter extends ImageWriter {
         var webpParam = webpParam(param);
         var config = webpParam.effectiveConfig();
         var metadata = imageMetadata(image.getMetadata());
-        var source = image.hasRaster() ? ImageSource.of(image.getRaster(), webpParam.getSourceBands()) : ImageSource.of(image.getRenderedImage());
-        var region = SourceRegion.of(source.bounds(), webpParam);
+        var bounds = image.hasRaster() ? image.getRaster().getBounds() : ImageSource.bounds(image.getRenderedImage());
+        var region = SourceRegion.of(bounds, webpParam);
         requireEncodableSize(region);
+        var source = image.hasRaster() ? ImageSource.of(image.getRaster(), webpParam.getSourceBands())
+                : ImageSource.of(image.getRenderedImage(), region);
+        warnIgnoredInputs(streamMetadata, image, webpParam);
+        warnIgnoredLosslessOptions(config);
         clearAbortRequest();
         processImageStarted(0);
         var writer = new MemoryWriter();
-        // a listener may abort from imageStarted, before any pixel is converted
-        var completed = !abortRequested() && encode(config, source.read(region), writer);
+        // a listener may abort from imageStarted, or from another thread while the pixels are converted
+        var picture = abortRequested() ? null : source.read(region);
+        var completed = picture != null && !abortRequested() && encode(config, picture, writer);
         if (completed) {
             var file = metadata == null ? writer : withMetadata(writer, region, metadata);
             stream.write(file.mem(), 0, file.size());
@@ -146,10 +154,10 @@ public final class WebPImageWriter extends ImageWriter {
     }
 
     private ImageOutputStream outputStream() {
-        if (!(getOutput() instanceof ImageOutputStream stream)) {
-            throw new IllegalStateException("Output has not been set");
+        if (getOutput() instanceof ImageOutputStream stream) {
+            return stream;
         }
-        return stream;
+        throw new IllegalStateException(getOutput() == null ? "Output has not been set" : "Output is not an ImageOutputStream: " + getOutput());
     }
 
     private WebPWriteParam webpParam(ImageWriteParam param) throws IIOException {
@@ -162,12 +170,59 @@ public final class WebPImageWriter extends ImageWriter {
     /**
      * @return the WebP metadata of {@code metadata}, or null if there is none or its format is not supported
      */
-    private static WebPMetadata imageMetadata(IIOMetadata metadata) throws IIOException {
+    private WebPMetadata imageMetadata(IIOMetadata metadata) throws IIOException {
+        WebPMetadata result = null;
+        if (metadata != null) {
+            result = convert(metadata);
+            if (result == null) {
+                warning("Image metadata ignored: none of its formats is supported");
+            }
+        }
+        return result;
+    }
+
+    private WebPMetadata convert(IIOMetadata metadata) throws IIOException {
         try {
-            return metadata == null ? null : ForeignMetadata.convert(metadata);
+            return ForeignMetadata.convert(metadata, this::warning);
         } catch (IllegalArgumentException e) {
             throw new IIOException("Invalid image metadata: " + e.getMessage(), e);
         }
+    }
+
+    private void warnIgnoredInputs(IIOMetadata streamMetadata, IIOImage image, ImageWriteParam param) {
+        if (streamMetadata != null) {
+            warning("Stream metadata ignored: WebP has none");
+        }
+        if (image.getNumThumbnails() > 0) {
+            warning("Thumbnails ignored: WebP has none");
+        }
+        if (param.getDestinationType() != null) {
+            warning("Destination type ignored");
+        }
+        if (param.getDestinationOffset().x != 0 || param.getDestinationOffset().y != 0) {
+            warning("Destination offset ignored");
+        }
+        if (!image.hasRaster() && param.getSourceBands() != null) {
+            warning("Source bands ignored: they apply to Raster input only");
+        }
+    }
+
+    /**
+     * @libwebp examples/cwebp.c part of main
+     */
+    private void warnIgnoredLosslessOptions(WebPConfig config) {
+        if (config.lossless()) {
+            if (config.targetSize() > 0 || config.targetPsnr() > 0) {
+                warning("Encoding for specified size or PSNR is not supported for lossless encoding. Ignoring such option(s)!");
+            }
+            if (config.partitionLimit() > 0) {
+                warning("Partition limit option is not required for lossless encoding. Ignoring this option!");
+            }
+        }
+    }
+
+    private void warning(String message) {
+        processWarningOccurred(0, message);
     }
 
     /**

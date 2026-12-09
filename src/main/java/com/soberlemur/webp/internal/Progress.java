@@ -13,7 +13,7 @@
  * AUTHORS files are in licenses/libwebp/; Sober Lemur's contributions are licensed under the BSD-3-Clause license in
  * LICENSE.
  */
-package com.soberlemur.webp.internal.encode;
+package com.soberlemur.webp.internal;
 
 import com.soberlemur.webp.WebPEncodingError;
 import com.soberlemur.webp.WebPEncodingException;
@@ -45,13 +45,6 @@ public final class Progress {
      */
     public Progress(Hook hook) {
         this.hook = hook;
-    }
-
-    /**
-     * @return a progress without hook, as for a picture whose progress_hook is NULL
-     */
-    public static Progress none() {
-        return new Progress(null);
     }
 
     /**

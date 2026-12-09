@@ -17,6 +17,8 @@ package com.soberlemur.webp.internal.encode;
 import com.soberlemur.webp.WebPConfig;
 import com.soberlemur.webp.WebPEncodingError;
 import com.soberlemur.webp.WebPEncodingException;
+import com.soberlemur.webp.internal.EncodeStats;
+import com.soberlemur.webp.internal.Progress;
 import com.soberlemur.webp.internal.bits.MemoryWriter;
 import com.soberlemur.webp.internal.lossless.LosslessEncoder;
 import com.soberlemur.webp.internal.lossy.LossyEncoder;

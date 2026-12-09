@@ -19,7 +19,7 @@ import static com.soberlemur.webp.internal.sharpyuv.ArgbBytes.byteAt;
 /**
  * Alpha channel kernels on ARGB pixels and alpha planes.
  */
-public final class AlphaProcessing {
+final class AlphaProcessing {
 
     private AlphaProcessing() {
         // static kernels only

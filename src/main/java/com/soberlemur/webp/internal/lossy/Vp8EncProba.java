@@ -28,7 +28,7 @@ import static com.soberlemur.webp.internal.lossy.Vp8Constants.NUM_TYPES;
  *
  * @libwebp src/enc/vp8i_enc.h VP8EncProba
  */
-public final class Vp8EncProba {
+final class Vp8EncProba {
 
     /** Length of one level-cost row ({@code CostArray}). */
     static final int LEVEL_COST_ROW = MAX_VARIABLE_LEVEL + 1;

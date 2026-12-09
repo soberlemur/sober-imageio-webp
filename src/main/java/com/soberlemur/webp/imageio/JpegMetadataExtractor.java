@@ -20,6 +20,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import javax.imageio.metadata.IIOMetadataNode;
@@ -27,9 +28,11 @@ import javax.imageio.metadata.IIOMetadataNode;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
+import static java.util.Objects.requireNonNullElse;
 import static com.soberlemur.webp.imageio.ForeignMetadata.child;
 import static com.soberlemur.webp.imageio.ForeignMetadata.children;
 import static com.soberlemur.webp.imageio.ForeignMetadata.metadataCopy;
+import static com.soberlemur.webp.imageio.ForeignMetadata.userBytes;
 
 /**
  * Takes the payloads of the JDK's JPEG metadata, as cwebp's JPEG reader takes them from the APP1 and APP2 markers. The
@@ -62,6 +65,14 @@ final class JpegMetadataExtractor {
      * A metadata marker: its data starts with the signature, followed by the payload.
      */
     private record MetadataMarker(int marker, byte[] signature, Function<WebPMetadata, byte[]> payload, BiConsumer<WebPMetadata, byte[]> store) {
+
+        /**
+         * @return the signature up to its NUL, as C prints it
+         */
+        String name() {
+            var text = new String(signature, StandardCharsets.US_ASCII);
+            return text.substring(0, text.indexOf('\0'));
+        }
     }
 
     private static final List<MetadataMarker> JPEG_METADATA_MAP = List.of(
@@ -76,11 +87,12 @@ final class JpegMetadataExtractor {
     }
 
     /**
-     * @param root the tree of the {@value #FORMAT_NAME} format
+     * @param root     the tree of the {@value #FORMAT_NAME} format
+     * @param warnings receives the warnings C prints
      * @throws IllegalArgumentException if the ICC profile segments are corrupt
      * @libwebp imageio/jpegdec.c ExtractMetadataFromJPEG
      */
-    static WebPMetadata extractMetadataFromJpeg(Node root) {
+    static WebPMetadata extractMetadataFromJpeg(Node root, Consumer<String> warnings) {
         var metadata = new WebPMetadata();
         var markers = savedMarkers(root);
         // Treat ICC profiles separately as they may be segmented and out of order.
@@ -90,14 +102,20 @@ final class JpegMetadataExtractor {
         }
         for (var marker : markers) {
             for (var entry : JPEG_METADATA_MAP) {
-                // an additional marker is ignored, with a warning in C
-                if (marker.marker() == entry.marker() && marker.data().length > entry.signature().length && marker.startsWith(entry.signature())
-                        && entry.payload().apply(metadata) == null) {
-                    entry.store().accept(metadata, metadataCopy(Arrays.copyOfRange(marker.data(), entry.signature().length, marker.data().length)));
+                if (marker.marker() == entry.marker() && marker.data().length > entry.signature().length && marker.startsWith(entry.signature())) {
+                    storeMarker(marker, entry, metadata, warnings);
                 }
             }
         }
         return metadata;
+    }
+
+    private static void storeMarker(SavedMarker marker, MetadataMarker entry, WebPMetadata metadata, Consumer<String> warnings) {
+        if (entry.payload().apply(metadata) == null) {
+            entry.store().accept(metadata, metadataCopy(Arrays.copyOfRange(marker.data(), entry.signature().length, marker.data().length)));
+        } else {
+            warnings.accept("Ignoring additional '%s' marker".formatted(entry.name()));
+        }
     }
 
     /**
@@ -109,8 +127,7 @@ final class JpegMetadataExtractor {
     }
 
     private static SavedMarker savedMarker(Element unknown) {
-        var data = unknown instanceof IIOMetadataNode node && node.getUserObject() instanceof byte[] bytes ? bytes : new byte[0];
-        return new SavedMarker(Integer.parseInt(unknown.getAttribute("MarkerTag")), data);
+        return new SavedMarker(Integer.parseInt(unknown.getAttribute("MarkerTag")), requireNonNullElse(userBytes(unknown), new byte[0]));
     }
 
     /**

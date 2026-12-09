@@ -1,0 +1,26 @@
+Adds to libwebp's src/dsp/yuv.c an accessor of its gamma tables for the verification harness; it changes no
+computation. The context lines are libwebp's (Copyright 2010 Google Inc., BSD-3-Clause, licenses/libwebp/); the added
+lines are Copyright 2026 by Sober Lemur S.r.l., under the BSD-3-Clause license in LICENSE.
+
+--- a/src/dsp/yuv.c	2026-11-25 13:24:48.948494077 +0100
++++ b/src/dsp/yuv.c	2026-11-25 13:24:59.154917840 +0100
+@@ -680,3 +680,19 @@
+   assert(WebPConvertBGRToY != NULL);
+   assert(WebPConvertRGBA32ToUV != NULL);
+ }
++
++//------------------------------------------------------------------------------
++// imageio-webp verification harness accessor (not part of libwebp).
++// Exposes the gamma tables built by WebPInitGammaTables() so the Java port can
++// be compared against them. It does not change any computation.
++
++#if defined(USE_GAMMA_COMPRESSION)
++void WebPHarnessGetGammaTables(const uint16_t** const gamma_to_linear,
++                               const int** const linear_to_gamma,
++                               int* const linear_to_gamma_size) {
++  WebPInitGammaTables();
++  *gamma_to_linear = kGammaToLinearTab;
++  *linear_to_gamma = kLinearToGammaTab;
++  *linear_to_gamma_size = GAMMA_TAB_SIZE + 1;
++}
++#endif  // USE_GAMMA_COMPRESSION

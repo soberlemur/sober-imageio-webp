@@ -15,7 +15,7 @@
 package com.soberlemur.webp.internal.lossless;
 
 import com.soberlemur.webp.WebPEncodingException;
-import com.soberlemur.webp.internal.encode.Progress;
+import com.soberlemur.webp.internal.Progress;
 import com.soberlemur.webp.internal.lossless.dsp.ColorTransformDsp;
 import com.soberlemur.webp.internal.lossless.dsp.Entropy;
 import com.soberlemur.webp.internal.lossless.dsp.Multipliers;
@@ -27,7 +27,7 @@ import static com.soberlemur.webp.internal.lossless.dsp.FastLog.LOG_2_PRECISION_
 /**
  * The cross-color (color space) transform: finds per tile the multipliers that decorrelate red and blue from green.
  */
-public final class CrossColorTransform {
+final class CrossColorTransform {
 
     private static final long LOCAL_SIMILARITY_BONUS = 3L << LOG_2_PRECISION_BITS;
     private static final int K_GREEN_RED_TO_BLUE_NUM_AXIS = 8;

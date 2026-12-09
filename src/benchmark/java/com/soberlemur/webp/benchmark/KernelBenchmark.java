@@ -1,20 +1,16 @@
 /*
  * Created on 09/12/26
  * Copyright 2026 by Sober Lemur S.r.l. (info@soberlemur.com).
+ * Copyright 2011 Google Inc. All Rights Reserved.
  *
- *Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+ * Use of this source code is governed by a BSD-style license
+ * that can be found in the COPYING file in the root of the source
+ * tree. An additional intellectual property rights grant can be found
+ * in the file PATENTS. All contributing project authors may
+ * be found in the AUTHORS file in the root of the source tree.
  *
- *1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
- *
- *2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
- *
- *3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
- *
- *THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES 
- *OF MERCHANTABILITY AND FITNESS FOR A  *PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, 
- *INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED  TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS;  
- *OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING   
- *NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ * Contains code adapted from libwebp src/enc/quant_enc.c. In this repository libwebp's COPYING, PATENTS and AUTHORS
+ * files are in licenses/libwebp/; Sober Lemur's contributions are licensed under the BSD-3-Clause license in LICENSE.
  */
 package com.soberlemur.webp.benchmark;
 
@@ -31,7 +27,7 @@ import org.openjdk.jmh.annotations.OutputTimeUnit;
 import org.openjdk.jmh.annotations.Scope;
 import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.annotations.Warmup;
-import com.soberlemur.webp.internal.lossy.Vp8Matrix;
+import com.soberlemur.webp.internal.lossy.dsp.Vp8Matrix;
 import com.soberlemur.webp.internal.lossy.dsp.Distortion;
 import com.soberlemur.webp.internal.lossy.dsp.QuantizeDsp;
 import com.soberlemur.webp.internal.lossy.dsp.Transforms;
@@ -50,6 +46,7 @@ public class KernelBenchmark {
 
     /** Number of 4x4 blocks: strips of 4 rows of BPS samples */
     private static final int BLOCKS = 4096;
+    // kWeightY of quant_enc.c
     private static final int[] WEIGHTS = { 38, 32, 20, 9, 32, 28, 17, 7, 20, 17, 10, 4, 9, 7, 4, 2 };
 
     private final byte[] a = new byte[BLOCKS * 16];
@@ -68,10 +65,11 @@ public class KernelBenchmark {
             // b is a around a: a prediction or a reconstruction of a
             b[i] = (byte) Math.clamp((a[i] & 0xff) + (seed & 15) - 8, 0, 255);
         }
-        for (int i = 0; i < coeffs.length; i++) {
-            seed = xorshift(seed);
-            coeffs[i] = (short) (Integer.remainderUnsigned(seed, 121) - 60);
+        // the coefficients of the residuals, as in kernels.c and as quantizeBlock and iTransform get them in an encode
+        for (int i = 0; i < BLOCKS; i++) {
+            Transforms.fTransform(a, offset(i), b, offset(i), coeffs, 16 * i);
         }
+        // a matrix with the formulas of ExpandMatrix in quant_enc.c, for q 24 (DC) and 30 (AC)
         for (int i = 0; i < 16; i++) {
             matrix.q()[i] = (i == 0) ? 24 : 30;
             matrix.iq()[i] = (1 << 17) / matrix.q()[i];
