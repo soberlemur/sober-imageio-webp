@@ -21,7 +21,6 @@ import com.soberlemur.webp.internal.lossy.dsp.Transforms;
 import static com.soberlemur.webp.internal.lossy.Trellis.TYPE_CHROMA_A;
 import static com.soberlemur.webp.internal.lossy.Trellis.TYPE_I16_AC;
 import static com.soberlemur.webp.internal.lossy.Trellis.TYPE_I4_AC;
-import static com.soberlemur.webp.internal.lossy.Trellis.trellisQuantizeBlock;
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.C8DC8;
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.C8HE8;
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.C8TM8;
@@ -180,7 +179,7 @@ final class Reconstruction {
             for (int y = 0, n = 0; y < 4; ++y) {
                 for (int x = 0; x < 4; ++x, ++n) {
                     final int ctx = topNz[x] + leftNz[y];
-                    final int nonZero = trellisQuantizeBlock(enc, tmp, 16 * n, yAcLevels, 16 * n, ctx, TYPE_I16_AC, dqm.y1(),
+                    final int nonZero = enc.trellis().trellisQuantizeBlock(enc, tmp, 16 * n, yAcLevels, 16 * n, ctx, TYPE_I16_AC, dqm.y1(),
                             dqm.lambdaTrellisI16()) ? 1 : 0;
                     topNz[x] = nonZero;
                     leftNz[y] = nonZero;
@@ -225,7 +224,7 @@ final class Reconstruction {
             final int x = it.i4() & 3;
             final int y = it.i4() >> 2;
             final int ctx = it.topNz()[x] + it.leftNz()[y];
-            nz = trellisQuantizeBlock(enc, tmp, 0, levels, levelsOffset, ctx, TYPE_I4_AC, dqm.y1(), dqm.lambdaTrellisI4()) ? 1 : 0;
+            nz = enc.trellis().trellisQuantizeBlock(enc, tmp, 0, levels, levelsOffset, ctx, TYPE_I4_AC, dqm.y1(), dqm.lambdaTrellisI4()) ? 1 : 0;
         } else {
             nz = QuantizeDsp.quantizeBlock(tmp, 0, levels, levelsOffset, dqm.y1());
         }
@@ -338,7 +337,7 @@ final class Reconstruction {
                 for (int y = 0; y < 2; ++y) {
                     for (int x = 0; x < 2; ++x, ++n) {
                         final int ctx = topNz[4 + ch + x] + leftNz[4 + ch + y];
-                        final int nonZero = trellisQuantizeBlock(enc, tmp, 16 * n, uvLevels, 16 * n, ctx, TYPE_CHROMA_A, dqm.uv(),
+                        final int nonZero = enc.trellis().trellisQuantizeBlock(enc, tmp, 16 * n, uvLevels, 16 * n, ctx, TYPE_CHROMA_A, dqm.uv(),
                                 dqm.lambdaTrellisUv()) ? 1 : 0;
                         topNz[4 + ch + x] = nonZero;
                         leftNz[4 + ch + y] = nonZero;

@@ -29,7 +29,8 @@ import static com.soberlemur.webp.internal.lossy.Vp8ModeScore.RD_DISTO_MULT;
  * Trellis-optimized quantization. C's {@code Node nodes[16][NUM_NODES]} is three parallel arrays indexed by
  * {@code NUM_NODES * n + (l + MIN_DELTA)}; {@code ScoreState score_states[2][NUM_NODES]} is two parallel arrays, the
  * {@code costs} pointer being the index of a level-cost row ({@code -1} for {@code NULL}), and {@code ss_cur} /
- * {@code ss_prev} are the indices of their rows.
+ * {@code ss_prev} are the indices of their rows. These arrays, on C's stack, are fields here, reused by every block of
+ * an encode: each call writes the entries it reads, as C must with its uninitialized arrays.
  */
 final class Trellis {
 
@@ -52,9 +53,11 @@ final class Trellis {
 
     private static final int[] K_WEIGHT_TRELLIS = { 30, 27, 19, 11, 27, 24, 17, 10, 19, 17, 12, 8, 11, 10, 8, 6 };  // USE_TDISTO
 
-    private Trellis() {
-        // static functions only
-    }
+    private final int[] nodePrev = new int[16 * NUM_NODES];  // best previous node
+    private final int[] nodeSign = new int[16 * NUM_NODES];  // sign of coeff_i
+    private final int[] nodeLevel = new int[16 * NUM_NODES];  // level
+    private final long[][] stateScore = new long[2][NUM_NODES];  // partial RD score
+    private final int[][] stateCosts = new int[2][NUM_NODES];  // shortcut to cost tables
 
     /**
      * @libwebp src/enc/quant_enc.c RDScoreTrellis
@@ -77,17 +80,12 @@ final class Trellis {
      * @return true if a level is non-zero
      * @libwebp src/enc/quant_enc.c TrellisQuantizeBlock
      */
-    static boolean trellisQuantizeBlock(Vp8Encoder enc, short[] in, int inOffset, short[] out, int outOffset, int ctx0, int coeffType,
+    boolean trellisQuantizeBlock(Vp8Encoder enc, short[] in, int inOffset, short[] out, int outOffset, int ctx0, int coeffType,
             Vp8Matrix mtx, int lambda) {
         final Vp8EncProba proba = enc.proba();
         final int[] probas = proba.coeffs();
         final int[] levelCosts = proba.levelCost();
         final int first = (coeffType == TYPE_I16_AC) ? 1 : 0;
-        final int[] nodePrev = new int[16 * NUM_NODES];  // best previous node
-        final int[] nodeSign = new int[16 * NUM_NODES];  // sign of coeff_i
-        final int[] nodeLevel = new int[16 * NUM_NODES];  // level
-        final long[][] stateScore = new long[2][NUM_NODES];  // partial RD score
-        final int[][] stateCosts = new int[2][NUM_NODES];  // shortcut to cost tables
         int ssCur = 0;
         int ssPrev = 1;
         final int[] bestPath = { -1, -1, -1 };  // store best-last/best-level/best-previous
@@ -129,7 +127,8 @@ final class Trellis {
             // note: it's important to take sign of the _original_ coeff, so we don't have to consider level < 0
             // afterward.
             final int sign = (in[inOffset + j] < 0) ? 1 : 0;
-            final int coeff0 = ((sign != 0) ? -in[inOffset + j] : in[inOffset + j]) + mtx.sharpen()[j];
+            // Math.abs for C's (sign ? -in[j] : in[j]), see QuantizeDsp.quantizeBlock
+            final int coeff0 = Math.abs(in[inOffset + j]) + mtx.sharpen()[j];
             int level0 = quantDiv(coeff0, iQ, b);
             int threshLevel = quantDiv(coeff0, iQ, bias(0x80));
             // the MAX_LEVEL clamps never apply: coeff0 is at most about 2100 and the step at least 4

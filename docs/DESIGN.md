@@ -743,8 +743,8 @@ listed in docs/PROGRESS.md for phases 4 and 5:
 
 *Exit:* each item done or documented as not reachable, both overflow paths verified against libwebp, all tests green.
 
-**Phase 7: speed.** After phase 4, Java takes about 1.5 times the C reference's time on large lossy photos, and 1.2
-times on lossless ones (docs/PROGRESS.md).
+**Phase 7: speed.** Done on 2026-12-09; results in docs/PROGRESS.md. After phase 4, Java takes about 1.5 times the C
+reference's time on large lossy photos, and 1.2 times on lossless ones (docs/PROGRESS.md).
 
 1. A repeatable benchmark: JMH in a `benchmark` profile that isn't part of the default build. It runs the corpus photos
    and options of the PROGRESS speed tables, lossy and lossless, and also measures allocation and peak heap on the
@@ -790,6 +790,8 @@ the code, as in the design reviews of §11.
    profiles, CI, the release profile, the jar's contents (licences, `module-info`, sources and Javadoc jars), and the
    pom metadata Maven Central needs (`<scm>`, developers).
 6. Documentation: README, DESIGN, PROGRESS and LICENSING up to date.
+7. Memory: the lossless encoder needs 1.7 times cwebp's memory on a 9600×6000 photo (phase 7). Measure whether the
+   doubling `BackwardRefs` arrays are the cause, and decide whether to store them in blocks as libwebp does.
 
 *Exit:* every finding listed with a decision (fixed, deferred, or kept with the reason), the fixes done with all tests
 green and the output unchanged, and the logging decision recorded in §11.

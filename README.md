@@ -6,8 +6,8 @@ A pure Java `javax.imageio` `ImageWriter` for WebP, with no JNI, no native code 
 faithful port of libwebp's encoder, verified byte for byte against libwebp
 [`940c8692`](https://github.com/webmproject/libwebp/commit/940c869211dd8d93ab593df546db75f47dfb86b3). Requires JDK 25.
 
-**Status: phase 6 of 8 done.** Lossy and lossless encoding, with alpha and ICC/EXIF/XMP metadata, work through
-ImageIO. Still to come: speed (phase 7) and an architect review before the first release (phase 8). See
+**Status: phase 7 of 8 done.** Lossy and lossless encoding, with alpha and ICC/EXIF/XMP metadata, work through
+ImageIO. Still to come: an architect review before the first release (phase 8). See
 [docs/PROGRESS.md](docs/PROGRESS.md) and [docs/DESIGN.md](docs/DESIGN.md) §10.
 
 ```java
@@ -57,6 +57,10 @@ zlib's headers, and network access for a pinned cmake if cmake isn't installed. 
 `-Dwebp.live.count`.
 
 `LIBWEBP_DIR=/path/to/libwebp tools/golden/regenerate.sh` regenerates the golden files.
+
+`mvn verify -Pbenchmark` runs the JMH benchmarks in `src/benchmark` on Linux Mint wallpapers (`-Dwebp.corpus.dir`);
+the C side needs the reference build of the live profile. `-Dbenchmark.args` takes JMH's options, for example
+`-Dbenchmark.args='EncodeBenchmark.java -p photo=jbaer_wave.jpg'`.
 
 Third-party code
 -----

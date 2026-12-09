@@ -14,6 +14,8 @@
  */
 package com.soberlemur.webp.internal.lossless.dsp;
 
+import java.util.Arrays;
+
 /**
  * Vector kernels of the lossless encoder.
  */
@@ -46,11 +48,9 @@ public final class VectorOps {
      * @libwebp src/dsp/lossless_enc.c VectorMismatch_C
      */
     public static int vectorMismatch(int[] array1, int offset1, int[] array2, int offset2, int length) {
-        int matchLen = 0;
-        while (matchLen < length && array1[offset1 + matchLen] == array2[offset2 + matchLen]) {
-            ++matchLen;
-        }
-        return matchLen;
+        // Arrays.mismatch compares several pixels per instruction where C's loop compares one; the result is the same
+        final int mismatch = Arrays.mismatch(array1, offset1, offset1 + length, array2, offset2, offset2 + length);
+        return (mismatch < 0) ? length : mismatch;
     }
 
     /**

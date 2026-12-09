@@ -4,6 +4,96 @@ Reference: libwebp `940c869211dd8d93ab593df546db75f47dfb86b3`, built by `tools/r
 `-DWEBP_ENABLE_SIMD=OFF -O2 -ffp-contract=off` (gcc 13.3, glibc 2.39, cmake 3.31.6), run with glibc's portable libm
 variant (`GLIBC_TUNABLES=glibc.cpu.hwcaps=-AVX2,-FMA`).
 
+## Phase 7: speed (2026-12-09)
+
+### Done
+
+- **Benchmark** (`mvn verify -Pbenchmark`, outside the default build; JMH 1.37, sources in `src/benchmark`):
+  - `EncodeBenchmark` encodes the two photos of the speed tables with their five options, in Java and with the
+    harness (whose time is the whole process, as before): single shots, 2 warmups and 3 measurements in one JVM with
+    `-Xmx8g`;
+  - `MinimumHeap` finds the smallest `-Xmx` with which `EncodeOnce` decodes a photo with ImageIO and writes it with
+    the `WebPImageWriter`, as an application would;
+  - `KernelBenchmark` times the hot lossy kernels on 4,096 blocks, and `src/benchmark/c/kernels.c` the same loops on
+    the reference build.
+
+  `-Dbenchmark.args` passes JMH's options and `-Dbenchmark.main` runs another main class.
+- **Profiles:** JFR for Java. For C, gprof on a copy of the harness built with `-pg` (perf needs a lower
+  `perf_event_paranoid`, and async-profiler isn't installed). Shares of the Java time at the start, on the
+  9600×5400 photo:
+  - lossy `-q 75 -m 4`: `quantizeBlock` 20%, `tTransform` 19%, `fTransform` 15%, `iTransformOne` 7%, `getSse` 5%,
+    `store` 4%;
+  - lossy `-q 90 -m 6 -af`: `ssimGetClipped` 35%, `trellisQuantizeBlock` 12%, `tTransform` 9%, `fTransform` 7%;
+  - lossless `-q 75 -m 4`: `findBestMatches` 17%, `updateHisto` 12%, `vectorMismatch` 12%,
+    `collectColorBlueTransforms` 8%;
+  - lossless `-q 0 -m 0`: `findBestMatches` 23%, `vectorMismatch` 21%, `Predictors.select` 9%.
+
+  Function by function against the C (gprof scaled to the real time), SSIM and the inverse transform already run as
+  fast as C. The gap is in `quantizeBlock` (2.6 times C's time), `tTransform` (2.1), `fTransform` (1.6) and `getSse`.
+  On the kernels alone: `quantizeBlock` 5.1 times C's time, `tDisto4x4` 1.7, `fTransform` 1.5, `iTransform` 1.0,
+  `sse4x4` 0.7.
+- **Changes kept**, each measured A/B with the output unchanged:
+
+  | Change | Measured on | Before | After |
+  |---|---|---|---|
+  | `QuantizeDsp.quantizeBlock`: `Math.abs` for C's `sign ? -in[j] : in[j]`, which C2 compiles to a branch the random signs make unpredictable; the coefficient read once; the always-true `level != 0` test dropped | kernel; 9600×5400 `-q 75 -m 4` | 563 µs; 9.69 s | 345 µs; 8.76 s |
+  | `Trellis`: the same `Math.abs` | 2560×1600 `-q 90 -m 6 -af`, 10 shots | 1.983 s | 1.956 s |
+  | `Trellis`: the node and score arrays, allocated 11 times per block, are fields of a `Trellis` owned by the encoder | the same, 15 shots, twice | 1.948 s, 1.935 s | 1.932 s, 1.902 s |
+  | `IntraPredictions`: rows of 8 and 16 samples filled by a loop rather than `Arrays.fill` | 9600×5400 `-q 0 -m 0`, 8 shots | 1.736 s | 1.633 s |
+  | `VectorOps.vectorMismatch`: `Arrays.mismatch`, which compares several pixels per instruction | 2560×1600 lossless `-q 0 -m 0` and `-q 75 -m 4`, 20 shots | 182 ms, 1.778 s | 175 ms, 1.755 s |
+
+- **Tried and dropped**, no measurable gain:
+  - the SSIM moments in local variables rather than `DistoStats` fields (`-af`: 23.8 s before and after);
+  - `tTransform` with 16 locals rather than its `int[16]`: the allocation goes (160 bytes per call), the time stays
+    (kernel 180 and 178 µs; `-q 75 -m 4` −0.8%, within the noise);
+  - `quantizeBlock` without branches, every coefficient quantized and the level selected: slower (364 µs);
+  - the loop rather than `Arrays.fill` for the 4-sample rows of `HE4`: `-q 75 -m 4` unchanged.
+- **Why the dense kernels stay slower:** C2's code for `tTransform` (printed with `-XX:CompileCommand=print` and
+  disassembled with objdump, as there is no hsdis) unrolls both loops, forwards the values of `tmp` and keeps about
+  thirty of them live, spilling to the stack: 2,032 bytes of code. gcc keeps the loops rolled and `tmp` in memory, in
+  83 instructions. gcc 13 also vectorizes `FTransform_C` and `ITransformOne` with SSE2 at `-O2`, though libwebp's own
+  SIMD is off; `TTransform` and `QuantizeBlock_C` stay scalar. Closing these gaps would need the Vector API, excluded,
+  or code much harder to read.
+- **The candidates of the plan:** the `int[16]` scratch arrays aren't the cost (above); the per-macroblock objects
+  (`Vp8Residual`, `Vp8ModeScore`) take under 1% of the time each; C2 merges the bounds checks of the unrolled loads
+  and `& 0xff` costs nothing (`movzbl`).
+- **Threading:** cwebp with `-mt` on the 9600×5400 photo, best of 2, the same bytes: `-q 75 -m 4` 6.47 → 6.15 s
+  (−5%), `-q 0 -m 0` 1.14 → 1.06 s (−7%), `-q 90 -m 6 -af` 16.66 → 16.60 s (0%), lossless `-q 75 -m 4` 24.2 →
+  22.9 s (−5%), lossless `-q 0 -m 0` 2.70 → 2.70 s (0%). Too little for a new option: threading stays a non-goal.
+- **Memory**, on the 9600×6000 photo:
+  - smallest heap to decode it with ImageIO and write it with the `WebPImageWriter`: 512 MB lossy, 1,920 MB lossless
+    (`-q 75 -m 4`, steps of 32 MB); cwebp's peak resident memory on the same pixels as PAM: 524 MB and 1,148 MB;
+  - allocated per encode: 20.4 GB lossy, 5.3 GB lossless, mostly short-lived scratch arrays.
+- 2,580 tests in the default build and 4,014 in the live profile (3.4 minutes, one skipped as before), all passing
+  with the output unchanged. Coverage of `com.soberlemur.webp.internal`: 99.3% lines, 95.7% branches.
+
+### Speed
+
+Mean of 3 single shots after 2 warmups (JMH), in the same run for C (the harness process) and Java (JDK 25):
+
+| Image | Options | C | Java before | Java after | Java / C after |
+|---|---|---|---|---|---|
+| 2560×1600 photo | `-q 75 -m 4` | 0.49 s | 0.78 s | 0.70 s | 1.44 |
+| 2560×1600 photo | `-q 0 -m 0` | 0.09 s | 0.17 s | 0.15 s | 1.6 |
+| 2560×1600 photo | `-q 90 -m 6 -af` | 1.36 s | 1.98 s | 1.90 s | 1.40 |
+| 2560×1600 photo | lossless `-q 75 -m 4` | 1.52 s | 1.77 s | 1.73 s | 1.14 |
+| 2560×1600 photo | lossless `-q 0 -m 0` | 0.17 s | 0.18 s | 0.17 s | 1.0 |
+| 9600×5400 photo | `-q 75 -m 4` | 6.13 s | 9.69 s | 8.65 s | 1.41 |
+| 9600×5400 photo | `-q 0 -m 0` | 0.99 s | 1.88 s | 1.63 s | 1.65 |
+| 9600×5400 photo | `-q 90 -m 6 -af` | 16.1 s | 23.8 s | 22.4 s | 1.39 |
+| 9600×5400 photo | lossless `-q 75 -m 4` | 21.4 s | 24.5 s | 23.4 s | 1.09 |
+| 9600×5400 photo | lossless `-q 0 -m 0` | 2.55 s | 2.94 s | 2.80 s | 1.10 |
+
+The 2560×1600 rows vary by up to ±15% between shots; the A/B measurements above use more shots.
+
+### Not done, or done differently
+
+- The lossy encoder stays at about 1.4 times C's time (1.65 at `-q 0 -m 0`), for the reasons above.
+- The lossless encoder needs 1.7 times cwebp's memory. The likely cause, not measured further: its four
+  `BackwardRefs` are growable arrays that double, where libwebp shares fixed-size blocks through a free list. Left to
+  phase 8.
+- Profiled with JFR and gprof instead of async-profiler and perf, which aren't available here.
+
 ## Phase 6: closing the gaps of phases 4 and 5 (2026-12-09)
 
 ### Done

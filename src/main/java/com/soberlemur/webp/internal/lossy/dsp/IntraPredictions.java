@@ -14,8 +14,6 @@
  */
 package com.soberlemur.webp.internal.lossy.dsp;
 
-import java.util.Arrays;
-
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.BPS;
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.C8DC8;
 import static com.soberlemur.webp.internal.lossy.dsp.DspConstants.C8HE8;
@@ -53,7 +51,16 @@ public final class IntraPredictions {
      */
     static void fill(byte[] dst, int dstOff, int value, int size) {
         for (int j = 0; j < size; ++j) {
-            Arrays.fill(dst, dstOff + j * BPS, dstOff + j * BPS + size, (byte) value);
+            fillRow(dst, dstOff + j * BPS, size, (byte) value);
+        }
+    }
+
+    /**
+     * The {@code memset} of a row of 8 or 16 samples, as a loop: faster than {@code Arrays.fill} on rows this short.
+     */
+    private static void fillRow(byte[] dst, int dstOff, int size, byte value) {
+        for (int i = 0; i < size; ++i) {
+            dst[dstOff + i] = value;
         }
     }
 
@@ -78,7 +85,7 @@ public final class IntraPredictions {
             fill(dst, dstOff, 129, size);
         } else {
             for (int j = 0; j < size; ++j) {
-                Arrays.fill(dst, dstOff + j * BPS, dstOff + j * BPS + size, left[leftOff + j]);
+                fillRow(dst, dstOff + j * BPS, size, left[leftOff + j]);
             }
         }
     }

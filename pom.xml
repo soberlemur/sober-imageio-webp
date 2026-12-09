@@ -115,6 +115,82 @@
 			</build>
 		</profile>
 		<profile>
+			<!-- JMH benchmarks in src/benchmark/java, for the speed tables of docs/PROGRESS.md (docs/DESIGN.md §10, phase 7).
+				mvn -Pbenchmark verify runs them all; -Dbenchmark.args takes JMH's options, -Dbenchmark.main another main class -->
+			<id>benchmark</id>
+			<properties>
+				<skipTests>true</skipTests>
+				<jacoco.skip>true</jacoco.skip>
+				<jmh.version>1.37</jmh.version>
+				<webp.corpus.dir>/usr/share/backgrounds/linuxmint-wallpapers</webp.corpus.dir>
+				<benchmark.main>org.openjdk.jmh.Main</benchmark.main>
+				<benchmark.args></benchmark.args>
+			</properties>
+			<dependencies>
+				<dependency>
+					<groupId>org.openjdk.jmh</groupId>
+					<artifactId>jmh-core</artifactId>
+					<version>${jmh.version}</version>
+					<scope>test</scope>
+				</dependency>
+			</dependencies>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>build-helper-maven-plugin</artifactId>
+						<version>3.6.2</version>
+						<executions>
+							<execution>
+								<id>benchmark-sources</id>
+								<phase>generate-test-sources</phase>
+								<goals>
+									<goal>add-test-source</goal>
+								</goals>
+								<configuration>
+									<sources>
+										<source>${project.basedir}/src/benchmark/java</source>
+									</sources>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-compiler-plugin</artifactId>
+						<configuration>
+							<annotationProcessorPaths>
+								<path>
+									<groupId>org.openjdk.jmh</groupId>
+									<artifactId>jmh-generator-annprocess</artifactId>
+									<version>${jmh.version}</version>
+								</path>
+							</annotationProcessorPaths>
+						</configuration>
+					</plugin>
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>exec-maven-plugin</artifactId>
+						<version>3.7.0</version>
+						<executions>
+							<execution>
+								<id>benchmark</id>
+								<phase>integration-test</phase>
+								<goals>
+									<goal>exec</goal>
+								</goals>
+								<configuration>
+									<executable>java</executable>
+									<classpathScope>test</classpathScope>
+									<commandlineArgs>-Dwebp.corpus.dir=${webp.corpus.dir} -Dwebp.reference.dir=${webp.reference.dir} -classpath %classpath ${benchmark.main} ${benchmark.args}</commandlineArgs>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+		<profile>
 			<id>release</id>
 			<build>
 				<plugins>

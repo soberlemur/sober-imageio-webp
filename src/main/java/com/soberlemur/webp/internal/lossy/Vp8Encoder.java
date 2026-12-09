@@ -103,6 +103,7 @@ final class Vp8Encoder {
 
     // probabilities and statistics
     private final Vp8EncProba proba = new Vp8EncProba();
+    private final Trellis trellis = new Trellis();
     private final long[] sse = new long[4];  // sum of Y/U/V/A squared errors for all macroblocks
     private long sseCount;  // pixel count for the sse[] stats
     private int codedSize;
@@ -500,6 +501,10 @@ final class Vp8Encoder {
 
     Vp8EncProba proba() {
         return proba;
+    }
+
+    Trellis trellis() {
+        return trellis;
     }
 
     /**

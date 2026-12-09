@@ -57,8 +57,11 @@ public final class QuantizeDsp {
         int last = -1;
         for (int n = 0; n < 16; ++n) {
             final int j = K_ZIGZAG[n];
-            final boolean sign = (in[inOff + j] < 0);
-            final int coeff = (sign ? -in[inOff + j] : in[inOff + j]) + mtx.sharpen()[j];
+            final int v = in[inOff + j];
+            final boolean sign = (v < 0);
+            // Math.abs where C has (sign ? -in[j] : in[j]): C2 compiles the ternary to a branch, which the random signs
+            // of the coefficients make unpredictable, and Math.abs without one
+            final int coeff = Math.abs(v) + mtx.sharpen()[j];
             if (Integer.compareUnsigned(coeff, mtx.zthresh()[j]) > 0) {
                 final int q = mtx.q()[j];
                 final int iQ = mtx.iq()[j];
@@ -72,9 +75,7 @@ public final class QuantizeDsp {
                 }
                 in[inOff + j] = (short) (level * q);
                 out[outOff + n] = (short) level;
-                if (level != 0) {  // always true: a coefficient above zthresh quantizes to at least 1
-                    last = n;
-                }
+                last = n;  // C tests level != 0, always true: a coefficient above zthresh quantizes to at least 1
             } else {
                 out[outOff + n] = 0;
                 in[inOff + j] = 0;
