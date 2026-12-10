@@ -647,7 +647,8 @@ directory. Each golden test names the cases it covers. Golden files are regenera
      the message: the release check finds branch points by that citation. Keep the 1:1 mapping (§3). The function
      names in the report come from hunk headers, so read each commit's diff as well. A function the encoder starts to
      need goes into ENCODER_MAP.md with its `@libwebp` tag. An upstream commit that doesn't apply to the port (SIMD,
-     threading, checks that can't fail in Java) gets no commit of its own and is noted in PROGRESS.md.
+     threading, checks that can't fail in Java) still gets its own commit, which records why in PROGRESS.md: the
+     release check needs every upstream commit cited at its place in master's history.
   2. At the end of the sync, move the pin to the synced commit: `libwebp.commit` in `pom.xml` and `COMMIT` in
      `tools/reference/build.sh` (the script refuses to run when they differ). `git grep <old commit>` finds the other
      places that name it: README, DESIGN §1, ENCODER_MAP.md, PROGRESS.md, LICENSING.md and the licence URL in
