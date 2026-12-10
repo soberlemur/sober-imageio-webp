@@ -26,6 +26,7 @@ import com.soberlemur.webp.internal.riff.RiffWriter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
@@ -52,7 +53,8 @@ class StaticStateTest {
         var classes = new ArrayList<Class<?>>();
         try (var files = Files.walk(CLASSES)) {
             for (var file : files.filter(f -> f.toString().endsWith(".class")).toList()) {
-                var name = CLASSES.relativize(file).toString().replace('/', '.').replace(".class", "");
+                // the separator is a backslash on Windows
+                var name = CLASSES.relativize(file).toString().replace(File.separatorChar, '.').replace(".class", "");
                 if (!name.equals("module-info")) {
                     classes.add(Class.forName(name, false, StaticStateTest.class.getClassLoader()));
                 }
