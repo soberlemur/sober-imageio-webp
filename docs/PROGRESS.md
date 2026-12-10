@@ -14,6 +14,7 @@ The upstream commits after `940c8692` that touch ported files, ported one commit
 | `81fddbc0` | SIMD speed-ups; the C clamp moves into the new `SharpYuvClipS16` | ported as `SharpYuvDsp.clipS16`; the SIMD part doesn't apply |
 | `98c5cfc3` | `CheckStride` rejects an `INT_MIN` stride, which the decoder's `WebPFlipBuffer` can't negate | doesn't apply: `ArgbPicture` already rejects any stride below the width, and the port has no decoder |
 | `bf6d7ec6` | `VP8LGetHistoImageSymbols` builds the tile histograms in place and remaps the tiles one row at a time (`HistogramAnalyzeInPlace`, `HistogramRemapStreaming`), so the second full set of tile histograms is gone | ported in `HistogramClustering`; same output, as upstream says |
+| `44e6664b` | Overflow checks on strides in `WebPPlaneDistortion` and `CheckMemoryBounds`; `WebPPictureHasTransparency` validates the picture first | doesn't apply: `picture_psnr_enc.c` and `CheckMemoryBounds` aren't ported, Java arrays are bounds-checked, an `ArgbPicture` is validated when it is built and the encoder allocates its `YuvPicture` |
 
 ## Phase 8: architect review (2026-12-09)
 
