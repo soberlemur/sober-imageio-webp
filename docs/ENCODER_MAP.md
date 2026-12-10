@@ -1,6 +1,6 @@
 # libwebp encoder map
 
-Pinned commit: `940c869211dd8d93ab593df546db75f47dfb86b3` (libwebp encoder 1.6.0 + master as of 2026-11-24).
+Pinned commit: `c0eab7b9f5780f12027f2a1770b3136f862623cb` (libwebp encoder 1.6.0 + master as of 2026-12-09).
 
 This lists the libwebp files and functions each encoder path needs. Only the plain-C code is ported. Every
 `*_sse2.c`, `*_sse41.c`, `*_avx2.c`, `*_neon.c`, `*_msa.c` and `*_mips*.c` file is skipped, along with `dsp/cpu.c`

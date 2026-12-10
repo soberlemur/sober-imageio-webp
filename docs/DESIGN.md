@@ -10,7 +10,7 @@ libwebp files and functions are ported).
 
 | Item | Value |
 |---|---|
-| Reference | libwebp `https://github.com/webmproject/libwebp.git`, commit **`940c869211dd8d93ab593df546db75f47dfb86b3`** (encoder 1.6.0). A local libwebp checkout is only read: every build happens outside it |
+| Reference | libwebp `https://github.com/webmproject/libwebp.git`, commit **`c0eab7b9f5780f12027f2a1770b3136f862623cb`** (encoder 1.6.0). A local libwebp checkout is only read: every build happens outside it |
 | Following libwebp | master follows libwebp's main branch weekly; releases are pinned to the libwebp commit in Chrome stable (§8.7) |
 | Project | Maven, **Java 25**, JPMS module |
 | Coordinates (approved) | groupId `com.soberlemur`, artifactId `sober-imageio-webp` (not `imageio-webp`, which TwelveMonkeys uses), module and base package **`com.soberlemur.webp`** |
@@ -470,7 +470,7 @@ values with the harness's, which catches control-flow divergence early.
 ### 8.1 Reference build (`tools/reference/build.sh`)
 
 - **Source:** takes `LIBWEBP_DIR`, or clones the pinned commit into the cache. Refuses to run unless
-  `git rev-parse HEAD` is `940c8692…`. Builds from a `git archive` export, so the checkout is never written to.
+  `git rev-parse HEAD` is the pinned commit. Builds from a `git archive` export, so the checkout is never written to.
 - **Location:** `${XDG_CACHE_HOME:-~/.cache}/imageio-webp/reference/<commit>-<flags-hash>/`. It survives `mvn clean`
   and stays outside both repositories.
 - **cmake:** the system one if present, otherwise `pip install cmake==<pinned>` into a venv in the cache.

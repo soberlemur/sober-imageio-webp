@@ -1,6 +1,6 @@
 # Progress
 
-Reference: libwebp `940c869211dd8d93ab593df546db75f47dfb86b3`, built by `tools/reference/build.sh` with
+Reference: libwebp `c0eab7b9f5780f12027f2a1770b3136f862623cb`, built by `tools/reference/build.sh` with
 `-DWEBP_ENABLE_SIMD=OFF -O2 -ffp-contract=off` (gcc 13.3, glibc 2.39, cmake 3.31.6), run with glibc's portable libm
 variant (`GLIBC_TUNABLES=glibc.cpu.hwcaps=-AVX2,-FMA`).
 
@@ -16,6 +16,16 @@ The upstream commits after `940c8692` that touch ported files, ported one commit
 | `bf6d7ec6` | `VP8LGetHistoImageSymbols` builds the tile histograms in place and remaps the tiles one row at a time (`HistogramAnalyzeInPlace`, `HistogramRemapStreaming`), so the second full set of tile histograms is gone | ported in `HistogramClustering`; same output, as upstream says |
 | `44e6664b` | Overflow checks on strides in `WebPPlaneDistortion` and `CheckMemoryBounds`; `WebPPictureHasTransparency` validates the picture first | doesn't apply: `picture_psnr_enc.c` and `CheckMemoryBounds` aren't ported, Java arrays are bounds-checked, an `ArgbPicture` is validated when it is built and the encoder allocates its `YuvPicture` |
 | `b7bd6648` | The 2D coefficient arrays of the VP8 encoder (`y_ac_levels`, `uv_levels`, the `tmp` blocks) become flat arrays indexed with `n * 16` | doesn't apply: the port has used flat arrays with offsets from the start (`Vp8ModeScore`, `Reconstruction`) |
+| `c0eab7b9` | `VP8LGetHistoImageSymbols` merges 2 to 8 clusters into one when that costs less than a lower bound on the histogram image it saves | ported in `HistogramClustering`; two goldens changed (below) |
+
+With the last port the pin moved from `940c8692` to `c0eab7b9`. Two golden files changed, both because of
+`c0eab7b9`: the progress of `palette_large_61x37` at `-q 100 -m 6` and at `-z 9` no longer reports 43%. One of the
+trials of that encode now merges its clusters into one, so it writes no histogram image and skips that image's
+progress step; it isn't the trial whose output is kept, so no `.webp` golden changed. `known-differences.tsv` is
+unchanged, the harness patch still applies, and libwebp's COPYING, PATENTS and AUTHORS are unchanged. No golden has a
+row of tiles that no backward reference starts in, so `HistogramClusteringTest` covers that path of the streaming
+remap in the default build; the live suite reaches it and matches libwebp. The live suite (4,035 tests, the corpus
+test skipped) and the default build (2,601 tests) pass.
 
 ## Phase 8: architect review (2026-12-09)
 

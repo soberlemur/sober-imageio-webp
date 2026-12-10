@@ -3,7 +3,7 @@
 ## 1.0.0 (unreleased)
 
 First release: a pure Java `javax.imageio` writer for WebP, ported from libwebp at commit
-`940c869211dd8d93ab593df546db75f47dfb86b3` (encoder version 1.6.0) and verified byte for byte against it. Later
+`c0eab7b9f5780f12027f2a1770b3136f862623cb` (encoder version 1.6.0) and verified byte for byte against it. Later
 releases are pinned to the libwebp commit in Chrome stable.
 
 - Lossy and lossless encoding with every cwebp encoding option, alpha included.

@@ -4,7 +4,7 @@ imageio-webp
 
 A WebP writer for `javax.imageio`, in pure Java: no JNI, no native code, no dependencies. It is a port of libwebp's
 encoder, and writes the same bytes as cwebp built from libwebp
-[`940c8692`](https://github.com/webmproject/libwebp/commit/940c869211dd8d93ab593df546db75f47dfb86b3). Requires Java 25.
+[`c0eab7b9`](https://github.com/webmproject/libwebp/commit/c0eab7b9f5780f12027f2a1770b3136f862623cb). Requires Java 25.
 
 **It only writes WebP files, it doesn't read them.** To read WebP with ImageIO, add a reader plugin such as
 [TwelveMonkeys](https://github.com/haraldk/TwelveMonkeys) `com.twelvemonkeys.imageio:imageio-webp`, which works

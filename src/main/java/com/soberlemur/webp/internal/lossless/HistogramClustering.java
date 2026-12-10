@@ -26,6 +26,7 @@ import static com.soberlemur.webp.internal.lossless.Histogram.ALPHA;
 import static com.soberlemur.webp.internal.lossless.Histogram.BLUE;
 import static com.soberlemur.webp.internal.lossless.Histogram.LITERAL;
 import static com.soberlemur.webp.internal.lossless.Histogram.RED;
+import static com.soberlemur.webp.internal.lossless.dsp.FastLog.LOG_2_PRECISION_BITS;
 import static com.soberlemur.webp.internal.lossless.dsp.FastLog.divRound;
 
 /**
@@ -616,6 +617,36 @@ final class HistogramClustering {
     }
 
     /**
+     * Merging 2..8 clusters to 1 omits the histogram_image sub-stream header (~33 bits for k=2, ~48+3*k bits for k>=3)
+     * and skips HistogramRemapStreaming(): evaluates the k-&gt;1 collapse against a conservative lower bound on the
+     * histogram_image header and tile bits, so that marginal small-cluster splits collapse to 1.
+     *
+     * @libwebp src/enc/histogram_enc.c part of VP8LGetHistoImageSymbols
+     */
+    private static void collapseSmallSplit(HistogramSet imageHisto, int cacheBits) {
+        final int k = imageHisto.size();
+        final long himgOverhead = (long) (k == 2 ? 33 : 48 + 3 * k) << LOG_2_PRECISION_BITS;
+        if (k == 2) {
+            if (histogramAddEval(imageHisto.histogram(1), imageHisto.histogram(0), imageHisto.histogram(0), himgOverhead)) {
+                imageHisto.removeHistogram(1);
+            }
+        } else {
+            final var merged = new Histogram(cacheBits);
+            long sumCost = imageHisto.histogram(0).bitCost();
+            merged.copyFrom(imageHisto.histogram(0));
+            for (int i = 1; i < k; ++i) {
+                sumCost += imageHisto.histogram(i).bitCost();
+                histogramAdd(imageHisto.histogram(i), merged, merged);
+            }
+            merged.computeCost();
+            if (Long.compareUnsigned(merged.bitCost(), sumCost + himgOverhead) < 0) {
+                imageHisto.histogram(0).copyFrom(merged);
+                imageHisto.size(1);
+            }
+        }
+    }
+
+    /**
      * Builds the histograms of the tiles, combines them and returns a compact copy of the surviving clusters.
      *
      * @libwebp src/enc/histogram_enc.c part of VP8LGetHistoImageSymbols
@@ -644,6 +675,9 @@ final class HistogramClustering {
             if (histogramCombineStochastic(imageHisto, thresholdSize)) {
                 histogramCombineGreedy(imageHisto);
             }
+        }
+        if (imageHisto.size() >= 2 && imageHisto.size() <= 8) {
+            collapseSmallSplit(imageHisto, cacheBits);
         }
         // Compact surviving clusters and release the full tile set before remapping.
         final int outSize = imageHisto.size();

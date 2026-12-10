@@ -22,7 +22,7 @@
 # <output-dir>/reference.properties. Re-running is cheap: nothing is rebuilt when the stamp matches.
 set -euo pipefail
 
-readonly COMMIT=940c869211dd8d93ab593df546db75f47dfb86b3
+readonly COMMIT=c0eab7b9f5780f12027f2a1770b3136f862623cb
 readonly CMAKE_VERSION=3.31.6
 readonly LIBWEBP_URL=https://github.com/webmproject/libwebp.git
 # libpng v1.6.43
