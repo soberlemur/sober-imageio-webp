@@ -112,6 +112,11 @@ class WebPMetadataTest {
                 .isInstanceOf(IIOInvalidTreeException.class).hasMessageContaining("byte[]");
         assertThat(metadata.icc()).isEqualTo(ICC);
         assertThat(metadata.xmp()).isEqualTo(XMP);
+        assertThatThrownBy(() -> metadata.setFromTree(WebPMetadata.NATIVE_FORMAT_NAME, root(node("XMP", XMP), node("APP1", EXIF))))
+                .isInstanceOf(IIOInvalidTreeException.class).hasMessageContaining("APP1");
+        assertThat(metadata.icc()).isEqualTo(ICC);
+        assertThat(metadata.exif()).isEqualTo(EXIF);
+        assertThat(metadata.xmp()).isEqualTo(XMP);
     }
 
     @Test

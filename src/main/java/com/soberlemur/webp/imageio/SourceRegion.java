@@ -53,8 +53,8 @@ record SourceRegion(int x, int y, int width, int height, int xPeriod, int yPerio
         }
         var xPeriod = param.getSourceXSubsampling();
         var yPeriod = param.getSourceYSubsampling();
-        return new SourceRegion(region.x, region.y, (region.width + xPeriod - 1) / xPeriod, (region.height + yPeriod - 1) / yPeriod,
-                xPeriod, yPeriod);
+        // the first pixel and one every period after it, without the overflow of rounding up near Integer.MAX_VALUE
+        return new SourceRegion(region.x, region.y, 1 + (region.width - 1) / xPeriod, 1 + (region.height - 1) / yPeriod, xPeriod, yPeriod);
     }
 
     /**
@@ -62,12 +62,5 @@ record SourceRegion(int x, int y, int width, int height, int xPeriod, int yPerio
      */
     int sourceSpan() {
         return (width - 1) * xPeriod + 1;
-    }
-
-    /**
-     * @return the source pixels the region reads, from the first selected pixel to the last
-     */
-    Rectangle sourceBounds() {
-        return new Rectangle(x, y, sourceSpan(), (height - 1) * yPeriod + 1);
     }
 }

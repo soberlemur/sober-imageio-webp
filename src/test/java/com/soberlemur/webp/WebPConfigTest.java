@@ -18,10 +18,14 @@
  */
 package com.soberlemur.webp;
 
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.Arrays;
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.junit.jupiter.params.provider.EnumSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -106,13 +110,20 @@ class WebPConfigTest {
         assertThatThrownBy(() -> WebPConfig.builder().pass(11).build()).hasMessageContaining("pass");
         assertThatThrownBy(() -> WebPConfig.builder().qmin(-1).build()).hasMessageContaining("qmin");
         assertThatThrownBy(() -> WebPConfig.builder().qmax(101).build()).hasMessageContaining("qmax");
-        assertThatThrownBy(() -> WebPConfig.builder().qmin(60).qmax(50).build()).hasMessageContaining("qmin");
+        assertThatThrownBy(() -> WebPConfig.builder().qmin(60).qmax(50).build()).hasMessage("Invalid qmin: 60 (greater than qmax 50)");
         assertThatThrownBy(() -> WebPConfig.builder().preprocessing(8).build()).hasMessageContaining("preprocessing");
         assertThatThrownBy(() -> WebPConfig.builder().partitions(4).build()).hasMessageContaining("partitions");
         assertThatThrownBy(() -> WebPConfig.builder().partitionLimit(101).build()).hasMessageContaining("partitionLimit");
         assertThatThrownBy(() -> WebPConfig.builder().alphaQuality(101).build()).hasMessageContaining("alphaQuality");
         assertThatThrownBy(() -> WebPConfig.builder().nearLossless(-1).build()).hasMessageContaining("nearLossless");
-        assertThatThrownBy(() -> WebPConfig.builder().imageHint(null).build()).isInstanceOf(NullPointerException.class);
+    }
+
+    @Test
+    void nullEnumsAreRejectedBySetters() {
+        var builder = WebPConfig.builder();
+        assertThatThrownBy(() -> builder.imageHint(null)).isInstanceOf(NullPointerException.class).hasMessage("imageHint");
+        assertThatThrownBy(() -> builder.filterType(null)).isInstanceOf(NullPointerException.class).hasMessage("filterType");
+        assertThatThrownBy(() -> builder.alphaFiltering(null)).isInstanceOf(NullPointerException.class).hasMessage("alphaFiltering");
     }
 
     @Test
@@ -139,11 +150,40 @@ class WebPConfigTest {
         assertThat(config.toString()).startsWith("WebPConfig[lossless=false, quality=60.0, ").endsWith("]");
     }
 
-    @ParameterizedTest
-    @EnumSource(WebPImageHint.class)
-    void toBuilderRoundTrips(WebPImageHint hint) {
-        var config = WebPConfig.preset(WebPPreset.PHOTO, 90f).toBuilder().imageHint(hint).lossless(true).exact(true).nearLossless(60)
-                .targetSize(1000).pass(6).qmin(10).qmax(90).alphaFiltering(AlphaFiltering.BEST).filterType(FilterType.SIMPLE).build();
+    @Test
+    void negativeZeroEqualsZero() {
+        var negative = WebPConfig.builder().quality(-0f).targetPsnr(-0f).build();
+        var positive = WebPConfig.builder().quality(0f).targetPsnr(0f).build();
+        assertThat(negative).isEqualTo(positive).hasSameHashCodeAs(positive);
+        assertThat(Float.floatToRawIntBits(negative.quality())).isZero();
+        assertThat(Float.floatToRawIntBits(negative.targetPsnr())).isZero();
+    }
+
+    /**
+     * Every field differs from the defaults, so one that toBuilder drops comes back with its default. The check of the
+     * accessors fails when a field is added without a value here.
+     */
+    @Test
+    void toBuilderKeepsEveryField() throws ReflectiveOperationException {
+        var config = WebPConfig.builder().lossless(true).quality(90).method(6).imageHint(WebPImageHint.PHOTO).targetSize(1000).targetPsnr(42)
+                .segments(2).snsStrength(80).filterStrength(30).filterSharpness(3).filterType(FilterType.SIMPLE).autofilter(true)
+                .alphaCompression(false).alphaFiltering(AlphaFiltering.NONE).alphaQuality(50).pass(6).preprocessing(4).partitions(3)
+                .partitionLimit(70).emulateJpegSize(true).lowMemory(true).nearLossless(60).exact(true).useSharpYuv(true).qmin(10).qmax(90)
+                .build();
+        var defaults = WebPConfig.defaults();
+        for (var accessor : accessors()) {
+            assertThat(accessor.invoke(config)).as(accessor.getName()).isNotEqualTo(accessor.invoke(defaults));
+        }
         assertThat(config.toBuilder().build()).isEqualTo(config);
+    }
+
+    /**
+     * @return the public instance methods without parameters that return a field
+     */
+    private static List<Method> accessors() {
+        return Arrays.stream(WebPConfig.class.getDeclaredMethods())
+                .filter(method -> Modifier.isPublic(method.getModifiers()) && !Modifier.isStatic(method.getModifiers()))
+                .filter(method -> method.getParameterCount() == 0 && !List.of("toBuilder", "hashCode", "toString").contains(method.getName()))
+                .toList();
     }
 }

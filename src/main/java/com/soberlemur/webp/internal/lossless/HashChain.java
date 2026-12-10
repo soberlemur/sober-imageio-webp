@@ -174,7 +174,9 @@ final class HashChain {
                 hashToFirstIndex[hashCode] = pos++;
                 argbComp = argbCompNext;
             }
-            progress.report(percentStart + percentRange * pos / (pixels - 2));
+            // C multiplies in int, which overflows when percent_range * pos exceeds 2^31 - 1, on the largest images:
+            // this port multiplies in long, so the percent stays in its range
+            progress.report(percentStart + (int) ((long) percentRange * pos / (pixels - 2)));
         }
         // Process the penultimate pixel.
         chain[pos] = hashToFirstIndex[pixPairHash64(argb[pos], argb[pos + 1])];
@@ -274,7 +276,8 @@ final class HashChain {
                 }
             }
             basePosition = extendLeft(argb, basePosition, bestLength, bestDistance);
-            progress.report(percentStart + Integer.divideUnsigned(percentRange * (pixels - 2 - basePosition), pixels - 2));
+            // C multiplies in uint32_t, which wraps as in fillChain: this port multiplies in long
+            progress.report(percentStart + (int) ((long) percentRange * (pixels - 2 - basePosition) / (pixels - 2)));
         }
         progress.report(percentStart + percentRange);
     }

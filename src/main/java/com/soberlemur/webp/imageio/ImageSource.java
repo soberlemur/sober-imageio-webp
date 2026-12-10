@@ -22,30 +22,36 @@ import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.awt.image.Raster;
 import java.awt.image.RenderedImage;
+import java.util.function.Function;
 
 import javax.imageio.IIOException;
 
 import com.soberlemur.webp.internal.picture.ArgbPicture;
 
 /**
- * The pixels to write: a raster and how to read its samples.
+ * The pixels to write: where their samples are and how to read them.
  *
- * @param raster the source samples
- * @param format how the samples become ARGB pixels
+ * @param rasters gives a raster holding at least the pixels of a rectangle
+ * @param bands   the number of bands of the rasters
+ * @param format  how the samples become ARGB pixels
  */
-record ImageSource(Raster raster, PixelFormat format) {
+record ImageSource(Function<Rectangle, Raster> rasters, int bands, PixelFormat format) {
+
+    // the most samples copied at once from an image that isn't a BufferedImage: at most 16 MB, with int samples
+    private static final int STRIP_SAMPLES = 1 << 22;
 
     /**
-     * @param region the pixels to read: an image that isn't a {@link BufferedImage} is copied, and only these pixels are
+     * A {@link BufferedImage} gives its raster without copy: the data buffer itself is never accessed, which would stop
+     * Java2D from accelerating the caller's image. Any other image is copied in strips of rows, so the copy of a large
+     * image never holds all its samples.
+     *
      * @throws IIOException when the image colour or sample model isn't supported
      */
-    static ImageSource of(RenderedImage image, SourceRegion region) throws IIOException {
+    static ImageSource of(RenderedImage image) throws IIOException {
         var format = PixelFormat.of(image.getColorModel(), image.getSampleModel()).orElseThrow(
                 () -> new IIOException("Unsupported image: " + PixelFormat.unsupportedReason(image.getColorModel(), image.getSampleModel())));
-        // a BufferedImage gives its raster without copy; the data buffer itself is never accessed, which would stop Java2D
-        // from accelerating the caller's image
-        var raster = image instanceof BufferedImage buffered ? buffered.getRaster() : image.getData(region.sourceBounds());
-        return new ImageSource(raster, format);
+        Function<Rectangle, Raster> rasters = image instanceof BufferedImage buffered ? rectangle -> buffered.getRaster() : image::getData;
+        return new ImageSource(rasters, image.getSampleModel().getNumBands(), format);
     }
 
     /**
@@ -63,7 +69,8 @@ record ImageSource(Raster raster, PixelFormat format) {
         var sampleModel = selected.getSampleModel();
         var format = PixelFormat.of(sampleModel)
                 .orElseThrow(() -> new IIOException("Unsupported raster: " + PixelFormat.unsupportedReason(null, sampleModel)));
-        return new ImageSource(selected, format);
+        var source = selected;
+        return new ImageSource(rectangle -> source, source.getNumBands(), format);
     }
 
     private static void requireBands(Raster raster, int[] bands) {
@@ -86,12 +93,26 @@ record ImageSource(Raster raster, PixelFormat format) {
      */
     ArgbPicture read(SourceRegion region) {
         var width = region.width();
-        var samples = new int[region.sourceSpan() * raster.getNumBands()];
+        var samples = new int[region.sourceSpan() * bands];
         var argb = new int[width * region.height()];
+        Raster strip = null;
         for (int row = 0; row < region.height(); row++) {
-            format.readRow(raster, region.x(), region.y() + row * region.yPeriod(), region.sourceSpan(), samples);
+            var y = region.y() + row * region.yPeriod();
+            if (strip == null || y >= strip.getMinY() + strip.getHeight()) {
+                strip = rasters.apply(new Rectangle(region.x(), y, region.sourceSpan(), stripHeight(region, row, samples.length)));
+            }
+            format.readRow(strip, region.x(), y, region.sourceSpan(), samples);
             format.toArgb(samples, region.xPeriod(), argb, row * width, width);
         }
         return new ArgbPicture(width, region.height(), argb, width);
+    }
+
+    /**
+     * @return the source rows of a strip starting at the written row {@code row}: from its source row to the last
+     * selected row that fits in {@link #STRIP_SAMPLES}, at least one row
+     */
+    private static int stripHeight(SourceRegion region, int row, int rowSamples) {
+        var selectedRows = Math.min(1 + (Math.max(1, STRIP_SAMPLES / rowSamples) - 1) / region.yPeriod(), region.height() - row);
+        return (selectedRows - 1) * region.yPeriod() + 1;
     }
 }

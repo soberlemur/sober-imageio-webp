@@ -58,6 +58,15 @@ class SourceRegionTest {
     }
 
     @Test
+    void theLargestSubsamplingSelectsTheFirstPixel() throws IIOException {
+        var param = new WebPWriteParam();
+        param.setSourceSubsampling(Integer.MAX_VALUE, Integer.MAX_VALUE, 0, 0);
+        var region = SourceRegion.of(BOUNDS, param);
+        assertThat(region).isEqualTo(new SourceRegion(0, 0, 1, 1, Integer.MAX_VALUE, Integer.MAX_VALUE));
+        assertThat(region.sourceSpan()).isEqualTo(1);
+    }
+
+    @Test
     void gridOffsetsMoveTheFirstPixel() throws IIOException {
         var param = new WebPWriteParam();
         param.setSourceSubsampling(3, 2, 1, 1);

@@ -104,6 +104,7 @@ src/enc/backward_references_enc.c MaxFindCopyLength
 src/enc/backward_references_enc.c VP8LBackwardRefsCursorAdd
 src/enc/backward_references_enc.c VP8LBackwardRefsInit
 src/enc/backward_references_enc.c VP8LClearBackwardRefs
+src/enc/backward_references_enc.c VP8LBackwardRefsClear
 src/enc/backward_references_enc.c BackwardRefsNewBlock
 src/enc/backward_references_enc.c VP8LDistanceToPlaneCode
 src/enc/backward_references_enc.c VP8LGetBackwardReferences

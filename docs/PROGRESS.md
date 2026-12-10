@@ -4,6 +4,40 @@ Reference: libwebp `c0eab7b9f5780f12027f2a1770b3136f862623cb`, built by `tools/r
 `-DWEBP_ENABLE_SIMD=OFF -O2 -ffp-contract=off` (gcc 13.3, glibc 2.39, cmake 3.31.6), run with glibc's portable libm
 variant (`GLIBC_TUNABLES=glibc.cpu.hwcaps=-AVX2,-FMA`).
 
+## Second review of phase 8 (2026-12-10)
+
+Three reviewers read the phase 8 changes again before the first release: the public API, the writer flow and the
+block-based backward references. Every finding was fixed; none changes the encoder's output.
+
+| Finding | Decision |
+|---|---|
+| `isCompressionLossless()` was true for near-lossless, whose output isn't lossless | fixed: true only with `nearLossless` 100 |
+| `WebPEncodingException` wasn't final and had no `serialVersionUID` | fixed |
+| A source subsampling close to `Integer.MAX_VALUE` overflowed the written size | fixed |
+| A param of another writer lost its destination offset and type in the copy, so their warnings never fired; its progressive mode and tiling weren't reported | fixed: the warnings read the caller's param, and report a progressive mode or tiling it asks for |
+| A compression type of another writer (`JPEG`, `Deflate`) failed the write with `IIOException`, a phase 8 choice | changed: encoded as `Lossy` with its quality, with a warning; `ImageWriter` says settings a writer doesn't support are ignored |
+| The abort request was cleared after the first warnings, so an abort from a warning listener was lost | fixed: cleared at the start of `write` |
+| `canEncodeImage(null)` threw `NullPointerException`, where `ImageWriterSpi` specifies `IllegalArgumentException` | fixed |
+| A null enum reached `build()`, whose Javadoc promises `IllegalArgumentException`; the qmin > qmax message didn't name qmax | fixed: the setters reject null with `NullPointerException`; the message names both |
+| `toBuilder()` repeated every field, and its test left 11 of the 26 at their defaults, so a field forgotten in 1.x would reset silently | fixed: the builder copies the values; the test sets every field and fails when an accessor has no value in it |
+| `-0.0` and `0.0` gave configurations that weren't equal | fixed: -0.0 becomes 0.0, which encodes the same |
+| Each block of backward references was allocated at full size, a sixteenth of the image: the pages C never writes cost nothing, but Java zeroes the whole array | fixed: the last block starts at 256 references and doubles up to the block size |
+| The crunch loop emptied the backward references where libwebp frees them (`VP8LBackwardRefsClear`) | fixed: `BackwardRefs.free()` |
+| The distance array of the trace-backwards pass was an `int[]`, a `uint16_t` array in C | fixed: `char[]` |
+| A `RenderedImage` that isn't a `BufferedImage` was copied whole, even with subsampling | fixed: copied in strips of the selected rows, at most 2^22 samples each |
+| `setFromTree` with an invalid tree removed every payload first, as `IIOMetadata`'s default does | fixed: an invalid tree changes nothing |
+| An empty ICC, EXIF or XMP payload is accepted | documented: it isn't written, as cwebp skips one |
+| `cloneFrom` and `swap` of backward references assume one block size | asserted |
+| The hash chain's progress overflows in C (an `int` and a `uint32_t` multiplication) when the percent range times the pixel count exceeds 2^31, on the largest images | fixed with a `long` multiplication, so the percent stays in its range; below that size the values are C's |
+
+Memory: the smallest heap for the lossless encode of the 9600×6000 photo (`-q 75 -m 4`, decoding with ImageIO
+included, steps of 32 MB, `MinimumHeap`) goes from 1,568 MB before these fixes to 1,472 MB, against cwebp's peak of
+1,148 MB. The growing blocks, the references freed between crunch configurations and the 16-bit distance array account
+for it together; they weren't measured one by one.
+
+Results: 2,616 tests in the default build and 4,050 in the live profile (one skipped, the corpus test, as before), all
+passing with the output unchanged.
+
 ## Sync with libwebp main (2026-12-10)
 
 The upstream commits after `940c8692` that touch ported files, ported one commit each in upstream order (DESIGN §8.7):

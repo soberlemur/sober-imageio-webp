@@ -29,7 +29,7 @@ import org.w3c.dom.Node;
  * The image metadata {@link WebPImageWriter} writes: an ICC profile, an EXIF payload and an XMP payload, each optional,
  * stored in the ICCP, EXIF and XMP chunks. The payloads are written as given, without validation, as cwebp writes the
  * payloads it reads from its input file: the EXIF payload is TIFF data (starting with {@code II} or {@code MM}), the XMP
- * payload is the UTF-8 XMP packet.
+ * payload is the UTF-8 XMP packet. An empty payload is not written, as cwebp skips one.
  * <p>
  * In the native format, {@value #NATIVE_FORMAT_NAME}, the root element has the optional children {@value #ICCP},
  * {@value #EXIF} and {@value #XMP}, each an {@link IIOMetadataNode} with the payload as a {@code byte[]} user object. The
@@ -147,9 +147,24 @@ public final class WebPMetadata extends IIOMetadata {
                 default -> throw new IIOInvalidTreeException("Unknown element " + child.getNodeName(), child);
             }
         }
-        icc = merged.icc;
-        exif = merged.exif;
-        xmp = merged.xmp;
+        setPayloads(merged);
+    }
+
+    /**
+     * Replaces the payloads with those of the children of {@code root}. An invalid tree changes nothing, where the
+     * default implementation would remove every payload first.
+     */
+    @Override
+    public void setFromTree(String formatName, Node root) throws IIOInvalidTreeException {
+        var replacement = new WebPMetadata();
+        replacement.mergeTree(formatName, root);
+        setPayloads(replacement);
+    }
+
+    private void setPayloads(WebPMetadata other) {
+        icc = other.icc;
+        exif = other.exif;
+        xmp = other.xmp;
     }
 
     private static byte[] payload(Node node) throws IIOInvalidTreeException {

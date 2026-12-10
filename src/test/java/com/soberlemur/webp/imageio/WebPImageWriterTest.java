@@ -230,6 +230,22 @@ class WebPImageWriterTest {
     }
 
     @Test
+    void abortFromAWarningListenerWritesNothing() throws IOException {
+        writer.addIIOWriteWarningListener((source, imageIndex, warning) -> writer.abort());
+        var events = new Events(writer, null);
+        writer.addIIOWriteProgressListener(events);
+        assertThat(write(ImageKind.INT_ARGB.create(WIDTH, HEIGHT, 3), param(LOSSLESS.toBuilder().targetSize(1000).build()))).isEmpty();
+        assertThat(events.names).containsExactly("started", "aborted");
+    }
+
+    @Test
+    void anAbortBeforeTheWriteIsCleared() throws IOException {
+        var image = ImageKind.INT_ARGB.create(WIDTH, HEIGHT, 3);
+        writer.abort();
+        assertThat(write(image, param(LOSSLESS))).isEqualTo(encode(LOSSLESS, WIDTH, HEIGHT, ReferenceArgb.of(image)));
+    }
+
+    @Test
     void writerCanBeReusedAfterAnAbort() throws IOException {
         var image = ImageKind.INT_ARGB.create(WIDTH, HEIGHT, 3);
         var events = new Events(writer, "started");
@@ -330,6 +346,47 @@ class WebPImageWriterTest {
         assertThat(warnings).containsExactly("Stream metadata ignored: WebP has none", "Thumbnails ignored: WebP has none", "Destination type ignored",
                 "Destination offset ignored", "Source bands ignored: they apply to Raster input only");
         assertThat(out.toByteArray()).isEqualTo(write(image, param(LOSSLESS)));
+    }
+
+    @Test
+    @DisplayName("What another writer's param sets and WebP can't use is reported, and its compression quality is kept")
+    void ignoredSettingsOfForeignParamsAreReported() throws IOException {
+        var image = ImageKind.INT_RGB.create(WIDTH, HEIGHT, 3);
+        var param = new ImageWriteParam(null) {
+            {
+                canWriteCompressed = true;
+                canWriteProgressive = true;
+                canWriteTiles = true;
+                compressionTypes = new String[] { "JPEG" };
+            }
+        };
+        param.setDestinationType(RGB);
+        param.setDestinationOffset(new Point(1, 2));
+        param.setProgressiveMode(ImageWriteParam.MODE_DEFAULT);
+        param.setTilingMode(ImageWriteParam.MODE_EXPLICIT);
+        param.setTiling(8, 8, 0, 0);
+        param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+        param.setCompressionType("JPEG");
+        param.setCompressionQuality(0.9f);
+        var file = write(image, param);
+        assertThat(warnings).containsExactly(
+                "Compression type 'JPEG' ignored, WebP has 'Lossy' and 'Lossless': encoding 'Lossy' with the compression quality",
+                "Destination type ignored", "Destination offset ignored", "Progressive mode ignored: WebP has none", "Tiling ignored: WebP has none");
+        assertThat(file).isEqualTo(write(image, param(WebPConfig.defaults().toBuilder().quality(90).build())));
+    }
+
+    @Test
+    void progressiveAndTilingLeftToTheMetadataAreNotReported() throws IOException {
+        var param = new ImageWriteParam(null) {
+            {
+                canWriteProgressive = true;
+                canWriteTiles = true;
+            }
+        };
+        param.setProgressiveMode(ImageWriteParam.MODE_COPY_FROM_METADATA);
+        param.setTilingMode(ImageWriteParam.MODE_COPY_FROM_METADATA);
+        write(ImageKind.INT_RGB.create(WIDTH, HEIGHT, 3), param);
+        assertThat(warnings).isEmpty();
     }
 
     @Test

@@ -69,13 +69,13 @@ final class CostManager {
     // Contains the GetLengthCost(cost_model, k).
     private final long[] costCache = new long[MAX_LENGTH];
     private final long[] costs;
-    private final int[] distArray;
+    private final char[] distArray;
     private final ArrayDeque<CostInterval> freeIntervals = new ArrayDeque<>();
 
     /**
      * @libwebp src/enc/backward_references_cost_enc.c CostManagerInit
      */
-    CostManager(int[] distArray, int pixCount, CostModel costModel) {
+    CostManager(char[] distArray, int pixCount, CostModel costModel) {
         final int costCacheSize = Math.min(pixCount, MAX_LENGTH);
         this.distArray = distArray;
         // Fill in the 'cost_cache'.
@@ -131,7 +131,7 @@ final class CostManager {
         final int k = i - position;
         if (costs[i] > cost) {
             costs[i] = cost;
-            distArray[i] = k + 1;
+            distArray[i] = (char) (k + 1);
         }
     }
 
@@ -257,7 +257,7 @@ final class CostManager {
                 final long costTmp = distanceCost + costCache[k];
                 if (costs[j] > costTmp) {
                     costs[j] = costTmp;
-                    distArray[j] = k + 1;
+                    distArray[j] = (char) (k + 1);
                 }
             }
         } else {

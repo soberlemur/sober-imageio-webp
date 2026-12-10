@@ -29,13 +29,16 @@ import java.awt.image.IndexColorModel;
 import java.awt.image.Raster;
 import java.awt.image.RenderedImage;
 import java.awt.image.WritableRaster;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.stream.IntStream;
 
 import javax.imageio.IIOException;
 
 import com.soberlemur.webp.testing.SplitMix64;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
@@ -56,7 +59,7 @@ class ImageSourceTest {
 
     static int[] read(RenderedImage image, WebPWriteParam param) throws IIOException {
         var region = SourceRegion.of(ImageSource.bounds(image), param);
-        return ImageSource.of(image, region).read(region).argb();
+        return ImageSource.of(image).read(region).argb();
     }
 
     static int[] read(Raster raster, int[] bands) throws IIOException {
@@ -100,6 +103,30 @@ class ImageSourceTest {
         assertThat(read(translated, param)).isEqualTo(expected);
     }
 
+    /**
+     * 1024 pixels of 4 bands make 4096 samples per row, so a strip of at most 2^22 samples holds 1024 source rows.
+     */
+    @ParameterizedTest
+    @CsvSource({ "1, 1024 1024 52", "3, 1024 1024 46", "1500, 1 1" })
+    void imagesAreCopiedInStripsOfRows(int yPeriod, String stripHeights) throws IIOException {
+        var image = ImageKind.INT_ARGB.create(1024, 2100, 7);
+        var requests = new ArrayList<Rectangle>();
+        var format = PixelFormat.of(image.getColorModel(), image.getSampleModel()).orElseThrow();
+        var source = new ImageSource(rectangle -> {
+            requests.add(rectangle);
+            return image.getData(rectangle);
+        }, 4, format);
+        var param = new WebPWriteParam();
+        param.setSourceSubsampling(1, yPeriod, 0, 0);
+        var region = SourceRegion.of(ImageSource.bounds(image), param);
+        var rows = IntStream.range(0, region.height()).map(row -> row * yPeriod).toArray();
+        var expected = select(ReferenceArgb.of(image), 1024, IntStream.range(0, 1024).toArray(), rows);
+        assertThat(source.read(region).argb()).isEqualTo(expected);
+        assertThat(requests).extracting(rectangle -> rectangle.height)
+                .containsExactlyElementsOf(Arrays.stream(stripHeights.split(" ")).map(Integer::valueOf).toList());
+        assertThat(requests).allSatisfy(rectangle -> assertThat(rectangle.width).isEqualTo(1024));
+    }
+
     @ParameterizedTest
     @ValueSource(ints = { 1, 2, 3, 4 })
     void rastersAreReadByTheirNumberOfBands(int bands) throws IIOException {
@@ -124,8 +151,7 @@ class ImageSourceTest {
         var colorModel = new ComponentColorModel(ColorSpace.getInstance(ColorSpace.CS_CIEXYZ), false, false, Transparency.OPAQUE,
                 DataBuffer.TYPE_BYTE);
         var image = new BufferedImage(colorModel, colorModel.createCompatibleWritableRaster(2, 2), false, null);
-        var region = SourceRegion.of(ImageSource.bounds(image), new WebPWriteParam());
-        assertThatThrownBy(() -> ImageSource.of(image, region)).isInstanceOf(IIOException.class)
+        assertThatThrownBy(() -> ImageSource.of(image)).isInstanceOf(IIOException.class)
                 .hasMessage("Unsupported image: a colour space that is neither RGB nor gray (ColorSpace type %d)", ColorSpace.TYPE_XYZ);
         var raster = Raster.createInterleavedRaster(DataBuffer.TYPE_BYTE, 2, 2, 5, null);
         assertThatThrownBy(() -> ImageSource.of(raster, null)).isInstanceOf(IIOException.class)

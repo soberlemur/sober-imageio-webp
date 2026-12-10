@@ -96,7 +96,9 @@ change a computed value (§3.8).
   1. the paged `VP8TBuffer` becomes one growable array;
   2. the block-linked `VP8LBackwardRefs` keeps its blocks, rounded up to a power of two so that an index finds its
      block with a shift; its free list becomes the blocks past the size (phase 8, which measured the earlier growable
-     `long[]` at 320 MB more heap);
+     `long[]` at 320 MB more heap). C allocates each block at full size, but the operating system provides only the
+     pages C writes, while Java zeroes a whole array: so the last block starts at 256 references and doubles up to the
+     block size (second review of phase 8);
   3. the `CostManager` free list becomes index-based;
   4. growable byte buffers follow libwebp's growth policy, but their capacity is capped at the largest Java array.
      Only capacity changes, never content or size.
@@ -344,16 +346,20 @@ Left out, with reasons:
 - **cwebp's `-size`/`-psnr` rule (decided).** cwebp sets `pass = 6` when a target size or PSNR is given and
   `pass == 1` (`examples/cwebp.c:1037-1038`). `effectiveConfig()` applies the same rule, because the ImageIO layer is
   documented as "behaves like cwebp". `WebPConfig` stays pure libwebp.
-- A plain `ImageWriteParam` is adapted with `WebPWriteParam.from(param)`, which copies mode, type, quality, region and
-  subsampling.
+- A plain `ImageWriteParam` is adapted with `WebPWriteParam.from(param, warnings)`, which copies mode, type, quality,
+  region, subsampling and source bands. A compression type other than `"Lossy"` and `"Lossless"` (a JPEG writer's
+  `"JPEG"`, for example) is encoded as `"Lossy"` with its quality, with a warning: `ImageWriter` says settings a writer
+  doesn't support are ignored, and generic conversion code passes the source format's param (decided 2026-12-10;
+  phase 8 had made it an `IIOException`).
 
 ### 5.3 `WebPImageWriterSpi` and `WebPImageWriter`
 
 - **SPI:** format names `webp`, `WebP`, `WEBP`; suffix `webp`; MIME type `image/webp`; output type
   `ImageOutputStream`. `canEncodeImage` asks the converter whether it supports the ColorModel and SampleModel.
 - **`canWriteRasters()` returns true.** Source region and subsampling are honoured inside the converter.
-  `sourceBands` is honoured only for `Raster` input. Destination offset and type are ignored, and the Javadoc says so.
-  No tiling, no progressive mode.
+  `sourceBands` is honoured only for `Raster` input. Destination offset and type are ignored with a warning, as are the
+  progressive mode and tiling a foreign param asks for (`MODE_DEFAULT` or `MODE_EXPLICIT`).
+- **`canEncodeImage(null)`** throws `IllegalArgumentException`, as `ImageWriterSpi` specifies.
 - **Metadata (phase 5):**
   - `WebPMetadata` holds the three payloads cwebp copies: ICC profile, EXIF, XMP. Its native format,
     `com_soberlemur_webp_image_1.0`, has a root with optional `ICCP`, `EXIF` and `XMP` children, each with a `byte[]` user
@@ -387,8 +393,9 @@ Left out, with reasons:
   abort or error leaves nothing written. The stream is neither flushed nor closed, so the caller can still seek back
   before the WebP data, for example to patch a header of its own.
 - **Progress and abort:**
-  - `clearAbortRequest()`, then `processImageStarted(0)`. An abort requested from `imageStarted` stops there, before
-    any pixel is converted.
+  - `clearAbortRequest()` first, before any warning, so an abort from a warning listener holds; then
+    `processImageStarted(0)`. An abort requested from a warning or from `imageStarted` stops there, before any pixel is
+    converted.
   - The progress hook calls `processImageProgress(percent)` and returns `!abortRequested()`.
   - `USER_ABORT` leads to `processWriteAborted()` and a normal return with nothing written.
   - The alpha encoder's inner lossless pass gets no hook, as in C, where it uses a fresh picture.
@@ -419,7 +426,7 @@ and for 16-bit images. Rows are read with `Raster.getDataElements`/`getPixels`/`
 | Any other RGB colour space (ICC RGB such as Adobe RGB or Display P3, CS_LINEAR_RGB), or a gray one | **Samples passed through unchanged**, with no colour conversion; gray is replicated as above. This is what libwebp and every cwebp reader do: no colour management, and the ICC profile goes into an ICCP chunk only when passed as metadata (§5.3), as cwebp's default `-metadata none` drops it |
 | Colour spaces that aren't RGB or gray (CMYK, YCbCr, Lab, XYZ, HSV, …) and float/double samples | **Rejected**: `canEncodeImage` returns false, and `write` throws `IIOException`. libwebp can't take these, and cwebp has no single behaviour for them (its JPEG reader fails on CMYK, libtiff converts naively). The caller converts first |
 | `Raster` without a ColorModel | 1 band = gray, 2 = gray+alpha, 3 = RGB, 4 = RGBA (non-premultiplied). Integer samples ≤ 16 bits, otherwise `IIOException` |
-| `RenderedImage` that isn't a `BufferedImage` | `getData()` (one copy of the whole image) plus its ColorModel, then the same dispatch |
+| `RenderedImage` that isn't a `BufferedImage` | `getData(Rectangle)` in strips of the selected rows, at most 2^22 samples each, plus its ColorModel, then the same dispatch |
 
 Sample scaling:
 

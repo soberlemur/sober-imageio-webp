@@ -53,6 +53,9 @@ public final class WebPImageWriterSpi extends ImageWriterSpi {
      */
     @Override
     public boolean canEncodeImage(ImageTypeSpecifier type) {
+        if (type == null) {
+            throw new IllegalArgumentException("type == null");
+        }
         return PixelFormat.of(type.getColorModel(), type.getSampleModel()).isPresent();
     }
 

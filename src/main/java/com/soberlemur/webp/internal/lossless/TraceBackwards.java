@@ -31,7 +31,7 @@ final class TraceBackwards {
      * @libwebp src/enc/backward_references_cost_enc.c AddSingleLiteralWithCostModel
      */
     private static void addSingleLiteralWithCostModel(int[] argb, ColorCache hashers, CostModel costModel, int idx,
-            boolean useColorCache, long prevCost, long[] cost, int[] distArray) {
+            boolean useColorCache, long prevCost, long[] cost, char[] distArray) {
         long costVal = prevCost;
         final int color = argb[idx];
         final int ix = useColorCache ? hashers.contains(color) : -1;
@@ -54,7 +54,7 @@ final class TraceBackwards {
      * @libwebp src/enc/backward_references_cost_enc.c BackwardReferencesHashChainDistanceOnly
      */
     static void hashChainDistanceOnly(int xsize, int ysize, int[] argb, int cacheBits, HashChain hashChain, BackwardRefs refs,
-            int[] distArray) {
+            char[] distArray) {
         final int pixCount = xsize * ysize;
         final boolean useColorCache = cacheBits > 0;
         final var costModel = new CostModel(cacheBits);
@@ -140,11 +140,11 @@ final class TraceBackwards {
      * @return the index where the chosen path starts; it ends at the end of the array
      * @libwebp src/enc/backward_references_cost_enc.c TraceBackwards
      */
-    static int traceBackwards(int[] distArray, int distArraySize) {
+    static int traceBackwards(char[] distArray, int distArraySize) {
         int path = distArraySize;
         int cur = distArraySize - 1;
         while (cur >= 0) {
-            final int k = distArray[cur];
+            final char k = distArray[cur];
             --path;
             distArray[path] = k;
             cur -= k;
@@ -155,7 +155,7 @@ final class TraceBackwards {
     /**
      * @libwebp src/enc/backward_references_cost_enc.c BackwardReferencesHashChainFollowChosenPath
      */
-    static void hashChainFollowChosenPath(int[] argb, int cacheBits, int[] chosenPath, int chosenPathStart, int chosenPathEnd,
+    static void hashChainFollowChosenPath(int[] argb, int cacheBits, char[] chosenPath, int chosenPathStart, int chosenPathEnd,
             HashChain hashChain, BackwardRefs refs) {
         final boolean useColorCache = cacheBits > 0;
         final ColorCache hashers = useColorCache ? new ColorCache(cacheBits) : null;
@@ -194,7 +194,7 @@ final class TraceBackwards {
     static void backwardReferencesTraceBackwards(int xsize, int ysize, int[] argb, int cacheBits, HashChain hashChain,
             BackwardRefs refsSrc, BackwardRefs refsDst) {
         final int distArraySize = xsize * ysize;
-        final var distArray = new int[distArraySize];
+        final var distArray = new char[distArraySize];
         hashChainDistanceOnly(xsize, ysize, argb, cacheBits, hashChain, refsSrc, distArray);
         final int chosenPathStart = traceBackwards(distArray, distArraySize);
         hashChainFollowChosenPath(argb, cacheBits, distArray, chosenPathStart, distArraySize, hashChain, refsDst);

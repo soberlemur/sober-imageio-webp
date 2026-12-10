@@ -19,10 +19,12 @@
 package com.soberlemur.webp.imageio;
 
 import java.awt.Rectangle;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 import java.util.stream.IntStream;
 
-import javax.imageio.IIOException;
 import javax.imageio.ImageWriteParam;
 
 import com.soberlemur.webp.WebPConfig;
@@ -41,6 +43,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class WebPWriteParamTest {
+
+    private static final Consumer<String> NO_WARNING = warning -> {
+        throw new AssertionError("Unexpected warning: " + warning);
+    };
 
     private static WebPWriteParam explicit(String type, float quality) {
         var param = new WebPWriteParam();
@@ -72,6 +78,13 @@ class WebPWriteParamTest {
         param.config(WebPConfig.defaults().toBuilder().method(6).exact(true).build());
         assertThat(param.isCompressionLossless()).isTrue();
         assertThat(param.effectiveConfig()).isEqualTo(WebPConfig.defaults().toBuilder().lossless(true).quality(30).method(6).exact(true).build());
+    }
+
+    @Test
+    void nearLosslessIsNotLossless() {
+        var param = explicit(LOSSLESS, 0.3f);
+        param.config(WebPConfig.defaults().toBuilder().nearLossless(60).build());
+        assertThat(param.isCompressionLossless()).isFalse();
     }
 
     @Test
@@ -142,18 +155,18 @@ class WebPWriteParamTest {
     }
 
     @Test
-    void fromKeepsAWebPWriteParam() throws IIOException {
+    void fromKeepsAWebPWriteParam() {
         var param = new WebPWriteParam();
-        assertThat(WebPWriteParam.from(param)).isSameAs(param);
+        assertThat(WebPWriteParam.from(param, NO_WARNING)).isSameAs(param);
     }
 
     @Test
-    void fromCopiesRegionSubsamplingAndBands() throws IIOException {
+    void fromCopiesRegionSubsamplingAndBands() {
         var param = new ImageWriteParam(Locale.ITALY);
         param.setSourceRegion(new Rectangle(1, 2, 30, 40));
         param.setSourceSubsampling(3, 2, 1, 1);
         param.setSourceBands(new int[] { 2, 1, 0 });
-        var copy = WebPWriteParam.from(param);
+        var copy = WebPWriteParam.from(param, NO_WARNING);
         assertThat(copy.getLocale()).isEqualTo(Locale.ITALY);
         assertThat(copy.getSourceRegion()).isEqualTo(new Rectangle(1, 2, 30, 40));
         assertThat(copy.getSourceXSubsampling()).isEqualTo(3);
@@ -165,39 +178,52 @@ class WebPWriteParamTest {
     }
 
     @Test
-    void fromCopiesTheCompressionSettings() throws IIOException {
+    void fromCopiesTheCompressionSettings() {
         var param = compressingParam(LOSSLESS, "Other");
         param.setCompressionMode(MODE_EXPLICIT);
         param.setCompressionType(LOSSLESS);
         param.setCompressionQuality(0.4f);
-        assertThat(WebPWriteParam.from(param).effectiveConfig())
+        assertThat(WebPWriteParam.from(param, NO_WARNING).effectiveConfig())
                 .isEqualTo(WebPConfig.defaults().toBuilder().lossless(true).quality(40).build());
     }
 
     @Test
-    void fromCopiesTheQualityOfAParamWithoutTypes() throws IIOException {
+    void fromCopiesTheQualityOfAParamWithoutTypes() {
         var param = compressingParam((String[]) null);
         param.setCompressionMode(MODE_EXPLICIT);
         param.setCompressionQuality(0.6f);
-        assertThat(WebPWriteParam.from(param).effectiveConfig()).isEqualTo(WebPConfig.defaults().toBuilder().quality(60).build());
+        assertThat(WebPWriteParam.from(param, NO_WARNING).effectiveConfig()).isEqualTo(WebPConfig.defaults().toBuilder().quality(60).build());
     }
 
     @Test
-    void fromKeepsTheDefaultsWhenNoTypeIsSet() throws IIOException {
+    void fromKeepsTheModeOfAParamLeftToItsDefaults() {
+        var param = compressingParam(LOSSLESS);
+        param.setCompressionMode(MODE_DEFAULT);
+        var copy = WebPWriteParam.from(param, NO_WARNING);
+        assertThat(copy.getCompressionMode()).isEqualTo(MODE_DEFAULT);
+        assertThat(copy.effectiveConfig()).isEqualTo(WebPConfig.defaults());
+    }
+
+    @Test
+    void fromKeepsTheDefaultsWhenNoTypeIsSet() {
         var param = compressingParam(LOSSLESS);
         param.setCompressionMode(MODE_EXPLICIT);
-        var copy = WebPWriteParam.from(param);
+        var copy = WebPWriteParam.from(param, NO_WARNING);
         assertThat(copy.getCompressionMode()).isEqualTo(MODE_EXPLICIT);
         assertThat(copy.effectiveConfig()).isEqualTo(WebPConfig.defaults());
     }
 
     @Test
-    void fromRejectsUnknownCompressionTypes() {
-        var param = compressingParam("Other");
+    void fromEncodesOtherCompressionTypesAsLossyWithTheirQuality() {
+        var param = compressingParam("JPEG");
         param.setCompressionMode(MODE_EXPLICIT);
-        param.setCompressionType("Other");
-        assertThatThrownBy(() -> WebPWriteParam.from(param)).isInstanceOf(IIOException.class)
-                .hasMessage("Unsupported compression type 'Other', WebP has 'Lossy' and 'Lossless'");
+        param.setCompressionType("JPEG");
+        param.setCompressionQuality(0.9f);
+        List<String> warnings = new ArrayList<>();
+        var copy = WebPWriteParam.from(param, warnings::add);
+        assertThat(copy.getCompressionType()).isEqualTo(LOSSY);
+        assertThat(copy.effectiveConfig()).isEqualTo(WebPConfig.defaults().toBuilder().quality(90).build());
+        assertThat(warnings).containsExactly("Compression type 'JPEG' ignored, WebP has 'Lossy' and 'Lossless': encoding 'Lossy' with the compression quality");
     }
 
     /**

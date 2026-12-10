@@ -46,6 +46,7 @@ import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 class WebPImageWriterSpiTest {
@@ -120,5 +121,10 @@ class WebPImageWriterSpiTest {
         assertThat(spi.canEncodeImage(new ImageTypeSpecifier(xyz, xyz.createCompatibleSampleModel(1, 1)))).isFalse();
         assertThat(spi.canEncodeImage(new ImageTypeSpecifier(floats, floats.createCompatibleSampleModel(1, 1)))).isFalse();
         assertThat(spi.canEncodeImage(ImageTypeSpecifier.createFromBufferedImageType(BufferedImage.TYPE_INT_ARGB))).isTrue();
+    }
+
+    @Test
+    void aNullTypeIsAnIllegalArgument() {
+        assertThatThrownBy(() -> spi.canEncodeImage((ImageTypeSpecifier) null)).isInstanceOf(IllegalArgumentException.class);
     }
 }

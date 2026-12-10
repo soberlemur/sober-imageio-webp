@@ -19,13 +19,17 @@
 package com.soberlemur.webp;
 
 import java.io.IOException;
+import java.io.Serial;
 
 import static java.util.Objects.requireNonNull;
 
 /**
  * Thrown where libwebp's encoder reports an error through {@code WebPEncodingSetError}.
  */
-public class WebPEncodingException extends IOException {
+public final class WebPEncodingException extends IOException {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     private final WebPEncodingError error;
 

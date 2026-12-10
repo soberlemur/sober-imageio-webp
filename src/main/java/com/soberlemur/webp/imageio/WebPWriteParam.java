@@ -16,8 +16,8 @@ package com.soberlemur.webp.imageio;
 
 import java.math.BigDecimal;
 import java.util.Locale;
+import java.util.function.Consumer;
 
-import javax.imageio.IIOException;
 import javax.imageio.ImageWriteParam;
 
 import com.soberlemur.webp.WebPConfig;
@@ -74,23 +74,23 @@ public final class WebPWriteParam extends ImageWriteParam {
     }
 
     /**
+     * @param warnings receives a warning when a compression type other than {@link #LOSSY} and {@link #LOSSLESS} is
+     *                 replaced by {@link #LOSSY}
      * @return the given param if it is a {@link WebPWriteParam}, otherwise a new one with its source region, subsampling,
      * source bands and compression settings
-     * @throws IIOException if the param is in {@link #MODE_EXPLICIT} with a compression type other than {@link #LOSSY} and
-     *                      {@link #LOSSLESS}
      */
-    static WebPWriteParam from(ImageWriteParam param) throws IIOException {
-        return param instanceof WebPWriteParam webp ? webp : copyOf(param);
+    static WebPWriteParam from(ImageWriteParam param, Consumer<String> warnings) {
+        return param instanceof WebPWriteParam webp ? webp : copyOf(param, warnings);
     }
 
-    private static WebPWriteParam copyOf(ImageWriteParam param) throws IIOException {
+    private static WebPWriteParam copyOf(ImageWriteParam param, Consumer<String> warnings) {
         var result = new WebPWriteParam(param.getLocale());
         result.setSourceRegion(param.getSourceRegion());
         result.setSourceSubsampling(param.getSourceXSubsampling(), param.getSourceYSubsampling(), param.getSubsamplingXOffset(),
                 param.getSubsamplingYOffset());
         result.setSourceBands(param.getSourceBands());
         if (param.canWriteCompressed()) {
-            result.copyCompression(param);
+            result.copyCompression(param, warnings);
         }
         return result;
     }
@@ -99,22 +99,29 @@ public final class WebPWriteParam extends ImageWriteParam {
      * A param without compression types keeps the default type; one with types but no type set has no readable quality,
      * so it keeps the default type and quality.
      */
-    private void copyCompression(ImageWriteParam param) throws IIOException {
+    private void copyCompression(ImageWriteParam param, Consumer<String> warnings) {
         setCompressionMode(param.getCompressionMode());
         if (param.getCompressionMode() == MODE_EXPLICIT) {
             var type = param.getCompressionTypes() == null ? compressionType : param.getCompressionType();
             if (type != null) {
-                requireCompressionType(type);
-                setCompressionType(type);
+                setCompressionType(webpCompressionType(type, warnings));
                 setCompressionQuality(param.getCompressionQuality());
             }
         }
     }
 
-    private static void requireCompressionType(String type) throws IIOException {
+    /**
+     * @return {@code type} if it is a WebP compression type, otherwise {@link #LOSSY}, whose quality is the closest to
+     * the quality of other formats (a JPEG quality, for example)
+     */
+    private String webpCompressionType(String type, Consumer<String> warnings) {
+        var result = type;
         if (!LOSSY.equals(type) && !LOSSLESS.equals(type)) {
-            throw new IIOException("Unsupported compression type '%s', WebP has '%s' and '%s'".formatted(type, LOSSY, LOSSLESS));
+            warnings.accept("Compression type '%s' ignored, WebP has '%s' and '%s': encoding '%s' with the compression quality".formatted(type,
+                    LOSSY, LOSSLESS, LOSSY));
+            result = LOSSY;
         }
+        return result;
     }
 
     /**
@@ -175,8 +182,12 @@ public final class WebPWriteParam extends ImageWriteParam {
         compressionQuality = DEFAULT_COMPRESSION_QUALITY;
     }
 
+    /**
+     * @return true if the compression type is {@link #LOSSLESS} and the base configuration doesn't ask for near-lossless
+     * encoding, whose output isn't lossless
+     */
     @Override
     public boolean isCompressionLossless() {
-        return super.isCompressionLossless() && LOSSLESS.equals(compressionType);
+        return super.isCompressionLossless() && LOSSLESS.equals(compressionType) && config.nearLossless() == 100;
     }
 }

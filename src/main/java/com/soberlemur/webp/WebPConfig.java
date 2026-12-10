@@ -43,7 +43,7 @@ public final class WebPConfig {
 
     /**
      * The values of a configuration. The constructor validates them, with negated conditions so that NaN is rejected
-     * too.
+     * too, and turns -0.0 into 0.0, which encodes the same but would make equal configurations unequal.
      *
      * @throws IllegalArgumentException naming the first invalid field
      * @libwebp src/enc/config_enc.c WebPValidateConfig
@@ -53,9 +53,6 @@ public final class WebPConfig {
                           AlphaFiltering alphaFiltering, int alphaQuality, int pass, int preprocessing, int partitions, int partitionLimit,
                           boolean emulateJpegSize, boolean lowMemory, int nearLossless, boolean exact, boolean useSharpYuv, int qmin, int qmax) {
         Values {
-            requireNonNull(imageHint, "imageHint");
-            requireNonNull(filterType, "filterType");
-            requireNonNull(alphaFiltering, "alphaFiltering");
             require(quality >= 0 && quality <= 100, "quality", quality);
             require(targetSize >= 0, "targetSize", targetSize);
             require(targetPsnr >= 0, "targetPsnr", targetPsnr);
@@ -67,12 +64,14 @@ public final class WebPConfig {
             require(pass >= 1 && pass <= 10, "pass", pass);
             require(qmin >= 0, "qmin", qmin);
             require(qmax <= 100, "qmax", qmax);
-            require(qmin <= qmax, "qmin", qmin);
+            require(qmin <= qmax, "qmin", qmin + " (greater than qmax " + qmax + ")");
             require(preprocessing >= 0 && preprocessing <= 7, "preprocessing", preprocessing);
             require(partitions >= 0 && partitions <= 3, "partitions", partitions);
             require(partitionLimit >= 0 && partitionLimit <= 100, "partitionLimit", partitionLimit);
             require(alphaQuality >= 0 && alphaQuality <= 100, "alphaQuality", alphaQuality);
             require(nearLossless >= 0 && nearLossless <= 100, "nearLossless", nearLossless);
+            quality += 0f;
+            targetPsnr += 0f;
         }
     }
 
@@ -143,14 +142,7 @@ public final class WebPConfig {
      * @return a builder initialized with the values of this configuration
      */
     public Builder toBuilder() {
-        final var v = values;
-        return new Builder().lossless(v.lossless()).quality(v.quality()).method(v.method()).imageHint(v.imageHint())
-                .targetSize(v.targetSize()).targetPsnr(v.targetPsnr()).segments(v.segments()).snsStrength(v.snsStrength())
-                .filterStrength(v.filterStrength()).filterSharpness(v.filterSharpness()).filterType(v.filterType())
-                .autofilter(v.autofilter()).alphaCompression(v.alphaCompression()).alphaFiltering(v.alphaFiltering())
-                .alphaQuality(v.alphaQuality()).pass(v.pass()).preprocessing(v.preprocessing()).partitions(v.partitions())
-                .partitionLimit(v.partitionLimit()).emulateJpegSize(v.emulateJpegSize()).lowMemory(v.lowMemory())
-                .nearLossless(v.nearLossless()).exact(v.exact()).useSharpYuv(v.useSharpYuv()).qmin(v.qmin()).qmax(v.qmax());
+        return new Builder(values);
     }
 
     /**
@@ -393,6 +385,35 @@ public final class WebPConfig {
             // created by WebPConfig
         }
 
+        private Builder(Values v) {
+            lossless = v.lossless();
+            quality = v.quality();
+            method = v.method();
+            imageHint = v.imageHint();
+            targetSize = v.targetSize();
+            targetPsnr = v.targetPsnr();
+            segments = v.segments();
+            snsStrength = v.snsStrength();
+            filterStrength = v.filterStrength();
+            filterSharpness = v.filterSharpness();
+            filterType = v.filterType();
+            autofilter = v.autofilter();
+            alphaCompression = v.alphaCompression();
+            alphaFiltering = v.alphaFiltering();
+            alphaQuality = v.alphaQuality();
+            pass = v.pass();
+            preprocessing = v.preprocessing();
+            partitions = v.partitions();
+            partitionLimit = v.partitionLimit();
+            emulateJpegSize = v.emulateJpegSize();
+            lowMemory = v.lowMemory();
+            nearLossless = v.nearLossless();
+            exact = v.exact();
+            useSharpYuv = v.useSharpYuv();
+            qmin = v.qmin();
+            qmax = v.qmax();
+        }
+
         /**
          * @return the validated configuration
          * @throws IllegalArgumentException naming the first invalid field
@@ -421,9 +442,12 @@ public final class WebPConfig {
             return this;
         }
 
-        /** @return this builder, see {@link WebPConfig#imageHint()} */
+        /**
+         * @return this builder, see {@link WebPConfig#imageHint()}
+         * @throws NullPointerException if {@code imageHint} is null
+         */
         public Builder imageHint(WebPImageHint imageHint) {
-            this.imageHint = imageHint;
+            this.imageHint = requireNonNull(imageHint, "imageHint");
             return this;
         }
 
@@ -463,9 +487,12 @@ public final class WebPConfig {
             return this;
         }
 
-        /** @return this builder, see {@link WebPConfig#filterType()} */
+        /**
+         * @return this builder, see {@link WebPConfig#filterType()}
+         * @throws NullPointerException if {@code filterType} is null
+         */
         public Builder filterType(FilterType filterType) {
-            this.filterType = filterType;
+            this.filterType = requireNonNull(filterType, "filterType");
             return this;
         }
 
@@ -481,9 +508,12 @@ public final class WebPConfig {
             return this;
         }
 
-        /** @return this builder, see {@link WebPConfig#alphaFiltering()} */
+        /**
+         * @return this builder, see {@link WebPConfig#alphaFiltering()}
+         * @throws NullPointerException if {@code alphaFiltering} is null
+         */
         public Builder alphaFiltering(AlphaFiltering alphaFiltering) {
-            this.alphaFiltering = alphaFiltering;
+            this.alphaFiltering = requireNonNull(alphaFiltering, "alphaFiltering");
             return this;
         }
 

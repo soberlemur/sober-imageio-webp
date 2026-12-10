@@ -43,12 +43,14 @@ import static com.soberlemur.webp.internal.encode.WebPEncoder.WEBP_MAX_DIMENSION
 
 /**
  * Writes one image as a WebP file, encoded like cwebp encodes the same pixels. The settings come from a
- * {@link WebPWriteParam}; any other {@link ImageWriteParam} is converted with {@link WebPWriteParam#from}.
+ * {@link WebPWriteParam}; of any other {@link ImageWriteParam}, the writer reads the source region, subsampling, source
+ * bands and compression settings, and encodes a compression type other than WebP's as {@link WebPWriteParam#LOSSY} with
+ * its compression quality.
  * <ul>
  * <li>Input: any {@link java.awt.image.RenderedImage} or {@link java.awt.image.Raster} with RGB or gray samples of up
  * to 16 bits, indexed or not, with or without (premultiplied) alpha. Samples are not colour managed.</li>
  * <li>The source region and subsampling are applied. Source bands are applied to {@code Raster} input only. The
- * destination offset and type are ignored.</li>
+ * destination offset and type, progressive mode and tiling are ignored.</li>
  * <li>What the writer ignores, and what cwebp warns about (an additional metadata marker, a profile libpng rejects,
  * options lossless encoding ignores), is reported to the {@link javax.imageio.event.IIOWriteWarningListener}s, with
  * cwebp's wording where it has one.</li>
@@ -128,6 +130,8 @@ public final class WebPImageWriter extends ImageWriter {
         if (image == null) {
             throw new IllegalArgumentException("image == null");
         }
+        // before any warning, whose listener may abort
+        clearAbortRequest();
         var webpParam = webpParam(param);
         var config = webpParam.effectiveConfig();
         var metadata = imageMetadata(image.getMetadata());
@@ -135,13 +139,13 @@ public final class WebPImageWriter extends ImageWriter {
         var region = SourceRegion.of(bounds, webpParam);
         requireEncodableSize(region);
         var source = image.hasRaster() ? ImageSource.of(image.getRaster(), webpParam.getSourceBands())
-                : ImageSource.of(image.getRenderedImage(), region);
-        warnIgnoredInputs(streamMetadata, image, webpParam);
+                : ImageSource.of(image.getRenderedImage());
+        warnIgnoredInputs(streamMetadata, image);
+        warnIgnoredParams(param == null ? webpParam : param, image.hasRaster());
         warnIgnoredLosslessOptions(config);
-        clearAbortRequest();
         processImageStarted(0);
         var writer = new MemoryWriter();
-        // a listener may abort from imageStarted, or from another thread while the pixels are converted
+        // a listener may abort from a warning or imageStarted, or from another thread while the pixels are converted
         var picture = abortRequested() ? null : source.read(region);
         var completed = picture != null && !abortRequested() && encode(config, picture, writer);
         if (completed) {
@@ -164,7 +168,7 @@ public final class WebPImageWriter extends ImageWriter {
         if (param != null && param.canWriteCompressed() && param.getCompressionMode() == ImageWriteParam.MODE_DISABLED) {
             throw new IIOException("WebP images are always compressed, MODE_DISABLED is not supported");
         }
-        return param == null ? getDefaultWriteParam() : WebPWriteParam.from(param);
+        return param == null ? getDefaultWriteParam() : WebPWriteParam.from(param, this::warning);
     }
 
     /**
@@ -189,22 +193,42 @@ public final class WebPImageWriter extends ImageWriter {
         }
     }
 
-    private void warnIgnoredInputs(IIOMetadata streamMetadata, IIOImage image, ImageWriteParam param) {
+    private void warnIgnoredInputs(IIOMetadata streamMetadata, IIOImage image) {
         if (streamMetadata != null) {
             warning("Stream metadata ignored: WebP has none");
         }
         if (image.getNumThumbnails() > 0) {
             warning("Thumbnails ignored: WebP has none");
         }
+    }
+
+    /**
+     * @param param the caller's param, which may be another writer's
+     */
+    private void warnIgnoredParams(ImageWriteParam param, boolean rasterInput) {
         if (param.getDestinationType() != null) {
             warning("Destination type ignored");
         }
         if (param.getDestinationOffset().x != 0 || param.getDestinationOffset().y != 0) {
             warning("Destination offset ignored");
         }
-        if (!image.hasRaster() && param.getSourceBands() != null) {
+        if (!rasterInput && param.getSourceBands() != null) {
             warning("Source bands ignored: they apply to Raster input only");
         }
+        if (param.canWriteProgressive() && requested(param.getProgressiveMode())) {
+            warning("Progressive mode ignored: WebP has none");
+        }
+        if (param.canWriteTiles() && requested(param.getTilingMode())) {
+            warning("Tiling ignored: WebP has none");
+        }
+    }
+
+    /**
+     * @return true if a progressive or tiling mode asks for the feature, rather than leaving it to the metadata or
+     * disabling it
+     */
+    private static boolean requested(int mode) {
+        return mode == ImageWriteParam.MODE_DEFAULT || mode == ImageWriteParam.MODE_EXPLICIT;
     }
 
     /**

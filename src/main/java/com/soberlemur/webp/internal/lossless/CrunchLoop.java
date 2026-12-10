@@ -114,8 +114,8 @@ public final class CrunchLoop {
             }
             // Reset any parameter in the encoder that is set in the previous iteration.
             enc.cacheBits(0);
-            enc.refs()[0].clear();
-            enc.refs()[1].clear();
+            enc.refs()[0].free();
+            enc.refs()[1].free();
 
             // Apply near-lossless preprocessing.
             final boolean useNearLossless = (config.nearLossless() < 100) && !enc.usePalette() && !enc.usePredict();
