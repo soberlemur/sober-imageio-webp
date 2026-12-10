@@ -11,6 +11,7 @@ libwebp files and functions are ported).
 | Item | Value |
 |---|---|
 | Reference | libwebp `https://github.com/webmproject/libwebp.git`, commit **`940c869211dd8d93ab593df546db75f47dfb86b3`** (encoder 1.6.0). A local libwebp checkout is only read: every build happens outside it |
+| Following libwebp | master follows libwebp's main branch weekly; releases are pinned to the libwebp commit in Chrome stable (§8.7) |
 | Project | Maven, **Java 25**, JPMS module |
 | Coordinates (approved) | groupId `com.soberlemur`, artifactId `sober-imageio-webp` (not `imageio-webp`, which TwelveMonkeys uses), module and base package **`com.soberlemur.webp`** |
 | Licence | BSD-3-Clause, Sober Lemur S.r.l.; libwebp notices kept (LICENSING.md §2) |
@@ -623,6 +624,48 @@ directory. Each golden test names the cases it covers. Golden files are regenera
   - be within 1% of libwebp's size;
   - have a PSNR within 0.05 dB of libwebp's, computed in double with the same decoder for both files (TwelveMonkeys
     for goldens, dwebp in live runs).
+
+### 8.7 Following libwebp
+
+- **Policy:**
+  - master follows libwebp's main branch, synced every week;
+  - releases are pinned to a commit, like Chromium's: each time Chrome stable moves to a newer libwebp commit, a
+    release is cut at that commit. libwebp's own releases are rare (none between July 2025 and December 2026) and
+    Chromium doesn't use them;
+  - 1.0.0 is the one exception: it is released from master at its pin, which is ahead of Chrome stable's.
+- **Watching:** `tools/reference/upstream-diff.sh [target]` keeps its own clone of libwebp under
+  `~/.cache/imageio-webp/upstream` and reports:
+  - for master: the commits since the pin that touch the files listed in ENCODER_MAP.md, the functions they change
+    with the Java classes whose `@libwebp` tags name them, and changes to `COPYING`, `PATENTS` and `AUTHORS`;
+  - for releases: the libwebp commit in the current Chrome stable (from chromiumdash and the `DEPS` file at that
+    Chrome version's tag) and, when it is newer than the latest release's pin, where to cut the release branch.
+
+  It exits with 3 when either needs work. `.github/workflows/libwebp-upstream.yml` runs it every Monday, writes the
+  report to the job summary and fails in that case, so GitHub notifies the maintainer.
+- **Syncing master:**
+  1. Port each listed upstream commit as its own commit, in upstream order, citing it as `libwebp <8-digit hash>` in
+     the message: the release check finds branch points by that citation. Keep the 1:1 mapping (§3). The function
+     names in the report come from hunk headers, so read each commit's diff as well. A function the encoder starts to
+     need goes into ENCODER_MAP.md with its `@libwebp` tag. An upstream commit that doesn't apply to the port (SIMD,
+     threading, checks that can't fail in Java) gets no commit of its own and is noted in PROGRESS.md.
+  2. At the end of the sync, move the pin to the synced commit: `libwebp.commit` in `pom.xml` and `COMMIT` in
+     `tools/reference/build.sh` (the script refuses to run when they differ). `git grep <old commit>` finds the other
+     places that name it: README, DESIGN §1, ENCODER_MAP.md, PROGRESS.md, LICENSING.md and the licence URL in
+     `pom.xml`.
+  3. Run `tools/golden/regenerate.sh`. Every golden file that changes must be explained by a ported commit, and
+     `known-differences.tsv` is re-checked. The harness patch must still apply.
+  4. Run the live suite (`mvn verify -Plibwebp-live`) and the default build.
+  5. If libwebp's licence files changed, refresh `licenses/libwebp/`.
+  6. Record the ported commits in PROGRESS.md.
+- **Releasing:** when the report says a release is due, Chrome's commit X is behind master's pin.
+  1. Create a release branch from the commit the report names: the port of the newest upstream commit at or before
+     X that touches ported files (or the previous release tag, if there is none).
+  2. On that branch, move the pin to X, regenerate the goldens, and run the live suite and the default build.
+  3. Release from the branch. The CHANGELOG names the libwebp commit and the Chrome version that ships it, and says
+     whether the output changed. Master carries on unchanged.
+
+  The release writes the same bytes as cwebp built from X without SIMD. Chrome builds libwebp with SIMD, and that
+  build hasn't been compared, so no release claims to match Chrome's encoder.
 
 ## 9. Risks
 

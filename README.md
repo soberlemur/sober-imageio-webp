@@ -101,8 +101,10 @@ What to expect
 - Speed, single-threaded: lossy takes about 1.45 times cwebp's time, lossless 1.1 to 1.2 times
   ([docs/PROGRESS.md](docs/PROGRESS.md)).
 - Compatibility: 1.x releases keep the API of `com.soberlemur.webp` and `com.soberlemur.webp.imageio`.
-  `com.soberlemur.webp.internal` isn't exported. A release that moves to another libwebp commit can change the
-  output bytes, and its CHANGELOG entry says so.
+  `com.soberlemur.webp.internal` isn't exported.
+- Following libwebp: master follows libwebp's main branch every week. Releases are pinned to the libwebp commit that
+  Chrome stable ships, since libwebp itself rarely releases. A release can change the output bytes, and its CHANGELOG
+  entry says so.
 
 Building
 -----

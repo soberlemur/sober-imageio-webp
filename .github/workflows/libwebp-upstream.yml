@@ -1,0 +1,34 @@
+name: libwebp upstream
+
+on:
+  # reports what master must port from libwebp and whether Chrome stable's libwebp calls for a release, and fails when
+  # either needs work (docs/DESIGN.md §8.7)
+  schedule:
+    - cron: '0 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'libwebp revision to compare with'
+        required: false
+        default: 'main'
+
+permissions:
+  contents: read
+
+jobs:
+  upstream:
+    runs-on: ubuntu-latest
+    name: Following libwebp
+
+    steps:
+    - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+      with:
+        persist-credentials: false
+        # the release check reads the latest release tag and searches master's history
+        fetch-depth: 0
+    - name: Compare the pinned commit with libwebp
+      # bash, unlike the default shell, sets pipefail, so the script's exit status survives tee
+      shell: bash
+      env:
+        TARGET: ${{ inputs.target || 'main' }}
+      run: tools/reference/upstream-diff.sh "$TARGET" | tee -a "$GITHUB_STEP_SUMMARY"
