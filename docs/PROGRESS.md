@@ -11,6 +11,7 @@ The upstream commits after `940c8692` that touch ported files, ported one commit
 | libwebp | What it changes | In the port |
 |---|---|---|
 | `f5750d97` | `SharpYuvUpdateRGB_C` saturates to the int16 range instead of wrapping, on high-contrast input | ported in `SharpYuvDsp.updateRgb`; no golden changed |
+| `81fddbc0` | SIMD speed-ups; the C clamp moves into the new `SharpYuvClipS16` | ported as `SharpYuvDsp.clipS16`; the SIMD part doesn't apply |
 
 ## Phase 8: architect review (2026-12-09)
 

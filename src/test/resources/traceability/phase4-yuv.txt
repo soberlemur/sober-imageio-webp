@@ -76,6 +76,7 @@ sharpyuv/sharpyuv.c InterpolateTwoRows
 sharpyuv/sharpyuv.c ConvertWRGBToYUV
 
 sharpyuv/sharpyuv_dsp.h SharpYuvClip16
+sharpyuv/sharpyuv_dsp.h SharpYuvClipS16
 sharpyuv/sharpyuv_dsp.h SharpYuvRGBToGray
 sharpyuv/sharpyuv_dsp.h SharpYuvConvertComponent
 sharpyuv/sharpyuv_dsp.c SharpYuvUpdateY_C

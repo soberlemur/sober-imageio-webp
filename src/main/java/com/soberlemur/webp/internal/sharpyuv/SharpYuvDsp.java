@@ -39,6 +39,15 @@ final class SharpYuvDsp {
     }
 
     /**
+     * Clamps v to [-32768, 32767].
+     *
+     * @libwebp sharpyuv/sharpyuv_dsp.h SharpYuvClipS16
+     */
+    static short clipS16(int v) {
+        return (short) ((v < -32768) ? -32768 : (v > 32767) ? 32767 : v);
+    }
+
+    /**
      * (13933*r + 46871*g + 4732*b + 32768) &gt;&gt; 16, in exact int64 precision.
      *
      * @libwebp sharpyuv/sharpyuv_dsp.h SharpYuvRGBToGray
@@ -80,8 +89,7 @@ final class SharpYuvDsp {
     static void updateRgb(short[] ref, int refOff, short[] src, int srcOff, short[] dst, int dstOff, int len) {
         for (int i = 0; i < len; ++i) {
             final int diffUv = ref[refOff + i] - src[srcOff + i];
-            final int sum = dst[dstOff + i] + diffUv;
-            dst[dstOff + i] = (short) (sum < -32768 ? -32768 : (sum > 32767 ? 32767 : sum));
+            dst[dstOff + i] = clipS16(dst[dstOff + i] + diffUv);
         }
     }
 
