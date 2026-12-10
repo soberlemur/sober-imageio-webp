@@ -314,6 +314,14 @@ final class Histogram {
         return isUsed[index];
     }
 
+    /**
+     * @return whether none of the five populations is used, as for a tile whose pixels are all covered by copies that
+     *         start in earlier tiles
+     */
+    boolean isEmpty() {
+        return !isUsed[LITERAL] && !isUsed[RED] && !isUsed[BLUE] && !isUsed[ALPHA] && !isUsed[DISTANCE];
+    }
+
     void isUsed(int index, boolean used) {
         isUsed[index] = used;
     }

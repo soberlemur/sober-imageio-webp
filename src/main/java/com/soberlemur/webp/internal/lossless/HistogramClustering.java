@@ -24,7 +24,6 @@ import java.util.Arrays;
 
 import static com.soberlemur.webp.internal.lossless.Histogram.ALPHA;
 import static com.soberlemur.webp.internal.lossless.Histogram.BLUE;
-import static com.soberlemur.webp.internal.lossless.Histogram.DISTANCE;
 import static com.soberlemur.webp.internal.lossless.Histogram.LITERAL;
 import static com.soberlemur.webp.internal.lossless.Histogram.RED;
 import static com.soberlemur.webp.internal.lossless.dsp.FastLog.divRound;
@@ -79,27 +78,26 @@ final class HistogramClustering {
     }
 
     /**
-     * Copies the histograms and computes its bit_cost.
+     * Computes each tile histogram's bit_cost in-place and compacts non-empty tiles to the front while preserving tile
+     * order.
      *
-     * @libwebp src/enc/histogram_enc.c HistogramCopyAndAnalyze
+     * @libwebp src/enc/histogram_enc.c HistogramAnalyzeInPlace
      */
-    static void histogramCopyAndAnalyze(HistogramSet origHisto, HistogramSet imageHisto) {
-        imageHisto.size(0);
-        for (int i = 0; i < origHisto.maxSize(); ++i) {
-            final Histogram histo = origHisto.histogram(i);
+    static void histogramAnalyzeInPlace(HistogramSet imageHisto) {
+        int writeIdx = 0;
+        for (int i = 0; i < imageHisto.maxSize(); ++i) {
+            final Histogram histo = imageHisto.histogram(i);
             histo.computeCost();
             // Skip the histogram if it is completely empty, which can happen for tiles with no information (when they
-            // are skipped because of LZ77).
-            if (!histo.isUsed(LITERAL) && !histo.isUsed(RED) && !histo.isUsed(BLUE) && !histo.isUsed(ALPHA)
-                    && !histo.isUsed(DISTANCE)) {
-                // The first histogram is always used.
-                origHisto.histogram(i, null);
-            } else {
-                // Copy histograms from orig_histo[] to image_histo[].
-                imageHisto.histogram(imageHisto.size()).copyFrom(histo);
-                imageHisto.size(imageHisto.size() + 1);
+            // are skipped because of LZ77). The first histogram is always used.
+            if (!histo.isEmpty()) {
+                if (writeIdx != i) {
+                    imageHisto.swap(writeIdx, i);
+                }
+                ++writeIdx;
             }
         }
+        imageHisto.size(writeIdx);
     }
 
     /**
@@ -501,45 +499,72 @@ final class HistogramClustering {
     }
 
     /**
-     * Find the best 'out' histogram for each of the 'in' histograms. At call-time, 'out' contains the histograms of the
-     * clusters. Note: we assume that out[]->bit_cost is already up-to-date.
+     * Find the best cluster in 'clusters' for every tile by streaming 'refs' one tile row at a time, writing cluster
+     * assignments to 'symbols' and recomputing the final histograms in 'out'. Note: we assume that
+     * clusters->histograms[]->bit_cost is already up-to-date.
      *
-     * @libwebp src/enc/histogram_enc.c HistogramRemap
+     * @libwebp src/enc/histogram_enc.c HistogramRemapStreaming
      */
-    static void histogramRemap(HistogramSet in, HistogramSet out, int[] symbols) {
-        final int inSize = out.maxSize();
-        final int outSize = out.size();
-        if (outSize > 1) {
-            final var combo = new HistogramCost.CombinedCost();
-            for (int i = 0; i < inSize; ++i) {
-                final Histogram inHisto = in.histogram(i);
-                if (inHisto == null) {
-                    // Arbitrarily set to the previous value if unused to help future LZ77.
-                    symbols[i] = symbols[i - 1];
-                } else {
-                    int bestOut = 0;
-                    long bestBits = HistogramCost.WEBP_INT64_MAX;
-                    for (int k = 0; k < outSize; ++k) {
-                        if (histogramAddThresh(out.histogram(k), inHisto, bestBits, combo)) {
-                            bestBits = combo.cost() - out.histogram(k).bitCost();
-                            bestOut = k;
-                        }
+    static void histogramRemapStreaming(int xsize, int histogramBits, int histoXsize, int histoYsize, int cacheBits, BackwardRefs refs,
+            HistogramSet clusters, HistogramSet out, int[] symbols) {
+        final var rowHistos = new HistogramSet(histoXsize, cacheBits);
+        final var combo = new HistogramCost.CombinedCost();
+        int x = 0;
+        int y = 0;
+        int c = 0;
+        out.clear();
+        out.size(clusters.size());
+        for (int ty = 0; ty < histoYsize; ++ty) {
+            final int yEnd = (ty + 1) << histogramBits;
+            if (c < refs.size() && y < yEnd) {
+                rowHistos.clear();
+                while (c < refs.size() && y < yEnd) {
+                    while (c < refs.size() && x < xsize) {
+                        final long v = refs.get(c);
+                        rowHistos.histogram(x >> histogramBits).addSinglePixOrCopy(v, false, 0);
+                        x += PixOrCopy.length(v);
+                        ++c;
                     }
-                    symbols[i] = bestOut;
+                    while (x >= xsize) {
+                        x -= xsize;
+                        ++y;
+                    }
+                }
+                for (int tx = 0; tx < histoXsize; ++tx) {
+                    remapTile(ty * histoXsize + tx, rowHistos.histogram(tx), clusters, out, symbols, combo);
+                }
+            } else {
+                for (int tx = 0; tx < histoXsize; ++tx) {
+                    final int i = ty * histoXsize + tx;
+                    symbols[i] = symbols[i - 1];
                 }
             }
-        } else {
-            Arrays.fill(symbols, 0, inSize, 0);
         }
-        // Recompute each out based on raw and symbols.
-        out.clear();
-        out.size(outSize);
-        for (int i = 0; i < inSize; ++i) {
-            final Histogram inHisto = in.histogram(i);
-            if (inHisto != null) {
-                final int idx = symbols[i];
-                histogramAdd(inHisto, out.histogram(idx), out.histogram(idx));
+    }
+
+    /**
+     * Assigns tile 'i', of histogram 'h', to its best cluster and adds 'h' to that cluster's histogram in 'out'.
+     *
+     * @libwebp src/enc/histogram_enc.c part of HistogramRemapStreaming
+     */
+    private static void remapTile(int i, Histogram h, HistogramSet clusters, HistogramSet out, int[] symbols,
+            HistogramCost.CombinedCost combo) {
+        h.computeCost();
+        if (h.isEmpty()) {
+            // Arbitrarily set to the previous value if unused to help future LZ77. Tile 0 always contains pixel (0, 0)
+            // and is never empty.
+            symbols[i] = symbols[i - 1];
+        } else {
+            int bestOut = 0;
+            long bestBits = HistogramCost.WEBP_INT64_MAX;
+            for (int k = 0; k < clusters.size(); ++k) {
+                if (histogramAddThresh(clusters.histogram(k), h, bestBits, combo)) {
+                    bestBits = combo.cost() - clusters.histogram(k).bitCost();
+                    bestOut = k;
+                }
             }
+            symbols[i] = bestOut;
+            histogramAdd(h, out.histogram(bestOut), out.histogram(bestOut));
         }
     }
 
@@ -569,27 +594,47 @@ final class HistogramClustering {
      * Builds the histogram image.
      *
      * @param histogramSymbols receives the cluster index of each tile
+     * @return the histograms of the clusters
      * @libwebp src/enc/histogram_enc.c VP8LGetHistoImageSymbols
      */
-    public static void histoImageSymbols(int xsize, int ysize, BackwardRefs refs, int quality, boolean lowEffort, int histogramBits,
-            int cacheBits, HistogramSet imageHisto, Histogram tmpHisto, int[] histogramSymbols, Progress progress, int percentRange)
-            throws WebPEncodingException {
+    public static HistogramSet histoImageSymbols(int xsize, int ysize, BackwardRefs refs, int quality, boolean lowEffort, int histogramBits,
+            int cacheBits, int[] histogramSymbols, Progress progress, int percentRange) throws WebPEncodingException {
         final int histoXsize = histogramBits != 0 ? subSampleSize(xsize, histogramBits) : 1;
         final int histoYsize = histogramBits != 0 ? subSampleSize(ysize, histogramBits) : 1;
         final int imageHistoRawSize = histoXsize * histoYsize;
-        final var origHisto = new HistogramSet(imageHistoRawSize, cacheBits);
+        // The full tile set is released when clusterTiles returns, before the remapped output set is allocated.
+        final HistogramSet clusters = clusterTiles(xsize, imageHistoRawSize, refs, quality, lowEffort, histogramBits, cacheBits);
+        HistogramSet outHisto = clusters;
+        if (clusters.size() == 1) {
+            Arrays.fill(histogramSymbols, 0, imageHistoRawSize, 0);
+        } else {
+            outHisto = new HistogramSet(clusters.size(), cacheBits);
+            histogramRemapStreaming(xsize, histogramBits, histoXsize, histoYsize, cacheBits, refs, clusters, outHisto, histogramSymbols);
+        }
+        progress.report(progress.percent() + percentRange);
+        return outHisto;
+    }
+
+    /**
+     * Builds the histograms of the tiles, combines them and returns a compact copy of the surviving clusters.
+     *
+     * @libwebp src/enc/histogram_enc.c part of VP8LGetHistoImageSymbols
+     */
+    private static HistogramSet clusterTiles(int xsize, int imageHistoRawSize, BackwardRefs refs, int quality, boolean lowEffort,
+            int histogramBits, int cacheBits) {
+        final var imageHisto = new HistogramSet(imageHistoRawSize, cacheBits);
         // Don't attempt linear bin-partition heuristic for histograms of small sizes (as bin_map will be very sparse) and
         // maximum quality q==100 (to preserve the compression gains at that level).
         final int entropyCombineNumBins = lowEffort ? NUM_PARTITIONS : BIN_SIZE;
-        // Construct the histograms from backward references.
-        histogramBuild(xsize, histogramBits, refs, origHisto);
-        histogramCopyAndAnalyze(origHisto, imageHisto);
+        // Construct the histograms directly into image_histo and analyze in-place.
+        histogramBuild(xsize, histogramBits, refs, imageHisto);
+        histogramAnalyzeInPlace(imageHisto);
         final boolean entropyCombine = (imageHisto.size() > entropyCombineNumBins * 2) && (quality < 100);
         if (entropyCombine) {
             final int combineCostFactor = combineCostFactor(imageHistoRawSize, quality);
             histogramAnalyzeEntropyBin(imageHisto, lowEffort);
             // Collapse histograms with similar entropy.
-            histogramCombineEntropyBin(imageHisto, tmpHisto, entropyCombineNumBins, combineCostFactor, lowEffort);
+            histogramCombineEntropyBin(imageHisto, new Histogram(cacheBits), entropyCombineNumBins, combineCostFactor, lowEffort);
         }
         // Don't combine the histograms using stochastic and greedy heuristics for low-effort compression mode.
         if (!lowEffort || !entropyCombine) {
@@ -600,8 +645,12 @@ final class HistogramClustering {
                 histogramCombineGreedy(imageHisto);
             }
         }
-        // Find the optimal map from original histograms to the final ones.
-        histogramRemap(origHisto, imageHisto, histogramSymbols);
-        progress.report(progress.percent() + percentRange);
+        // Compact surviving clusters and release the full tile set before remapping.
+        final int outSize = imageHisto.size();
+        final var outHisto = new HistogramSet(outSize, cacheBits);
+        for (int i = 0; i < outSize; ++i) {
+            outHisto.histogram(i).copyFrom(imageHisto.histogram(i));
+        }
+        return outHisto;
     }
 }

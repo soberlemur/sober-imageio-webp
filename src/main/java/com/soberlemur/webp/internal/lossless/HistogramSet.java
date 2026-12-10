@@ -69,6 +69,17 @@ final class HistogramSet {
         --size;
     }
 
+    /**
+     * Swaps the histograms at positions 'i' and 'j'.
+     *
+     * @libwebp src/enc/histogram_enc.c HistogramSwap
+     */
+    void swap(int i, int j) {
+        final Histogram tmp = histograms[i];
+        histograms[i] = histograms[j];
+        histograms[j] = tmp;
+    }
+
     public Histogram histogram(int i) {
         return histograms[i];
     }

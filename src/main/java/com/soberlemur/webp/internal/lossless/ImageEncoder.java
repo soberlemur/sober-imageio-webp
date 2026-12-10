@@ -207,13 +207,10 @@ final class ImageEncoder {
                 bw.reset(bwInit);
 
                 // Build histogram image and symbols from backward references.
-                final var histogramImage = new HistogramSet(histogramImageXysize, cacheBitsTmp);
-                final var tmpHisto = new Histogram(cacheBitsTmp);
-
                 iPercentRange = iRemainingPercent / 3;
                 iRemainingPercent -= iPercentRange;
-                HistogramClustering.histoImageSymbols(width, height, refsArray[iCache], quality, lowEffort, histogramBits, cacheBitsTmp,
-                        histogramImage, tmpHisto, histogramArgb, progress, iPercentRange);
+                final HistogramSet histogramImage = HistogramClustering.histoImageSymbols(width, height, refsArray[iCache], quality,
+                        lowEffort, histogramBits, cacheBitsTmp, histogramArgb, progress, iPercentRange);
                 // Create Huffman bit lengths and codes for each histogram image.
                 final HuffmanTreeCode[] huffmanCodes = HuffmanCodeWriter.huffBitLengthsAndCodes(histogramImage);
 

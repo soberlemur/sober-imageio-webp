@@ -13,6 +13,7 @@ The upstream commits after `940c8692` that touch ported files, ported one commit
 | `f5750d97` | `SharpYuvUpdateRGB_C` saturates to the int16 range instead of wrapping, on high-contrast input | ported in `SharpYuvDsp.updateRgb`; no golden changed |
 | `81fddbc0` | SIMD speed-ups; the C clamp moves into the new `SharpYuvClipS16` | ported as `SharpYuvDsp.clipS16`; the SIMD part doesn't apply |
 | `98c5cfc3` | `CheckStride` rejects an `INT_MIN` stride, which the decoder's `WebPFlipBuffer` can't negate | doesn't apply: `ArgbPicture` already rejects any stride below the width, and the port has no decoder |
+| `bf6d7ec6` | `VP8LGetHistoImageSymbols` builds the tile histograms in place and remaps the tiles one row at a time (`HistogramAnalyzeInPlace`, `HistogramRemapStreaming`), so the second full set of tile histograms is gone | ported in `HistogramClustering`; same output, as upstream says |
 
 ## Phase 8: architect review (2026-12-09)
 
