@@ -80,7 +80,8 @@ final class SharpYuvDsp {
     static void updateRgb(short[] ref, int refOff, short[] src, int srcOff, short[] dst, int dstOff, int len) {
         for (int i = 0; i < len; ++i) {
             final int diffUv = ref[refOff + i] - src[srcOff + i];
-            dst[dstOff + i] = (short) (dst[dstOff + i] + diffUv);
+            final int sum = dst[dstOff + i] + diffUv;
+            dst[dstOff + i] = (short) (sum < -32768 ? -32768 : (sum > 32767 ? 32767 : sum));
         }
     }
 

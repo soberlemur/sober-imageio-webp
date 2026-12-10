@@ -4,6 +4,14 @@ Reference: libwebp `940c869211dd8d93ab593df546db75f47dfb86b3`, built by `tools/r
 `-DWEBP_ENABLE_SIMD=OFF -O2 -ffp-contract=off` (gcc 13.3, glibc 2.39, cmake 3.31.6), run with glibc's portable libm
 variant (`GLIBC_TUNABLES=glibc.cpu.hwcaps=-AVX2,-FMA`).
 
+## Sync with libwebp main (2026-12-10)
+
+The upstream commits after `940c8692` that touch ported files, ported one commit each in upstream order (DESIGN §8.7):
+
+| libwebp | What it changes | In the port |
+|---|---|---|
+| `f5750d97` | `SharpYuvUpdateRGB_C` saturates to the int16 range instead of wrapping, on high-contrast input | ported in `SharpYuvDsp.updateRgb`; no golden changed |
+
 ## Phase 8: architect review (2026-12-09)
 
 Three reviewers read the library before the first release: one for the public API and errors, one for the
