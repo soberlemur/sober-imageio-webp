@@ -107,8 +107,8 @@ What to expect
 - Compatibility: 1.x releases keep the API of `com.soberlemur.webp` and `com.soberlemur.webp.imageio`.
   `com.soberlemur.webp.internal` isn't exported.
 - Following libwebp: master follows libwebp's main branch every week. Releases are pinned to the libwebp commit that
-  Chrome stable ships, since libwebp itself rarely releases. A release can change the output bytes, and its CHANGELOG
-  entry says so.
+  Chrome stable ships, since libwebp itself rarely releases. A release can change the output bytes, and its release
+  notes on GitHub say so.
 
 How it was made
 -----

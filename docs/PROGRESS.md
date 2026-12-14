@@ -115,7 +115,7 @@ structure, one for the tests, build and documentation. Every finding, with its d
 | `KernelBenchmark` fed the kernels random coefficients, whose random signs made `quantizeBlock` look 5 times slower than C | fixed: both sides take the forward transforms of the blocks; new figures below |
 | The C times of `EncodeBenchmark` include process start and reading the PAM | measured and documented below |
 | Long test names | deferred: renaming hundreds of tests gains little |
-| README, DESIGN and PROGRESS had drifted, and named local paths and files outside the repository | fixed; README rewritten for 1.0, `CHANGELOG.md` added. DESIGN §10 and §12 stay as the record of how the port was built |
+| README, DESIGN and PROGRESS had drifted, and named local paths and files outside the repository | fixed; README rewritten for 1.0. DESIGN §10 and §12 stay as the record of how the port was built |
 
 ### Memory
 

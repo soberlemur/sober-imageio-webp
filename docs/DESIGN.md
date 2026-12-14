@@ -669,8 +669,8 @@ directory. Each golden test names the cases it covers. Golden files are regenera
   1. Create a release branch from the commit the report names: the port of the newest upstream commit at or before
      X that touches ported files (or the previous release tag, if there is none).
   2. On that branch, move the pin to X, regenerate the goldens, and run the live suite and the default build.
-  3. Release from the branch. The CHANGELOG names the libwebp commit and the Chrome version that ships it, and says
-     whether the output changed. Master carries on unchanged.
+  3. Release from the branch. The GitHub release notes name the libwebp commit and the Chrome version that ships it,
+     and say whether the output changed. Master carries on unchanged.
 
   The release writes the same bytes as cwebp built from X without SIMD. Chrome builds libwebp with SIMD, and that
   build hasn't been compared, so no release claims to match Chrome's encoder.
