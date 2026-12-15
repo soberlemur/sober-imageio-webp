@@ -15,6 +15,7 @@ The upstream commits after `c0eab7b9` that touch ported files, one commit each i
 | `ad9b7513` | `PickBestIntra4` skips a mode when its header cost and the cheapest possible residual already cost more than the best mode so far | ported in `ModeDecision`; same output, as upstream says: no golden changed, and 303 random live cases match the reference built from this commit. Speed not measured again |
 | `5beb026c` | Fixes the animation encoder, and `MKFOURCC` casts its arguments so that signed chars do not corrupt a tag | doesn't apply: animation isn't ported, and `RiffWriter` and `MetadataWriter` write the chunk names as ASCII bytes |
 | `94827721` | `-fbounds-safety` annotations on the parameters of two qsort comparators, `CompareHuffmanTrees` and `PaletteCompareColorsForQsort` | doesn't apply: C compiler annotations, the order is the same |
+| `a93e57f1` | Overflow and bounds checks in the image readers and writers of the command-line tools; in `tiffdec.c`, in the callbacks libtiff reads the file with | doesn't apply: the JDK's readers decode the input. The functions ported from `tiffdec.c` (`MultARGBRow`, `Unmult`, `GetScale`, `ExtractMetadataFromTIFF`) are unchanged |
 
 ## Second review of phase 8 (2026-12-10)
 
