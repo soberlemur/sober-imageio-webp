@@ -28,6 +28,7 @@ import static com.soberlemur.webp.internal.lossy.Reconstruction.reconstructIntra
 import static com.soberlemur.webp.internal.lossy.Reconstruction.reconstructUv;
 import static com.soberlemur.webp.internal.lossy.Reconstruction.scan;
 import static com.soberlemur.webp.internal.lossy.Reconstruction.uvModeOffset;
+import static com.soberlemur.webp.internal.lossy.Trellis.TYPE_I4_AC;
 import static com.soberlemur.webp.internal.lossy.Vp8Constants.MAX_COST;
 import static com.soberlemur.webp.internal.lossy.Vp8Constants.NUM_BMODES;
 import static com.soberlemur.webp.internal.lossy.Vp8Constants.NUM_PRED_MODES;
@@ -156,6 +157,19 @@ final class ModeDecision {
     }
 
     /**
+     * @return the cheapest possible residual rate of the sub-block {@code it.i4()}
+     * @libwebp src/enc/quant_enc.c part of PickBestIntra4
+     */
+    private static long minIntra4Rate(Vp8EncIterator it) {
+        final int ctx = it.topNz()[it.i4() & 3] + it.leftNz()[it.i4() >> 2];
+        final int p0 = it.enc().proba().coeffs()[Vp8EncProba.probaIndex(TYPE_I4_AC, 0, ctx)];
+        final int rZero = Costs.bitCost(0, p0);
+        // Non-zero blocks always pay VP8BitCost(1, p0) plus >= 256 fixed sign cost.
+        final int rNz = Costs.bitCost(1, p0) + 256;
+        return Math.min(rZero, rNz);
+    }
+
+    /**
      * Kept whole to mirror PickBestIntra4(): its steps share most of its locals.
      *
      * @return true to select intra4x4 over intra16x16
@@ -188,34 +202,37 @@ final class ModeDecision {
                 final int modeCosts = getCostModeI4(it, rd.modesI4());
                 int bestBlock = bestBlocks + scan(it.i4());
                 int tmpDst = it.yuvP() + I4TMP;  // scratch buffer.
+                final long minR = minIntra4Rate(it);
                 rdI4.initScore();
                 makeIntra4Preds(it);
                 for (int mode = 0; mode < NUM_BMODES; ++mode) {
-                    // Reconstruct
-                    rdTmp.nz(reconstructIntra4(it, tmpLevels, 0, src, tmpDst, mode) << it.i4());
-                    // Compute RD-score
-                    rdTmp.d(Distortion.sse4x4(mem, src, mem, tmpDst));
-                    rdTmp.sd((tlambda != 0) ? mult8b(tlambda, Distortion.tDisto4x4(mem, src, mem, tmpDst, K_WEIGHT_Y)) : 0);
                     rdTmp.h(modeCost(modeCosts, mode));
-                    // Add flatness penalty, to avoid flat area to be mispredicted by a complex mode.
-                    if (mode > 0 && QuantizeDsp.isFlat(tmpLevels, 0, kNumBlocks, FLATNESS_LIMIT_I4)) {
-                        rdTmp.r(FLATNESS_PENALTY * kNumBlocks);
-                    } else {
-                        rdTmp.r(0);
-                    }
-                    // early-out check
-                    rdTmp.setRdScore(lambda);
-                    if (bestMode < 0 || rdTmp.score() < rdI4.score()) {
-                        // finish computing score
-                        rdTmp.r(rdTmp.r() + ModeCosts.costLuma4(it, tmpLevels, 0));
+                    if ((rdTmp.h() + minR) * lambda < rdI4.score()) {
+                        // Reconstruct
+                        rdTmp.nz(reconstructIntra4(it, tmpLevels, 0, src, tmpDst, mode) << it.i4());
+                        // Compute RD-score
+                        rdTmp.d(Distortion.sse4x4(mem, src, mem, tmpDst));
+                        rdTmp.sd((tlambda != 0) ? mult8b(tlambda, Distortion.tDisto4x4(mem, src, mem, tmpDst, K_WEIGHT_Y)) : 0);
+                        // Add flatness penalty, to avoid flat area to be mispredicted by a complex mode.
+                        if (mode > 0 && QuantizeDsp.isFlat(tmpLevels, 0, kNumBlocks, FLATNESS_LIMIT_I4)) {
+                            rdTmp.r(FLATNESS_PENALTY * kNumBlocks);
+                        } else {
+                            rdTmp.r(0);
+                        }
+                        // early-out check
                         rdTmp.setRdScore(lambda);
                         if (bestMode < 0 || rdTmp.score() < rdI4.score()) {
-                            rdI4.copyScore(rdTmp);
-                            bestMode = mode;
-                            final int swap = tmpDst;
-                            tmpDst = bestBlock;
-                            bestBlock = swap;
-                            System.arraycopy(tmpLevels, 0, rdBest.yAcLevels(), 16 * it.i4(), 16);
+                            // finish computing score
+                            rdTmp.r(rdTmp.r() + ModeCosts.costLuma4(it, tmpLevels, 0));
+                            rdTmp.setRdScore(lambda);
+                            if (bestMode < 0 || rdTmp.score() < rdI4.score()) {
+                                rdI4.copyScore(rdTmp);
+                                bestMode = mode;
+                                final int swap = tmpDst;
+                                tmpDst = bestBlock;
+                                bestBlock = swap;
+                                System.arraycopy(tmpLevels, 0, rdBest.yAcLevels(), 16 * it.i4(), 16);
+                            }
                         }
                     }
                 }
