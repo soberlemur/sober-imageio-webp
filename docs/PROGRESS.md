@@ -16,6 +16,7 @@ The upstream commits after `c0eab7b9` that touch ported files, one commit each i
 | `5beb026c` | Fixes the animation encoder, and `MKFOURCC` casts its arguments so that signed chars do not corrupt a tag | doesn't apply: animation isn't ported, and `RiffWriter` and `MetadataWriter` write the chunk names as ASCII bytes |
 | `94827721` | `-fbounds-safety` annotations on the parameters of two qsort comparators, `CompareHuffmanTrees` and `PaletteCompareColorsForQsort` | doesn't apply: C compiler annotations, the order is the same |
 | `a93e57f1` | Overflow and bounds checks in the image readers and writers of the command-line tools; in `tiffdec.c`, in the callbacks libtiff reads the file with | doesn't apply: the JDK's readers decode the input. The functions ported from `tiffdec.c` (`MultARGBRow`, `Unmult`, `GetScale`, `ExtractMetadataFromTIFF`) are unchanged |
+| `b6521e8f` | `CheckMemoryBounds` moves from `picture_enc.c` to `utils.h`, next to the new `CheckPlaneBounds`, and rejects a negative stride that lands on NULL | doesn't apply: address checks that Java arrays make unnecessary. ENCODER_MAP.md follows the move |
 
 ## Second review of phase 8 (2026-12-10)
 

@@ -25,13 +25,13 @@ How to read the lists:
 | `src/webp/format_constants.h` | — | all constants (chunk sizes, `VP8L_*` bit widths, `NUM_*_CODES`, `MAX_PALETTE_SIZE`, `WEBP_MAX_DIMENSION`, `MAX_CHUNK_PAYLOAD`, flags) | |
 | `src/enc/config_enc.c` | 158 | **all**: `WebPConfigInitInternal` (defaults and presets), `WebPValidateConfig`, `WebPConfigLosslessPreset` (+ `kLosslessPresets`) | |
 | `src/enc/webp_enc.c` | 414 | `WebPEncode`, `WebPEncodingSetError`, `WebPReportProgress`, `MapConfigToTools`, `InitVP8Encoder`, `DeleteVP8Encoder`, `ResetSegmentHeader`, `ResetFilterHeader`, `ResetBoundaryPredictions`; optional: `GetPSNR`, `FinalizePSNR`, `StoreStats` (`WebPAuxStats`) | `WebPGetEncoderVersion` becomes a constant |
-| `src/enc/picture_enc.c` | 386 | the logic of `WebPPictureInitInternal`, `WebPValidatePicture`, `WebPPictureAlloc*`, `WebPPictureResetBuffers`, `WebPMemoryWriter*` | becomes the Java picture type and an in-memory output buffer; `DummyWriter`, `Encode` (the `WebPEncodeRGB*` wrappers) and `CheckMemoryBounds` aren't needed |
+| `src/enc/picture_enc.c` | 386 | the logic of `WebPPictureInitInternal`, `WebPValidatePicture`, `WebPPictureAlloc*`, `WebPPictureResetBuffers`, `WebPMemoryWriter*` | becomes the Java picture type and an in-memory output buffer; `DummyWriter` and `Encode` (the `WebPEncodeRGB*` wrappers) aren't needed |
 | `src/enc/picture_tools_enc.c` | 277 | `WebPReplaceTransparentPixels` (lossless, `!exact`), `WebPCleanupTransparentArea` + `IsTransparentARGBArea`, `Flatten`, `FlattenARGB`, `SmoothenBlock` (lossy, `!exact`) | `WebPBlendAlpha`/`MakeARGB32` are cwebp `-blend_alpha` only, so not ported |
 | `src/enc/picture_csp_enc.c` | 520 | `WebPPictureHasTransparency`, `CheckNonOpaque` (both paths) | the lossy part is in §2.1 |
 | `src/dsp/alpha_processing.c` | 506 | `HasAlpha8b_C`, `HasAlpha32b_C`, `AlphaReplace_C`, `DispatchAlphaToGreen_C` (alpha), `ExtractAlpha_C` (lossy import) | |
 | `imageio/tiffdec.c` | — | `MultARGBRow`, `Unmult`, `GetScale` | un-premultiplying `*_PRE` inputs, as cwebp does for TIFF associated alpha (DESIGN.md §6) |
 | `src/utils/utils.c` | — | `WebPCopyPlane` (alpha). `WebPGetColorPalette` moves to `palette.c`. Memory helpers become Java allocation | |
-| `src/utils/utils.h` | — | `BitsLog2Floor` (h), `BitsCtz` (h), `WebPMemToUint32` / `WebPUint32ToMem` (h; little-endian semantics) | |
+| `src/utils/utils.h` | — | `BitsLog2Floor` (h), `BitsCtz` (h), `WebPMemToUint32` / `WebPUint32ToMem` (h; little-endian semantics) | `CheckStride`, `CheckPlaneBounds` and `CheckMemoryBounds` aren't needed: Java arrays are bounds-checked |
 
 ## 1. Container: RIFF, VP8X and chunk writing
 
