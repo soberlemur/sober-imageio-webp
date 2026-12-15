@@ -25,7 +25,6 @@ import com.soberlemur.webp.internal.lossless.dsp.PrefixCodes;
 import static com.soberlemur.webp.internal.FormatConstants.CODE_LENGTH_CODES;
 import static com.soberlemur.webp.internal.FormatConstants.MIN_HUFFMAN_BITS;
 import static com.soberlemur.webp.internal.FormatConstants.NUM_LENGTH_CODES;
-import static com.soberlemur.webp.internal.lossless.BackwardReferences.K_LZ77_NONE;
 import static com.soberlemur.webp.internal.lossless.BackwardReferences.K_LZ77_RLE;
 import static com.soberlemur.webp.internal.lossless.BackwardReferences.K_LZ77_STANDARD;
 import static com.soberlemur.webp.internal.lossless.BackwardReferences.MAX_COLOR_CACHE_BITS;
@@ -38,7 +37,6 @@ import static com.soberlemur.webp.internal.lossless.HistogramClustering.subSampl
 final class ImageEncoder {
 
     private static final int[] LITERAL_ORDER = { 1, 2, 0, 3 };
-    private static final int[] K_CHANNEL_SHIFTS = { 8, 16, 0, 24 };
 
     /**
      * The outputs of EncodeImageInternal.
@@ -162,9 +160,6 @@ final class ImageEncoder {
     static Result encodeImageInternal(Vp8lBitWriter bw, int[] argb, HashChain hashChain, BackwardRefs[] refsArray, int width,
             int height, int quality, boolean lowEffort, CrunchConfig config, int cacheBitsIn, int histogramBitsIn,
             int initBytePosition, Progress progress, int percentRangeIn) throws WebPEncodingException {
-        if (config.subConfigs().size() == 1 && config.subConfigs().getFirst().lz77() == K_LZ77_NONE) {
-            return encodeOneColorImage(bw, argb[0], initBytePosition, progress, percentRangeIn);
-        }
         final int histogramImageXysize = subSampleSize(width, histogramBitsIn) * subSampleSize(height, histogramBitsIn);
         int remainingPercent = percentRangeIn;
         int percentStart = progress.percent();
@@ -273,32 +268,5 @@ final class ImageEncoder {
 
         progress.report(percentStart + remainingPercent);
         return result;
-    }
-
-    /**
-     * Fast path for 1-color images (all pixels equal argb[0], no LZ77): emit color_cache=0, histogram_image=0, 4
-     * single-symbol trees (G, R, B, A), and an empty distance tree, with 0 image data bits.
-     *
-     * @libwebp src/enc/vp8l_enc.c part of EncodeImageInternal
-     */
-    private static Result encodeOneColorImage(Vp8lBitWriter bw, int c, int initBytePosition, Progress progress, int remainingPercent)
-            throws WebPEncodingException {
-        bw.putBits(0, 1);  // No color cache.
-        bw.putBits(0, 1);  // No histogram image.
-        for (int ch = 0; ch < 4; ++ch) {
-            final int sym = (c >> K_CHANNEL_SHIFTS[ch]) & 0xff;
-            if (sym <= 1) {
-                bw.putBits(0x01 | (sym << 3), 4);
-            } else {
-                bw.putBits(0x05 | (sym << 3), 11);
-            }
-        }
-        bw.putBits(0x01, 4);  // Empty distance tree.
-        if (bw.error()) {
-            throw new WebPEncodingException(WebPEncodingError.OUT_OF_MEMORY);
-        }
-        final int hdrSize = bw.numBytes() - initBytePosition;
-        progress.report(progress.percent() + remainingPercent);
-        return new Result(0, hdrSize, 0);
     }
 }

@@ -37,8 +37,6 @@ final class BackwardReferences {
     public static final int K_LZ77_STANDARD = 1;
     public static final int K_LZ77_RLE = 2;
     public static final int K_LZ77_BOX = 4;
-    // With kLZ77None, LZ77 is not even tried. For now, this is only used for 1-color images.
-    public static final int K_LZ77_NONE = 8;
 
     // Minimum number of pixels for which it is cheaper to encode a distance + length instead of each pixel as a literal.
     private static final int MIN_LENGTH = 4;

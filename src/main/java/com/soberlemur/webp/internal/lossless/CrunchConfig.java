@@ -31,7 +31,7 @@ record CrunchConfig(int entropyIdx, int paletteSortingType, List<SubConfig> subC
     }
 
     /**
-     * @param lz77      the LZ77 types to try (kLZ77Standard, kLZ77RLE, kLZ77Box), or kLZ77None
+     * @param lz77      the LZ77 types to try (kLZ77Standard, kLZ77RLE, kLZ77Box)
      * @param doNoCache whether to also try without color cache
      * @libwebp src/enc/vp8l_enc.c CrunchSubConfig
      */

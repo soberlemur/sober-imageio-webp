@@ -11,6 +11,7 @@ The upstream commits after `c0eab7b9` that touch ported files, one commit each i
 | libwebp | What it changes | In the port |
 |---|---|---|
 | `5c32b345` | 1-colour images skip the analysis, LZ77 and clustering: `EncoderAnalyze` picks `kLZ77None`, and `EncodeImageInternal` writes the five Huffman headers directly, for smaller files | ported in `EncoderAnalysis` and `ImageEncoder`. The output changes for 1-colour images and constant alpha planes; checked against the reference built from this commit, where all the goldens match. TwelveMonkeys 3.15.3 fails with an `EOFException` on some of these files, which dwebp reads |
+| `5137a539` | Rolls `5c32b345` back | rolled back too; the output is that of `c0eab7b9` again |
 
 ## Second review of phase 8 (2026-12-10)
 
