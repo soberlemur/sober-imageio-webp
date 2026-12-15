@@ -642,8 +642,9 @@ directory. Each golden test names the cases it covers. Golden files are regenera
   - 1.0.0 is the one exception: it is released from master at its pin, which is ahead of Chrome stable's.
 - **Watching:** `tools/reference/upstream-diff.sh [target]` keeps its own clone of libwebp under
   `~/.cache/imageio-webp/upstream` and reports:
-  - for master: the commits since the pin that touch the files listed in ENCODER_MAP.md, the functions they change
-    with the Java classes whose `@libwebp` tags name them, and changes to `COPYING`, `PATENTS` and `AUTHORS`;
+  - for master: the commits since the pin that touch a ported file (listed in ENCODER_MAP.md or named by a `@libwebp`
+    tag), the functions they change with the Java classes whose tags name them, and changes to `COPYING`, `PATENTS`
+    and `AUTHORS`;
   - for releases: the libwebp commit in the current Chrome stable (from chromiumdash and the `DEPS` file at that
     Chrome version's tag) and, when it is newer than the latest release's pin, where to cut the release branch.
 

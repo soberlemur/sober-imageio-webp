@@ -5,9 +5,9 @@
 # Licensed under the BSD-3-Clause license in LICENSE.
 #
 # Reports what needs doing to follow libwebp (docs/DESIGN.md §8.7):
-#   - for master: the commits and C functions that changed since the pinned commit in the files listed in
-#     docs/ENCODER_MAP.md, the Java classes whose @libwebp tags name those functions, and changes to libwebp's
-#     licence files;
+#   - for master: the commits and C functions that changed since the pinned commit in the ported files (listed in
+#     docs/ENCODER_MAP.md or named by a @libwebp tag), the Java classes whose tags name those functions, and changes
+#     to libwebp's licence files;
 #   - for releases: the libwebp revision in Chrome stable and, when it is newer than the latest release's, the commit
 #     of this repository to cut the release branch from.
 #
@@ -67,10 +67,14 @@ pinned_commit() {
   echo "$pom"
 }
 
-# the C files and headers the port maps: every path in docs/ENCODER_MAP.md before its "Not ported" section
-mapped_files() {
-  sed '/^## [0-9]*\. Not ported/,$d' "$ROOT/docs/ENCODER_MAP.md" \
-    | grep -oE '`(src|sharpyuv)/[A-Za-z0-9_/]+\.[ch]`' | tr -d '`' | sort -u
+# the C files and headers the port maps: every path in docs/ENCODER_MAP.md before its "Not ported" section, and every
+# file a @libwebp tag names, since the map shortens some paths
+ported_files() {
+  {
+    sed '/^## [0-9]*\. Not ported/,$d' "$ROOT/docs/ENCODER_MAP.md" \
+      | grep -oE '`(src|sharpyuv)/[A-Za-z0-9_/]+\.[ch]`' | tr -d '`'
+    grep -rhoE '@libwebp +[a-z]+/[A-Za-z0-9_/]+\.[ch]' "$ROOT/src/main/java" | sed -E 's/^@libwebp +//'
+  } | sort -u
 }
 
 update_clone() {
@@ -231,8 +235,8 @@ main() {
   update_clone
   upstream cat-file -e "$PIN^{commit}" 2> /dev/null || die "the pinned commit $PIN is not in libwebp"
   TARGET_COMMIT=$(upstream rev-parse --verify --quiet "$TARGET^{commit}") || die "unknown libwebp revision: $TARGET"
-  mapfile -t FILES < <(mapped_files)
-  [[ ${#FILES[@]} -gt 0 ]] || die "no files found in docs/ENCODER_MAP.md"
+  mapfile -t FILES < <(ported_files)
+  [[ ${#FILES[@]} -gt 0 ]] || die "no ported files found in docs/ENCODER_MAP.md and src/main/java"
   STATUS=0
 
   echo "# Following libwebp"
@@ -242,7 +246,7 @@ main() {
   echo "- Pinned: $(describe "$PIN")"
   echo "- \`$TARGET\`: $(describe "$TARGET_COMMIT")," \
     "$(upstream rev-list --count "$PIN..$TARGET_COMMIT") commits after the pin"
-  echo "- Ported files watched: ${#FILES[@]} (docs/ENCODER_MAP.md)"
+  echo "- Ported files watched: ${#FILES[@]} (docs/ENCODER_MAP.md and the \`@libwebp\` tags)"
   echo
   report_commits
   report_functions
