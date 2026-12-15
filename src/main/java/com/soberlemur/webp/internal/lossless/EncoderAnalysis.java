@@ -27,6 +27,7 @@ import static com.soberlemur.webp.internal.FormatConstants.MAX_PALETTE_SIZE;
 import static com.soberlemur.webp.internal.FormatConstants.MIN_HUFFMAN_BITS;
 import static com.soberlemur.webp.internal.FormatConstants.NUM_HUFFMAN_BITS;
 import static com.soberlemur.webp.internal.lossless.BackwardReferences.K_LZ77_BOX;
+import static com.soberlemur.webp.internal.lossless.BackwardReferences.K_LZ77_NONE;
 import static com.soberlemur.webp.internal.lossless.BackwardReferences.K_LZ77_RLE;
 import static com.soberlemur.webp.internal.lossless.BackwardReferences.K_LZ77_STANDARD;
 import static com.soberlemur.webp.internal.lossless.HistogramClustering.subSampleSize;
@@ -37,6 +38,7 @@ import static com.soberlemur.webp.internal.lossless.PaletteSorter.K_MODIFIED_ZEN
 import static com.soberlemur.webp.internal.lossless.PaletteSorter.K_PALETTE_SORTING_NUM;
 import static com.soberlemur.webp.internal.lossless.PaletteSorter.K_SORTED_DEFAULT;
 import static com.soberlemur.webp.internal.lossless.PaletteSorter.K_UNUSED_PALETTE;
+import static com.soberlemur.webp.internal.lossless.PredictorTransform.MAX_TRANSFORM_BITS;
 import static com.soberlemur.webp.internal.lossless.dsp.FastLog.LOG_2_PRECISION_BITS;
 
 /**
@@ -364,6 +366,10 @@ final class EncoderAnalysis {
             enc.paletteSize(0);
         }
 
+        if (usePalette && enc.paletteSize() == 1) {
+            return oneColorConfig(enc);
+        }
+
         // Empirical bit sizes.
         enc.histoBits(histoBits(method, usePalette, pic.width(), pic.height()));
         final int transformBits = transformBits(method, enc.histoBits());
@@ -409,6 +415,23 @@ final class EncoderAnalysis {
             crunchConfigs.add(new CrunchConfig(choice.entropyIdx(), choice.paletteSortingType(), subConfigs));
         }
         return new Result(crunchConfigs, redAndBlueTransformedAlwaysZero);
+    }
+
+    /**
+     * Encode 1-color images directly as pure literals (kLZ77None): kSubGreen for gray with G > 1 (zeros out R and B to
+     * save 11 bits -> 30 bytes), and kDirect otherwise (28..32 bytes).
+     *
+     * @libwebp src/enc/vp8l_enc.c part of EncoderAnalyze
+     */
+    private static Result oneColorConfig(Vp8lEncoder enc) {
+        final int c = enc.paletteSorted()[0];
+        final int g = (c >> 8) & 0xff;
+        final boolean isGray = ((c >> 16) & 0xff) == g && (c & 0xff) == g && g > 1;
+        final var subConfig = new CrunchConfig.SubConfig(K_LZ77_NONE, false);
+        enc.histoBits(MAX_HUFFMAN_BITS);
+        enc.predictorTransformBits(MAX_TRANSFORM_BITS);
+        enc.crossColorTransformBits(MAX_TRANSFORM_BITS);
+        return new Result(List.of(new CrunchConfig(isGray ? K_SUB_GREEN : K_DIRECT, K_UNUSED_PALETTE, List.of(subConfig))), isGray);
     }
 
     /**

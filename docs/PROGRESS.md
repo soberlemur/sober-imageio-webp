@@ -4,6 +4,14 @@ Reference: libwebp `c0eab7b9f5780f12027f2a1770b3136f862623cb`, built by `tools/r
 `-DWEBP_ENABLE_SIMD=OFF -O2 -ffp-contract=off` (gcc 13.3, glibc 2.39, cmake 3.31.6), run with glibc's portable libm
 variant (`GLIBC_TUNABLES=glibc.cpu.hwcaps=-AVX2,-FMA`).
 
+## Sync with libwebp main (2026-12-15)
+
+The upstream commits after `c0eab7b9` that touch ported files, one commit each in upstream order (DESIGN §8.7):
+
+| libwebp | What it changes | In the port |
+|---|---|---|
+| `5c32b345` | 1-colour images skip the analysis, LZ77 and clustering: `EncoderAnalyze` picks `kLZ77None`, and `EncodeImageInternal` writes the five Huffman headers directly, for smaller files | ported in `EncoderAnalysis` and `ImageEncoder`. The output changes for 1-colour images and constant alpha planes; checked against the reference built from this commit, where all the goldens match. TwelveMonkeys 3.15.3 fails with an `EOFException` on some of these files, which dwebp reads |
+
 ## Second review of phase 8 (2026-12-10)
 
 Three reviewers read the phase 8 changes again before the first release: the public API, the writer flow and the
