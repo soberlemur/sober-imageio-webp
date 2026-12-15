@@ -5,7 +5,7 @@
 	<artifactId>sober-imageio-webp</artifactId>
 	<packaging>jar</packaging>
 	<name>sober-imageio-webp</name>
-	<version>1.0.0-SNAPSHOT</version>
+	<version>1.0.0</version>
 
 	<description>A pure Java javax.imageio ImageWriter for WebP, ported from libwebp</description>
 	<url>https://github.com/soberlemur/sober-imageio-webp</url>
@@ -42,7 +42,7 @@
 		<url>https://github.com/soberlemur/sober-imageio-webp</url>
 		<connection>scm:git:https://github.com/soberlemur/sober-imageio-webp.git</connection>
 		<developerConnection>scm:git:git@github.com:soberlemur/sober-imageio-webp.git</developerConnection>
-		<tag>HEAD</tag>
+		<tag>v1.0.0</tag>
 	</scm>
 
 	<issueManagement>
@@ -53,7 +53,7 @@
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<!-- the entry dates in the jars, for reproducible builds; the release plugin updates it -->
-		<project.build.outputTimestamp>2026-12-09T00:00:00Z</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2026-12-15T15:52:41Z</project.build.outputTimestamp>
 		<!-- libwebp commit this port is verified against, see docs/DESIGN.md -->
 		<libwebp.commit>c046d498aa287ee34477c3003099acd7b93bf508</libwebp.commit>
 		<jacoco.version>0.8.16</jacoco.version>
@@ -61,9 +61,9 @@
 		<webp.excludedGroups>live,exhaustive,regenerate</webp.excludedGroups>
 		<webp.reference.dir>${user.home}/.cache/imageio-webp/reference/${libwebp.commit}</webp.reference.dir>
 		<!-- an existing libwebp git repository with the pinned commit; when empty the reference build clones it -->
-		<libwebp.dir></libwebp.dir>
+		<libwebp.dir />
 		<!-- the same for libpng 1.6.43, used to build cwebp with PNG input -->
-		<libpng.dir></libpng.dir>
+		<libpng.dir />
 	</properties>
 
 	<developers>
@@ -154,7 +154,7 @@
 				<!-- where the Linux Mint wallpapers package installs the photos of the speed tables -->
 				<webp.corpus.dir>/usr/share/backgrounds/linuxmint-wallpapers</webp.corpus.dir>
 				<benchmark.main>org.openjdk.jmh.Main</benchmark.main>
-				<benchmark.args></benchmark.args>
+				<benchmark.args />
 			</properties>
 			<dependencies>
 				<dependency>
