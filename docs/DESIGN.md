@@ -10,7 +10,7 @@ libwebp files and functions are ported).
 
 | Item | Value |
 |---|---|
-| Reference | libwebp `https://github.com/webmproject/libwebp.git`, commit **`c0eab7b9f5780f12027f2a1770b3136f862623cb`** (encoder 1.6.0). A local libwebp checkout is only read: every build happens outside it |
+| Reference | libwebp `https://github.com/webmproject/libwebp.git`, commit **`c046d498aa287ee34477c3003099acd7b93bf508`** (encoder 1.6.0). A local libwebp checkout is only read: every build happens outside it |
 | Following libwebp | master follows libwebp's main branch weekly; releases are pinned to the libwebp commit in Chrome stable (§8.7) |
 | Project | Maven, **Java 25**, JPMS module |
 | Coordinates (approved) | groupId `com.soberlemur`, artifactId `sober-imageio-webp` (not `imageio-webp`, which TwelveMonkeys uses), module and base package **`com.soberlemur.webp`** |

@@ -1,6 +1,6 @@
 # Progress
 
-Reference: libwebp `c0eab7b9f5780f12027f2a1770b3136f862623cb`, built by `tools/reference/build.sh` with
+Reference: libwebp `c046d498aa287ee34477c3003099acd7b93bf508`, built by `tools/reference/build.sh` with
 `-DWEBP_ENABLE_SIMD=OFF -O2 -ffp-contract=off` (gcc 13.3, glibc 2.39, cmake 3.31.6), run with glibc's portable libm
 variant (`GLIBC_TUNABLES=glibc.cpu.hwcaps=-AVX2,-FMA`).
 
@@ -17,6 +17,11 @@ The upstream commits after `c0eab7b9` that touch ported files, one commit each i
 | `94827721` | `-fbounds-safety` annotations on the parameters of two qsort comparators, `CompareHuffmanTrees` and `PaletteCompareColorsForQsort` | doesn't apply: C compiler annotations, the order is the same |
 | `a93e57f1` | Overflow and bounds checks in the image readers and writers of the command-line tools; in `tiffdec.c`, in the callbacks libtiff reads the file with | doesn't apply: the JDK's readers decode the input. The functions ported from `tiffdec.c` (`MultARGBRow`, `Unmult`, `GetScale`, `ExtractMetadataFromTIFF`) are unchanged |
 | `b6521e8f` | `CheckMemoryBounds` moves from `picture_enc.c` to `utils.h`, next to the new `CheckPlaneBounds`, and rejects a negative stride that lands on NULL | doesn't apply: address checks that Java arrays make unnecessary. ENCODER_MAP.md follows the move |
+
+The pin moved from `c0eab7b9` to `c046d498`, main's latest commit, which only touches the decoder. No golden file
+changed. `known-differences.tsv` is unchanged, the harness patch still applies, and libwebp's COPYING, PATENTS and
+AUTHORS are unchanged. The line counts in ENCODER_MAP.md are those of the new pin. The live suite (4,050 tests, the
+corpus test skipped) and the default build (2,616 tests) pass, and so do 489 live tests with another seed.
 
 ## Second review of phase 8 (2026-12-10)
 

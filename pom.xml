@@ -24,7 +24,7 @@
 		</license>
 		<license>
 			<name>BSD-3-Clause</name>
-			<url>https://chromium.googlesource.com/webm/libwebp/+/c0eab7b9f5780f12027f2a1770b3136f862623cb/COPYING</url>
+			<url>https://chromium.googlesource.com/webm/libwebp/+/c046d498aa287ee34477c3003099acd7b93bf508/COPYING</url>
 			<distribution>repo</distribution>
 			<comments>the code ported from libwebp, Copyright Google Inc., with libwebp's additional patent grant
 				(licenses/libwebp/COPYING and PATENTS)</comments>
@@ -55,7 +55,7 @@
 		<!-- the entry dates in the jars, for reproducible builds; the release plugin updates it -->
 		<project.build.outputTimestamp>2026-12-09T00:00:00Z</project.build.outputTimestamp>
 		<!-- libwebp commit this port is verified against, see docs/DESIGN.md -->
-		<libwebp.commit>c0eab7b9f5780f12027f2a1770b3136f862623cb</libwebp.commit>
+		<libwebp.commit>c046d498aa287ee34477c3003099acd7b93bf508</libwebp.commit>
 		<jacoco.version>0.8.16</jacoco.version>
 		<!-- tests needing the native reference build or long runs; the libwebp-live profile enables them -->
 		<webp.excludedGroups>live,exhaustive,regenerate</webp.excludedGroups>

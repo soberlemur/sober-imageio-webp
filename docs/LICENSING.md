@@ -12,7 +12,7 @@ The project is licensed under BSD-3-Clause, copyright Sober Lemur S.r.l. (`LICEN
 
 The encoder is a port of libwebp's encoder: lossy VP8, lossless VP8L, the ALPH alpha chunk, the RIFF/VP8X container
 and libsharpyuv. The reference is libwebp from <https://github.com/webmproject/libwebp>, commit
-`c0eab7b9f5780f12027f2a1770b3136f862623cb` (encoder version 1.6.0).
+`c046d498aa287ee34477c3003099acd7b93bf508` (encoder version 1.6.0).
 
 libwebp is licensed under the BSD-3-Clause licence in its `COPYING` file. Its `PATENTS` file holds Google's patent
 grant, and its `AUTHORS` file lists its authors. The three files are copied unchanged from the pinned commit into:
