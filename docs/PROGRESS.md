@@ -13,6 +13,7 @@ The upstream commits after `c0eab7b9` that touch ported files, one commit each i
 | `5c32b345` | 1-colour images skip the analysis, LZ77 and clustering: `EncoderAnalyze` picks `kLZ77None`, and `EncodeImageInternal` writes the five Huffman headers directly, for smaller files | ported in `EncoderAnalysis` and `ImageEncoder`. The output changes for 1-colour images and constant alpha planes; checked against the reference built from this commit, where all the goldens match. TwelveMonkeys 3.15.3 fails with an `EOFException` on some of these files, which dwebp reads |
 | `5137a539` | Rolls `5c32b345` back | rolled back too; the output is that of `c0eab7b9` again |
 | `ad9b7513` | `PickBestIntra4` skips a mode when its header cost and the cheapest possible residual already cost more than the best mode so far | ported in `ModeDecision`; same output, as upstream says: no golden changed, and 303 random live cases match the reference built from this commit. Speed not measured again |
+| `5beb026c` | Fixes the animation encoder, and `MKFOURCC` casts its arguments so that signed chars do not corrupt a tag | doesn't apply: animation isn't ported, and `RiffWriter` and `MetadataWriter` write the chunk names as ASCII bytes |
 
 ## Second review of phase 8 (2026-12-10)
 
