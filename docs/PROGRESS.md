@@ -125,7 +125,7 @@ structure, one for the tests, build and documentation. Every finding, with its d
 | Finding | Decision |
 |---|---|
 | `tools/` was gitignored, so nobody else could rebuild the reference, run the live tests or regenerate the goldens | fixed: committed, with headers and licence notes |
-| CI ran on push only, on Linux | fixed: pull requests too, Linux, Windows and macOS, a check that the release profile builds the Javadoc and sources jars, and a weekly live job. Not run yet |
+| CI ran on push only, on Linux | fixed: Linux, Windows and macOS, a check that the release profile builds the Javadoc and sources jars, and a weekly live job. It ran on pull requests too until 2026-12-15, when that was dropped so that code from others doesn't run before review |
 | No `.gitattributes`: the goldens could be altered by line-ending conversion | fixed: binary for `.webp`, `.alph`, `.gz`; LF for text |
 | The pom lacked `<url>`, `<scm>`, `<issueManagement>` and the third-party licences; builds weren't reproducible; some plugin versions came from Maven's defaults | fixed: the metadata, `project.build.outputTimestamp`, pinned plugins, and the enforcer requiring Maven 3.9 |
 | Mockito was a test dependency no test used | removed |

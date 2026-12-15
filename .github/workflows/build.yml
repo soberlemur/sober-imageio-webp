@@ -1,8 +1,8 @@
 name: build
 
 on:
+  # no pull_request trigger: code from others must not run here before it is reviewed
   push:
-  pull_request:
   # the live comparison against the libwebp reference, weekly and on demand
   schedule:
     - cron: '0 3 * * 1'
